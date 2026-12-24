@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\OptiLorz.Models\OptiLorz.Models.csproj" />
+  </ItemGroup>
+</Project>

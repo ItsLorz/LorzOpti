@@ -1,0 +1,113 @@
+<UserControl x:Class="OptiLorz.App.Views.DiagnosticView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:OptiLorz.App.Ui">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Row">
+            <Grid Margin="0,6">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="1.1*" /></Grid.ColumnDefinitions>
+                <TextBlock Style="{StaticResource Small}" FontSize="13" Text="{Binding Label}" Margin="0,0,10,0" />
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" TextAlignment="Right" />
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="Hardware">
+            <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding UsageText}" FontFamily="{StaticResource Display}" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Cyan}" VerticalAlignment="Center" />
+                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" FontSize="20" Foreground="{DynamicResource Accent}" Margin="0,0,12,0" />
+                        <TextBlock Style="{StaticResource H2}" Text="{Binding Title}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Strong}" Text="{Binding Name}" Margin="0,10,0,2" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" />
+                    <TextBlock Style="{StaticResource Small}" Text="{Binding LiveText}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                    <ui:Sparkline Height="72" Margin="0,12" Values="{Binding History}" Stroke="{StaticResource Cyan}" />
+                    <ItemsControl ItemsSource="{Binding Rows}" ItemTemplate="{StaticResource Row}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer Style="{StaticResource Page}">
+        <StackPanel MaxWidth="1380" Margin="32,8,18,32">
+            <DockPanel Margin="0,0,12,20">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Actualiser" Command="{Binding RefreshCommand}" />
+                <ui:Spinner DockPanel.Dock="Right" Margin="0,0,14,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" />
+                <StackPanel>
+                    <TextBlock Style="{StaticResource H1}" Text="Diagnostic PC" />
+                    <TextBlock Style="{StaticResource P}" Text="{Binding Machine}" />
+                </StackPanel>
+            </DockPanel>
+
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <ContentControl Content="{Binding Cpu}" ContentTemplate="{StaticResource Hardware}" Focusable="False" ui:Motion.Reveal="0" />
+                <ContentControl Grid.Column="1" Content="{Binding Gpu}" ContentTemplate="{StaticResource Hardware}" Focusable="False" ui:Motion.Reveal="1" />
+                <ContentControl Grid.Column="2" Content="{Binding Ram}" ContentTemplate="{StaticResource Hardware}" Focusable="False" ui:Motion.Reveal="2" />
+            </Grid>
+
+            <Grid ui:Motion.Reveal="3">
+                <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Stockage" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Volumes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,8">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource TextDim}"><Run Text="{Binding UsedBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text=" utilisés sur " /><Run Text="{Binding TotalBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /></TextBlock>
+                                                <TextBlock Style="{StaticResource Strong}"><Run Text="{Binding Letter, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Label, Mode=OneWay}" Foreground="{StaticResource TextDim}" FontWeight="Normal" /></TextBlock>
+                                            </DockPanel>
+                                            <ProgressBar Margin="0,8,0,6" Value="{Binding UsedPercent, Mode=OneWay}" />
+                                            <TextBlock Style="{StaticResource Small}"><Run Text="{Binding FreeBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text=" disponibles" /></TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Disks}" ItemTemplate="{StaticResource Row}" />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Affichage" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Displays}" ItemTemplate="{StaticResource Row}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Sécurité" />
+                            <TextBlock Style="{StaticResource Small}" Text="Lecture seule : OptiLorz ne modifie aucune protection." Margin="0,3,0,6" />
+                            <ItemsControl ItemsSource="{Binding Security}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,8">
+                                            <Border x:Name="Pill" DockPanel.Dock="Right" Style="{StaticResource Chip}" Background="{StaticResource WarnSoft}" Margin="12,0,0,0"><TextBlock x:Name="State" Text="{Binding State}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Warn}" /></Border>
+                                            <StackPanel>
+                                                <TextBlock Style="{StaticResource Strong}" FontSize="13.5" Text="{Binding Name}" />
+                                                <TextBlock Style="{StaticResource Small}" Text="{Binding Detail}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsGood}" Value="True"><Setter TargetName="Pill" Property="Background" Value="{StaticResource GoodSoft}" /><Setter TargetName="State" Property="Foreground" Value="{StaticResource Good}" /></DataTrigger>
+                                            <DataTrigger Binding="{Binding IsUnknown}" Value="True"><Setter TargetName="Pill" Property="Background" Value="{StaticResource Field}" /><Setter TargetName="State" Property="Foreground" Value="{StaticResource TextDim}" /></DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}" Margin="0,0,12,12">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource H2}" Text="Windows" Margin="0,0,0,6" />
+                            <ItemsControl ItemsSource="{Binding Windows}" ItemTemplate="{StaticResource Row}" />
+                            <Button Style="{StaticResource Compact}" HorizontalAlignment="Left" Margin="0,10,0,0" Content="Ouvrir Windows Update" Command="{Binding OpenCommand}" CommandParameter="ms-settings:windowsupdate" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

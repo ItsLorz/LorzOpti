@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question ou aide
+    url: https://discord.gg/p2cSqDW8uQ
+    about: Posez votre question sur le Discord.
+  - name: Faille de sécurité
+    url: https://github.com/ItsLorz/LorzOpti/security/advisories/new
+    about: Signalement privé, jamais dans une issue publique.

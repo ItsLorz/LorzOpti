@@ -1,0 +1,64 @@
+using OptiLorz.Core;
+using OptiLorz.Models;
+
+namespace OptiLorz.Services;
+
+/// <summary>
+/// Inscription d'OptiLorz à l'ouverture de session, pour le seul compte de l'utilisateur. Elle passe par le journal :
+/// elle est donc visible et annulable dans la page Restauration.
+/// </summary>
+public sealed class LogonEntry(IRegistryStore registry, JournalService journal, ChangeCoordinator coordinator, IAppLog log, string entryName, string argument, string sourceId, string title, string group)
+{
+    private readonly RegistryTarget _run = new(RegistryRoot.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", entryName);
+    private readonly RegistryTarget _approval = new(RegistryRoot.CurrentUser, StartupApproval.Run, entryName);
+
+    private RegistryValue CommandFor(string exe) => RegistryValue.Text($"\"{exe}\" {argument}");
+
+    /// <summary>Tient compte d'une désactivation faite depuis le Gestionnaire des tâches.</summary>
+    public bool IsEnabled => registry.Read(_run) is not null && StartupApproval.IsEnabled(registry.Read(_approval));
+
+    public Task<OperationResult> EnableAsync(string exe)
+    {
+        var writes = new List<PlannedRegistryWrite>();
+        var command = CommandFor(exe);
+        var current = registry.Read(_run);
+        var approval = registry.Read(_approval);
+        if (current != command) writes.Add(new(_run, "Lancement à l'ouverture de session", current, command, current is null ? "Désactivé" : "Activé", "Activé"));
+        if (!StartupApproval.IsEnabled(approval)) writes.Add(new(_approval, "Autorisation au démarrage", approval, StartupApproval.Build(true, DateTime.UtcNow), "Désactivée", "Activée"));
+        return writes.Count == 0
+            ? Task.FromResult(OperationResult.Ok($"{title} : déjà activé."))
+            : coordinator.ApplyAsync([new(sourceId, title, group, RiskLevel.Safe, writes)], createRestorePoint: false);
+    }
+
+    public async Task<OperationResult> DisableAsync()
+    {
+        var result = await coordinator.RestoreAsync(journal.Active.Where(r => r.SourceId == sourceId).ToList());
+        if (!result.Success) return result;
+        try
+        {
+            // Inscription sans sauvegarde correspondante, par exemple si le journal a été supprimé.
+            if (IsEnabled) registry.Delete(_run);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        {
+            log.Error("Désactivation au démarrage impossible", e);
+            return OperationResult.Fail("Windows a refusé ce réglage : " + e.Message);
+        }
+        return OperationResult.Ok($"{title} : désactivé.");
+    }
+
+    /// <summary>Si OptiLorz.exe a été déplacé, l'inscription suit son nouvel emplacement.</summary>
+    public void RepairPath(string exe) => Repair(registry, _run, CommandFor(exe), log);
+
+    internal static void Repair(IRegistryStore registry, RegistryTarget run, RegistryValue command, IAppLog log)
+    {
+        try
+        {
+            if (registry.Read(run) is not { } value || value == command) return;
+            if (AppPolicy.ParseUninstallCommand(value.Data) is { } old && File.Exists(old.File)) return;
+            registry.Write(run, command);
+            log.Info($"OptiLorz a été déplacé : l'entrée de démarrage « {run.Name} » a été mise à jour.");
+        }
+        catch (Exception e) { log.Error("Mise à jour du lancement au démarrage impossible", e); }
+    }
+}

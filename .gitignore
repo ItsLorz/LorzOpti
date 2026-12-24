@@ -1,0 +1,25 @@
+# Compilation
+bin/
+obj/
+# L'EXE est distribué par les Releases, pas par le dépôt
+Publish/
+TestResults/
+*.trx
+*.binlog
+
+# Éditeurs
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Secrets et données locales
+.env
+*.pfx
+*.snk
+.claude/
+
+# Windows
+Thumbs.db
+Desktop.ini

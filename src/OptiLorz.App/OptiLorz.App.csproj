@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <StartupObject>OptiLorz.App.Program</StartupObject>
+    <AssemblyName>OptiLorz</AssemblyName>
+    <RootNamespace>OptiLorz.App</RootNamespace>
+    <AssemblyTitle>OptiLorz</AssemblyTitle>
+    <Description>OptiLorz - optimiseur Windows transparent et réversible</Description>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\Assets\OptiLorz.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <TieredPGO>true</TieredPGO>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\OptiLorz.Services\OptiLorz.Services.csproj" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="..\..\fond OPTILORZ.png" Link="Assets\fond.png" Condition="Exists('..\..\fond OPTILORZ.png') And '$(SansFond)' != 'true'" />
+    <Resource Include="..\..\Assets\lorz-mark.png" Link="Assets\lorz-mark.png" />
+    <Resource Include="..\..\Assets\OptiLorz.ico" Link="Assets\OptiLorz.ico" />
+  </ItemGroup>
+</Project>
