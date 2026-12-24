@@ -33,7 +33,7 @@ public sealed partial class HardwareCard(string icon, string title) : Observable
 
 public sealed record StatusRow(string Name, string Detail, string State, bool IsGood, bool IsUnknown);
 
-public sealed partial class DiagnosticViewModel(AppServices app) : PageViewModel(app, "diagnostic", "Diagnostic PC", "\uE9D9")
+public sealed partial class DiagnosticViewModel(AppServices app) : PageViewModel(app, "diagnostic", "Diagnostic", "\uE9D9")
 {
     public HardwareCard Cpu { get; } = new("\uE950", "Processeur");
     public HardwareCard Gpu { get; } = new("\uE7F4", "Carte graphique");

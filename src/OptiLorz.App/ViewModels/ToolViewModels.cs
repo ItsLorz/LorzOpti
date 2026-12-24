@@ -32,7 +32,7 @@ public sealed partial class AppRow(InstalledApp app) : ObservableObject
 
 public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, "apps", "Mes Apps", "\uE71D")
 {
-    private const string All = "Toutes", Windows = "Applications Windows", Classic = "Applications installées", Startup = "Au démarrage", Useless = "Potentiellement inutiles";
+    private const string All = "Toutes", Windows = "Windows", Classic = "Installées", Startup = "Au démarrage", Useless = "Peut-être inutiles";
     private const string ByName = "Nom", BySize = "Taille", ByDate = "Date";
     private IReadOnlyList<AppRow> _all = [];
     private CancellationTokenSource? _measuring;
@@ -43,8 +43,12 @@ public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, 
     [ObservableProperty] public partial string Sort { get; set; } = ByName;
     [ObservableProperty] public partial string Search { get; set; } = "";
     [ObservableProperty] public partial bool ShowProtected { get; set; }
+    /// <summary>Filtres et tri, repliés par défaut.</summary>
+    [ObservableProperty] public partial bool ShowOptions { get; set; }
+    [RelayCommand] private void ToggleOptions() => ShowOptions = !ShowOptions;
     [ObservableProperty] public partial IReadOnlyList<AppRow> Items { get; set; } = [];
     [ObservableProperty] public partial string CountText { get; set; } = "";
+    [ObservableProperty] public partial string? HiddenText { get; set; }
 
     partial void OnFilterChanged(string value) => Refresh();
     partial void OnSearchChanged(string value) => Refresh();
@@ -94,7 +98,8 @@ public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, 
             .Where(r => Search.Length == 0 || r.App.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase) || r.App.Publisher.Contains(Search, StringComparison.CurrentCultureIgnoreCase)).ToDictionary<AppRow, object>(r => r.App, ReferenceEqualityComparer.Instance);
         Items = AppFolders.Sort(shown.Values.Select(r => r.App), Sort switch { BySize => AppSort.Size, ByDate => AppSort.Date, _ => AppSort.Name }).Select(a => shown[a]).ToList();
         var hidden = ShowProtected ? 0 : _all.Count(r => r.App.IsProtected);
-        CountText = Format.Count(Items.Count, "application", "applications") + (hidden > 0 ? $", {Format.Count(hidden, "composant protégé masqué", "composants protégés masqués")}" : "");
+        HiddenText = hidden > 0 ? $"{Format.Count(hidden, "composant protégé de Windows masqué", "composants protégés de Windows masqués")}" : null;
+        CountText = Format.Count(Items.Count, "application", "applications");
     }
 
     [RelayCommand]
@@ -129,7 +134,7 @@ public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, 
 
 public sealed partial class PowerViewModel : PageViewModel
 {
-    public PowerViewModel(AppServices app) : base(app, "power", "Mode performance", "\uE945") => Shell.SystemChanged += () => { if (ActiveName.Length > 0) _ = LoadAsync(); };
+    public PowerViewModel(AppServices app) : base(app, "power", "Alimentation", "\uE945") => Shell.SystemChanged += () => { if (ActiveName.Length > 0) _ = LoadAsync(); };
 
     public ObservableCollection<PowerSettingDifference> Differences { get; } = [];
     [ObservableProperty] public partial string ActiveName { get; set; } = "";
@@ -362,6 +367,7 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
         });
         await ScanAsync();
         if (done is not { Deleted: > 0 }) return;
+        Shell.CleanedAt = DateTime.Now;
         Status = $"{Format.Bytes(done.FreedBytes)} libérés. Voici ce qui reste.";
         IsCelebrating = true;
         Sounds.Success();
@@ -386,7 +392,7 @@ public sealed record HistoryItem(ChangeRecord Record, IReadOnlyList<DialogLine> 
 
 public sealed partial class RestoreViewModel : PageViewModel
 {
-    public RestoreViewModel(AppServices app) : base(app, "restore", "Restauration", "\uE777")
+    public RestoreViewModel(AppServices app) : base(app, "restore", "Historique", "\uE81C")
     {
         Shell.SystemChanged += Load;
         if (app.Journal.WasDamaged) Warning = "Le journal précédent était illisible. Une copie a été conservée dans le dossier de sauvegarde.";
@@ -394,6 +400,8 @@ public sealed partial class RestoreViewModel : PageViewModel
 
     [ObservableProperty] public partial IReadOnlyList<HistoryItem> Items { get; set; } = [];
     [ObservableProperty] public partial string Summary { get; set; } = "";
+    /// <summary>Le même état, en une phrase simple.</summary>
+    [ObservableProperty] public partial string SimpleText { get; set; } = "";
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(RestoreAllCommand))] public partial bool HasActive { get; set; }
     [ObservableProperty] public partial string? Warning { get; set; }
 
@@ -417,10 +425,12 @@ public sealed partial class RestoreViewModel : PageViewModel
         var n = App.Journal.Active.Count;
         HasActive = n > 0;
         Summary = n == 0 ? "Aucune modification OptiLorz n'est active sur ce PC." : Format.Count(n, "modification active, annulable", "modifications actives, annulables");
+        SimpleText = n == 0 ? "OptiLorz n'a rien changé sur ce PC. Il n'y a rien à annuler."
+            : $"{Format.Count(n, "changement est actif", "changements sont actifs")}. Vos réglages d'origine sont sauvegardés, prêts à revenir.";
     }
 
     [RelayCommand] private Task RestoreAsync(HistoryItem item) => Shell.RestoreAsync([item.Record], "Annuler cette modification");
-    [RelayCommand(CanExecute = nameof(HasActive))] private Task RestoreAllAsync() => Shell.RestoreAsync(App.Journal.Active, "Restaurer les paramètres initiaux");
+    [RelayCommand(CanExecute = nameof(HasActive))] private Task RestoreAllAsync() => Shell.RestoreAsync(App.Journal.Active, "Tout remettre comme avant ?");
     [RelayCommand] private void OpenWindowsRestore() => Shell.OpenSystemTool("rstrui.exe");
     [RelayCommand] private void OpenProtection() => Shell.OpenSystemTool("SystemPropertiesProtection.exe");
 }
@@ -432,11 +442,11 @@ public sealed partial class SettingsViewModel : PageViewModel
     private readonly AppSettings _settings;
     private readonly bool _ready;
 
-    public SettingsViewModel(AppServices app) : base(app, "settings", "Paramètres", "\uE713")
+    public SettingsViewModel(AppServices app) : base(app, "preferences", "Préférences", "\uE713")
     {
         _settings = app.Settings.Current;
         Accent = Accents.All.FirstOrDefault(a => a.Name == _settings.Accent) ?? Accents.All[0];
-        ReducedMotion = !_settings.Animations;
+        AnimationsOn = _settings.Animations;
         PlaySounds = _settings.Sounds;
         HasCustomBackground = _settings.CustomBackground is not null;
         Notifications = _settings.Notifications;
@@ -452,7 +462,7 @@ public sealed partial class SettingsViewModel : PageViewModel
 
     [ObservableProperty] public partial bool AutoStart { get; set; }
     [ObservableProperty] public partial AccentTheme Accent { get; set; }
-    [ObservableProperty] public partial bool ReducedMotion { get; set; }
+    [ObservableProperty] public partial bool AnimationsOn { get; set; }
     [ObservableProperty] public partial bool PlaySounds { get; set; }
     [ObservableProperty] public partial bool HasCustomBackground { get; set; }
     [ObservableProperty] public partial bool Notifications { get; set; }
@@ -478,7 +488,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     }
 
     partial void OnAccentChanged(AccentTheme value) => Save(() => { _settings.Accent = value.Name; Accents.Apply(value.Name); });
-    partial void OnReducedMotionChanged(bool value) => Save(() => { _settings.Animations = !value; Motion.Enabled = !value; Spotlight.Clear(); });
+    partial void OnAnimationsOnChanged(bool value) => Save(() => { _settings.Animations = Motion.Enabled = value; Spotlight.Clear(); });
     partial void OnPlaySoundsChanged(bool value) => Save(() => { _settings.Sounds = value; Sounds.Enabled = value; });
     partial void OnNotificationsChanged(bool value) => Save(() => _settings.Notifications = value);
     partial void OnBackgroundDimChanged(double value) => Save(() => { _settings.BackgroundDim = Math.Clamp(value, 0, 85) / 100; App.NotifyBackgroundChanged(); });

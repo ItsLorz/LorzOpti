@@ -3,13 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:OptiLorz.App.Ui">
     <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,48">
-        <Border Width="720" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="22" ui:Motion.Reveal="0">
+        <Border MaxWidth="700" MinWidth="560" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="22" ui:Motion.Reveal="0">
             <Border.Effect><DropShadowEffect BlurRadius="60" ShadowDepth="18" Opacity="0.55" Direction="270" /></Border.Effect>
             <Grid Margin="30,28">
                 <!-- 1. Choix -->
-                <DockPanel Visibility="{Binding IsChoosing, Converter={StaticResource Show}}">
+                <DockPanel Width="640" Visibility="{Binding IsChoosing, Converter={StaticResource Show}}">
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Style="{StaticResource H1}" FontSize="24" Text="Optimiser mon PC" />
+                        <TextBlock Style="{StaticResource H1}" FontSize="24" Text="Détails techniques" />
                         <TextBlock Style="{StaticResource P}" Text="{Binding Intro}" Margin="0,6,0,16" />
                         <Border Background="{DynamicResource AccentSoft}" CornerRadius="13" Padding="16,12">
                             <DockPanel>
@@ -31,10 +31,13 @@
                                 </StackPanel>
                             </Border>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <DockPanel Margin="0,20,0,0">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                             <Button Content="Fermer" Command="{Binding CloseCommand}" IsCancel="{Binding IsChoosing}" />
                             <Button Content="{Binding StartText}" Command="{Binding StartCommand}" Style="{StaticResource Primary}" Margin="10,0,0,0" MinWidth="150" Visibility="{Binding HasChoices, Converter={StaticResource Show}}" />
                         </StackPanel>
+                        <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-8,0,0,0" Content="Ouvrir le diagnostic complet" Command="{Binding OpenExpertCommand}" />
+                        </DockPanel>
                     </StackPanel>
                     <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,12,0,0">
                         <ItemsControl ItemsSource="{Binding Choices}">
@@ -55,37 +58,78 @@
                     </ScrollViewer>
                 </DockPanel>
 
-                <!-- 2. Progression -->
-                <StackPanel HorizontalAlignment="Center" Margin="0,18" Visibility="{Binding IsRunning, Converter={StaticResource Show}}">
-                    <Grid Width="250" Height="250">
-                        <ui:ArcGauge IsRing="True" Value="{Binding Percent}" Stroke="{DynamicResource AccentGradient}" Thickness="14" AutomationProperties.Name="Progression" />
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <ui:CounterText Value="{Binding Percent}" FontFamily="{StaticResource Display}" FontSize="64" FontWeight="SemiBold" />
-                            <TextBlock Text=" %" FontSize="24" Foreground="{StaticResource TextDim}" VerticalAlignment="Bottom" Margin="0,0,0,14" />
-                        </StackPanel>
+                <!-- 2. Étapes en direct -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,22,0,14" Width="400" Visibility="{Binding IsRunning, Converter={StaticResource Show}}">
+                    <Grid Width="190" Height="190">
+                        <Ellipse Margin="26" Fill="{DynamicResource AccentGradient}" Opacity="0.35">
+                            <Ellipse.Effect><BlurEffect Radius="56" RenderingBias="Performance" /></Ellipse.Effect>
+                            <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5" /></Ellipse.CacheMode>
+                        </Ellipse>
+                        <Ellipse Margin="12" Fill="#E6101119" />
+                        <ui:ArcGauge IsRing="True" Value="{Binding Percent}" Stroke="{DynamicResource AccentGradient}" Thickness="10" AutomationProperties.Name="Progression" />
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="52" HorizontalAlignment="Center" />
                     </Grid>
-                    <TextBlock Style="{StaticResource H1}" FontSize="22" Text="Optimisation en cours" HorizontalAlignment="Center" Margin="0,18,0,0" />
-                    <TextBlock Style="{StaticResource P}" Text="{Binding Step}" TextAlignment="Center" MinHeight="40" MaxWidth="480" Margin="0,6,0,0" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Style="{StaticResource H1}" FontSize="25" Text="{Binding StepText}" HorizontalAlignment="Center" Margin="0,22,0,0" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Style="{StaticResource Small}" Text="{Binding StepHint}" TextAlignment="Center" MinHeight="34" Margin="0,8,0,14" />
+                    <ItemsControl ItemsSource="{Binding Steps}" Focusable="False" HorizontalAlignment="Center">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel x:Name="Row" Orientation="Horizontal" Margin="0,8" Opacity="0.4">
+                                    <Grid Width="24" Height="24" Margin="0,0,14,0">
+                                        <Ellipse x:Name="Disc" Fill="{StaticResource Field}" />
+                                        <ui:Spinner Width="24" Height="24" Visibility="{Binding IsActive, Converter={StaticResource Show}}" />
+                                        <TextBlock x:Name="Tick" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="12" HorizontalAlignment="Center" Foreground="{StaticResource Good}" Visibility="Collapsed" />
+                                    </Grid>
+                                    <TextBlock Text="{Binding Text}" FontSize="15" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="Row" Property="Opacity" Value="1" /></DataTrigger>
+                                    <DataTrigger Binding="{Binding IsDone}" Value="True"><Setter TargetName="Row" Property="Opacity" Value="1" /><Setter TargetName="Tick" Property="Visibility" Value="Visible" /><Setter TargetName="Disc" Property="Fill" Value="{StaticResource GoodSoft}" /></DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
 
                 <!-- 3. Résultat -->
-                <StackPanel HorizontalAlignment="Center" Margin="0,18,0,0" Visibility="{Binding IsDone, Converter={StaticResource Show}}">
-                    <Grid Width="250" Height="250">
-                        <ui:ArcGauge IsRing="True" Value="{Binding Score}" Stroke="{DynamicResource AccentGradient}" Thickness="14" AutomationProperties.Name="Nouveau score" />
+                <StackPanel HorizontalAlignment="Center" Width="460" Margin="0,18,0,4" Visibility="{Binding IsDone, Converter={StaticResource Show}}">
+                    <Grid Width="170" Height="170" Visibility="{Binding HasImproved, Converter={StaticResource Show}}">
+                        <ui:ArcGauge IsRing="True" Value="{Binding Score}" Stroke="{DynamicResource AccentGradient}" Thickness="10" AutomationProperties.Name="Nouveau score" />
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                            <ui:CounterText Value="{Binding Score}" Milliseconds="1400" FontFamily="{StaticResource Display}" FontSize="74" FontWeight="SemiBold" HorizontalAlignment="Center" LineHeight="78" LineStackingStrategy="BlockLineHeight" AutomationProperties.AutomationId="NewScore" />
-                            <TextBlock Text="{Binding ScoreText}" Foreground="{StaticResource TextDim}" HorizontalAlignment="Center" />
+                            <ui:CounterText Value="{Binding Score}" Milliseconds="1400" FontFamily="{StaticResource Display}" FontSize="54" FontWeight="SemiBold" HorizontalAlignment="Center" LineHeight="58" LineStackingStrategy="BlockLineHeight" AutomationProperties.AutomationId="NewScore" />
+                            <TextBlock Text="{Binding ScoreText}" FontSize="12.5" Foreground="{StaticResource TextMute}" HorizontalAlignment="Center" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Style="{StaticResource H1}" FontSize="24" Text="{Binding Headline}" HorizontalAlignment="Center" Margin="0,18,0,0" AutomationProperties.LiveSetting="Polite" />
-                    <TextBlock Style="{StaticResource P}" Text="{Binding Detail}" TextAlignment="Center" MaxWidth="520" Margin="0,6,0,0" />
-                    <ItemsControl ItemsSource="{Binding Failures}" Margin="0,12,0,0" MaxWidth="560">
-                        <ItemsControl.ItemTemplate><DataTemplate><TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding}" Margin="0,3" /></DataTemplate></ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,22,0,0">
-                        <Button Content="Voir l'historique" Command="{Binding OpenHistoryCommand}" />
-                        <Button Content="Terminer" Command="{Binding CloseCommand}" Style="{StaticResource Primary}" Margin="10,0,0,0" MinWidth="130" IsCancel="{Binding IsDone}" />
+                    <TextBlock Style="{StaticResource H1}" FontSize="27" Text="{Binding Headline}" HorizontalAlignment="Center" Margin="0,18,0,0" AutomationProperties.LiveSetting="Polite" />
+                    <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="22" Text="{Binding Detail}" TextAlignment="Center" Margin="0,6,0,0" />
+                    <ScrollViewer MaxHeight="210" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,18,0,0" HorizontalAlignment="Center">
+                        <StackPanel>
+                            <ItemsControl ItemsSource="{Binding Improvements}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" Margin="0,6,12,6">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="14" Foreground="{StaticResource Good}" Margin="0,0,13,0" />
+                                            <TextBlock Text="{Binding}" FontSize="15" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <ItemsControl ItemsSource="{Binding Failures}" Focusable="False">
+                                <ItemsControl.ItemTemplate><DataTemplate><TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding}" Margin="0,4,12,4" /></DataTemplate></ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding HasImproved, Converter={StaticResource Show}}">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="14" Foreground="{StaticResource Good}" />
+                        <TextBlock Text="Sauvegarde automatique effectuée, annulable en 1 clic" Margin="9,0,0,0" Foreground="{StaticResource TextDim}" />
                     </StackPanel>
+                    <Button Style="{StaticResource Hero}" Content="Terminer" Command="{Binding CloseCommand}" MinWidth="220" HorizontalAlignment="Center" Margin="0,22,0,0" IsCancel="{Binding IsDone}" Visibility="{Binding PointWasRefused, Converter={StaticResource Hide}}" />
+                    <StackPanel Visibility="{Binding PointWasRefused, Converter={StaticResource Show}}" Margin="0,22,0,0">
+                        <Button Style="{StaticResource Hero}" Content="Réessayer" Command="{Binding StartCommand}" MinWidth="220" HorizontalAlignment="Center" />
+                        <Button Style="{StaticResource Link}" Content="Continuer avec la sauvegarde OptiLorz seule" Command="{Binding ContinueWithoutPointCommand}" Margin="0,10,0,0" />
+                        <Button Style="{StaticResource Link}" Content="Fermer" Command="{Binding CloseCommand}" />
+                    </StackPanel>
+                    <Button Style="{StaticResource Link}" Content="Annuler ces changements" Command="{Binding UndoCommand}" Margin="0,8,0,0" Visibility="{Binding HasImproved, Converter={StaticResource Show}}" />
                 </StackPanel>
             </Grid>
         </Border>

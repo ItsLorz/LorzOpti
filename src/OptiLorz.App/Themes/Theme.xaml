@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:ui="clr-namespace:OptiLorz.App.Ui">
 
-    <!-- Palette : anthracite et blanc de l'image, accent lumineux réservé aux actions et aux mesures -->
+    <!-- Palette : fond sombre et calme, accent lumineux réservé à l'action principale et aux mesures -->
     <SolidColorBrush x:Key="Text" Color="#F5F6FA" />
     <SolidColorBrush x:Key="TextDim" Color="#B4B8C8" />
     <SolidColorBrush x:Key="TextMute" Color="#8B90A4" />
@@ -29,11 +29,11 @@
     </LinearGradientBrush>
 
     <LinearGradientBrush x:Key="Glass" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#D1171923" Offset="0" />
-        <GradientStop Color="#D60D0E14" Offset="1" />
+        <GradientStop Color="#B8191B28" Offset="0" />
+        <GradientStop Color="#A8111219" Offset="1" />
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="GlassEdge" StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Color="#38FFFFFF" Offset="0" />
+        <GradientStop Color="#2BFFFFFF" Offset="0" />
         <GradientStop Color="#12FFFFFF" Offset="0.35" />
         <GradientStop Color="#0DFFFFFF" Offset="1" />
     </LinearGradientBrush>
@@ -92,8 +92,8 @@
         <Setter Property="Background" Value="{StaticResource Glass}" />
         <Setter Property="BorderBrush" Value="{StaticResource GlassEdge}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="16" />
-        <Setter Property="Padding" Value="20" />
+        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="Padding" Value="24" />
         <Setter Property="ui:Spotlight.On" Value="True" />
     </Style>
     <Style TargetType="Border" x:Key="Chip">
@@ -206,6 +206,54 @@
         <Setter Property="Padding" Value="13,6" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Lien discret : la porte d'entrée vers les détails -->
+    <Style TargetType="Button" x:Key="Link">
+        <Setter Property="Foreground" Value="{StaticResource TextMute}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border Background="Transparent" Padding="8,5"><TextBlock x:Name="T" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" FontSize="{TemplateBinding FontSize}" /></Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="{StaticResource Text}" /><Setter TargetName="T" Property="TextDecorations" Value="Underline" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter TargetName="T" Property="Opacity" Value="0.4" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <!-- Icône seule, dans un cercle qui apparaît au survol -->
+    <Style TargetType="Button" x:Key="RoundIcon">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="FontFamily" Value="{StaticResource Icons}" />
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="Foreground" Value="{StaticResource TextMute}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid Background="Transparent">
+                        <Ellipse x:Name="Disc" Fill="White" Opacity="0" />
+                        <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter Property="Foreground" Value="{StaticResource Text}" />
+                            <Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Disc" Storyboard.TargetProperty="Opacity" To="0.12" Duration="0:0:0.14" /></Storyboard></BeginStoryboard></Trigger.EnterActions>
+                            <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Disc" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.3" /></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
     <Style TargetType="Button" x:Key="Caption">
         <Setter Property="Width" Value="46" />

@@ -13,19 +13,30 @@ public sealed partial class OptimizeChoice(OneClickItem item) : ObservableObject
     [ObservableProperty] public partial bool IsSelected { get; set; } = item.SelectedByDefault;
 }
 
+public sealed partial class OptimizeStep(string text) : ObservableObject
+{
+    public string Text { get; } = text;
+    [ObservableProperty] public partial bool IsActive { get; set; }
+    [ObservableProperty] public partial bool IsDone { get; set; }
+}
+
 public enum OptimizePhase { Choosing, Running, Done }
 
-/// <summary>Parcours « OPTIMISER MON PC » : liste à cocher, progression, puis score relu sur le PC.</summary>
+/// <summary>Parcours « Optimiser mon PC » : étapes en direct, puis résultat relu sur le PC. La liste à cocher est facultative.</summary>
 public sealed partial class OptimizeViewModel : ObservableObject
 {
     private readonly AppServices _app;
     private readonly OneClickPlan _plan;
     private readonly TaskCompletionSource<OneClickResult?> _closed = new();
+    private readonly HashSet<string> _before;
     private OneClickResult? _result;
+    private int _reached;
+    private bool _finished;
 
     public OptimizeViewModel(AppServices app, OneClickPlan plan)
     {
         (_app, _plan) = (app, plan);
+        _before = app.Journal.All.Select(r => r.Id).ToHashSet();
         Choices = plan.Items.Select(i => new OptimizeChoice(i)).ToList();
         foreach (var c in Choices) c.PropertyChanged += (_, _) => Count();
         RestorePoint = new(new() { Title = "", Message = "", OfferRestorePoint = true }, app.Settings.HasRecentRestorePoint);
@@ -44,7 +55,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
     /// <summary>Mêmes règles que pour les autres modifications : proposé, coché d'office si Windows le permet.</summary>
     public DialogViewModel RestorePoint { get; }
     public string? AdvancedText => _plan.AdvancedLeftOut.Count == 0 ? null
-        : $"Non inclus, car avancé : {string.Join(", ", _plan.AdvancedLeftOut.Select(n => $"« {n} »"))}. À décider dans Optimisation Windows ou Gaming & FPS.";
+        : $"Non inclus, car avancé : {string.Join(", ", _plan.AdvancedLeftOut.Select(n => $"« {n} »"))}. À décider dans le mode avancé.";
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsChoosing), nameof(IsRunning), nameof(IsDone))] public partial OptimizePhase Phase { get; set; }
     public bool IsChoosing => Phase == OptimizePhase.Choosing;
@@ -52,13 +63,20 @@ public sealed partial class OptimizeViewModel : ObservableObject
     public bool IsDone => Phase == OptimizePhase.Done;
 
     [ObservableProperty] public partial string StartText { get; set; } = "";
+    [ObservableProperty] public partial IReadOnlyList<OptimizeStep> Steps { get; set; } = [];
     [ObservableProperty] public partial double Percent { get; set; }
-    [ObservableProperty] public partial string Step { get; set; } = "";
+    [ObservableProperty] public partial string StepText { get; set; } = "";
+    [ObservableProperty] public partial string? StepHint { get; set; }
+
     [ObservableProperty] public partial double Score { get; set; }
     [ObservableProperty] public partial string ScoreText { get; set; } = "";
     [ObservableProperty] public partial string Headline { get; set; } = "";
     [ObservableProperty] public partial string Detail { get; set; } = "";
+    [ObservableProperty] public partial IReadOnlyList<string> Improvements { get; set; } = [];
     [ObservableProperty] public partial IReadOnlyList<string> Failures { get; set; } = [];
+    [ObservableProperty] public partial bool HasImproved { get; set; }
+    /// <summary>Le point de restauration Windows a été refusé : rien n'a été modifié, l'utilisateur décide de la suite.</summary>
+    [ObservableProperty] public partial bool PointWasRefused { get; set; }
     [ObservableProperty] public partial bool IsCelebrating { get; set; }
 
     private void Count()
@@ -72,60 +90,106 @@ public sealed partial class OptimizeViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task StartAsync()
     {
-        var selected = Choices.Where(c => c.IsSelected).Select(c => c.Item.Id).ToList();
+        var selected = Choices.Where(c => c.IsSelected).Select(c => c.Item).ToList();
         var point = RestorePoint.CreateRestorePoint;
+        var power = selected.FirstOrDefault(i => i.Id == OneClickService.PowerItem);
+        var steps = new List<OptimizeStep> { new("Sauvegarde de sécurité") };
+        if (power is not null) steps.Add(new("Réglage du processeur"));
+        var windows = steps.Count;
+        if (selected.Count > (power is null ? 0 : 1)) steps.Add(new("Fluidification de Windows"));
+        steps.Add(new("Vérification du résultat"));
+
+        (_reached, _finished, _result, PointWasRefused) = (0, false, null, false);
+        (Steps, Percent, StepHint) = (steps, 0, point ? "Windows peut demander votre accord. Comptez deux minutes au plus." : null);
         Phase = OptimizePhase.Running;
+
         var progress = new Progress<(double Percent, string Step)>(p =>
-        {
-            if (!IsRunning) return;
-            Percent = p.Percent;
-            Step = point && p.Percent <= 5 ? Shell.CreatingPoint : p.Step;
-        });
-        try { _result = await _app.OneClick.ApplyAsync(_plan, selected, point, progress); }
+            _reached = Math.Max(_reached, p.Percent <= 5 ? 0 : p.Percent >= 70 ? steps.Count - 1 : p.Step == power?.Title ? 1 : Math.Min(windows, steps.Count - 1)));
+        var display = FollowAsync(steps);
+        try { _result = await _app.OneClick.ApplyAsync(_plan, selected.Select(i => i.Id).ToList(), point, progress); }
         catch (Exception e)
         {
             _app.Log.Error("Optimisation en un clic interrompue", e);
             _result = new(false, "L'optimisation s'est arrêtée : " + e.Message, 0, [], _plan.ScoreBefore, null);
         }
-        Percent = 100;
-        await Task.Delay(Motion.IsActive ? 450 : 0);
-        Show(_result, selected);
+        _finished = true;
+        await display;
+        Show(_result, selected, point);
     }
 
-    private void Show(OneClickResult r, IReadOnlyList<string> selected)
+    /// <summary>Affiche les étapes dans l'ordre. L'affichage peut prendre un peu de retard sur le travail réel, jamais d'avance.</summary>
+    private async Task FollowAsync(List<OptimizeStep> steps)
+    {
+        for (var i = 0; i < steps.Count; i++)
+        {
+            steps[i].IsActive = true;
+            StepText = steps[i].Text + "…";
+            if (i > 0) StepHint = null;
+            await Task.Delay(Motion.IsActive ? 600 : 0);
+            while (_reached <= i && !_finished) await Task.Delay(60);
+            // Rien n'a été appliqué : les étapes suivantes n'ont pas eu lieu et ne doivent pas être cochées.
+            if (_result is { Applied: 0 }) return;
+            (steps[i].IsActive, steps[i].IsDone) = (false, true);
+            Percent = 100.0 * (i + 1) / steps.Count;
+        }
+        StepText = "Terminé !";
+        await Task.Delay(Motion.IsActive ? 700 : 0);
+    }
+
+    private void Show(OneClickResult r, List<OneClickItem> selected, bool point)
     {
         Phase = OptimizePhase.Done;
         Failures = r.Failures;
-        if (r.Applied == 0)
+        HasImproved = r.Applied > 0;
+        if (!HasImproved)
         {
-            Headline = "Aucun réglage n'a été appliqué";
-            Detail = r.Failures.Count == 0 ? r.Message : "Windows a refusé les réglages ci-dessous. Les valeurs d'origine sont en place.";
-            ScoreText = "Score inchangé";
+            PointWasRefused = point && r.Failures.Count == 0 && !_app.Settings.HasRecentRestorePoint;
+            Headline = "Rien n'a été modifié";
+            Detail = PointWasRefused ? r.Message + " Vous pouvez réessayer, ou continuer : OptiLorz sauvegarde de toute façon vos réglages actuels."
+                : r.Failures.Count == 0 ? r.Message : "Windows a refusé ces réglages. Vos valeurs d'origine sont en place.";
             return;
         }
+        // Un refus commence toujours par le nom du réglage concerné.
+        var applied = selected.Where(i => !r.Failures.Any(f => f.StartsWith(i.Title + " :", StringComparison.Ordinal))).ToList();
+        Improvements = applied.Select(i => Plain.Improvement(i.Id, i.Title)).ToList();
         Headline = r.Success ? "Votre PC est optimisé" : "Optimisation terminée en partie";
-        var restart = selected.Select(id => OptimizationCatalog.Find(id)?.Restart ?? RestartNeed.None).DefaultIfEmpty().Max();
-        Detail = Format.Count(r.Applied, "réglage appliqué et vérifié", "réglages appliqués et vérifiés") + "." + restart switch
+        Detail = applied.Select(i => OptimizationCatalog.Find(i.Id)?.Restart ?? RestartNeed.None).DefaultIfEmpty().Max() switch
         {
-            RestartNeed.Reboot => " Redémarrez le PC pour terminer.",
-            RestartNeed.SignOut => " Certains effets apparaîtront à la prochaine ouverture de session.",
-            _ => ""
+            RestartNeed.Reboot => "Redémarrez votre PC pour profiter de tout.",
+            RestartNeed.SignOut => "Certains effets apparaîtront au prochain démarrage du PC.",
+            _ => "C'est actif dès maintenant."
         };
         // Le score affiché est toujours celui d'une nouvelle analyse, jamais une estimation.
         var after = r.After?.Score.Score;
         Score = after ?? double.NaN;
-        ScoreText = after is null ? "Nouveau score indisponible" : r.ScoreBefore is { } before && before != after ? $"Avant : {before}" : "Score de configuration";
+        ScoreText = after is null ? "Score indisponible" : r.ScoreBefore is { } before && before != after ? $"{before} avant" : "sur 100";
         if (!r.Success) return;
         IsCelebrating = true;
         Sounds.Success();
     }
 
+    [RelayCommand]
+    private Task ContinueWithoutPointAsync()
+    {
+        RestorePoint.CreateRestorePoint = false;
+        return StartAsync();
+    }
+
     [RelayCommand] private void Close() => _closed.TrySetResult(_result);
 
+    /// <summary>Annule uniquement ce que ce parcours vient de changer.</summary>
     [RelayCommand]
-    private void OpenHistory()
+    private async Task UndoAsync()
+    {
+        var records = _app.Journal.Active.Where(r => !_before.Contains(r.Id)).ToList();
+        Close();
+        await _app.Shell.RestoreAsync(records, "Annuler ces changements ?");
+    }
+
+    [RelayCommand]
+    private void OpenExpert()
     {
         Close();
-        _app.Shell.Navigate("restore");
+        _app.Shell.Navigate("diagnostic");
     }
 }

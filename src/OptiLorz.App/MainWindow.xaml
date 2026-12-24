@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:OptiLorz.App.Ui"
         xmlns:v="clr-namespace:OptiLorz.App.Views"
-        Title="OptiLorz" Width="1380" Height="860" MinWidth="1080" MinHeight="660"
+        Title="OptiLorz" Width="1200" Height="800" MinWidth="1040" MinHeight="660"
         WindowStartupLocation="CenterScreen" Background="#08090D" Foreground="{StaticResource Text}"
         FontFamily="{StaticResource Body}" FontSize="13.5" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Ideal" RenderOptions.BitmapScalingMode="HighQuality"
@@ -13,53 +13,36 @@
     </WindowChrome.WindowChrome>
 
     <Grid x:Name="Root">
-        <!-- Fond de secours, visible uniquement si l'image est absente -->
+        <!-- Fond calme : un dégradé sombre, puis l'image à peine visible -->
         <Rectangle>
             <Rectangle.Fill>
-                <RadialGradientBrush Center="0.75,0.1" GradientOrigin="0.75,0.1" RadiusX="0.9" RadiusY="1.1">
-                    <GradientStop Color="#1C1A2E" Offset="0" /><GradientStop Color="#0D0E15" Offset="0.55" /><GradientStop Color="#07080B" Offset="1" />
-                </RadialGradientBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1"><GradientStop Color="#11121C" Offset="0" /><GradientStop Color="#0A0B11" Offset="0.6" /><GradientStop Color="#08090D" Offset="1" /></LinearGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
-        <Image x:Name="Backdrop" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" />
-        <!-- Version floutée, calculée une seule fois puis gardée en cache -->
-        <Image x:Name="BackdropBlur" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0">
-            <Image.Effect><BlurEffect Radius="36" RenderingBias="Performance" /></Image.Effect>
-            <Image.CacheMode><BitmapCache RenderAtScale="0.5" /></Image.CacheMode>
-        </Image>
-        <Rectangle x:Name="Dim" Fill="#07080C" />
-        <Rectangle x:Name="Glow" IsHitTestVisible="False">
+        <Image x:Name="Backdrop" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
+        <Rectangle x:Name="Glow" IsHitTestVisible="False" Opacity="0">
             <Rectangle.Fill>
-                <RadialGradientBrush Center="0.58,0.34" GradientOrigin="0.58,0.34" RadiusX="0.42" RadiusY="0.55" Opacity="0.2">
+                <RadialGradientBrush Center="0.6,0.3" GradientOrigin="0.6,0.3" RadiusX="0.5" RadiusY="0.62" Opacity="0.2">
                     <GradientStop Color="{DynamicResource AccentColor}" Offset="0" /><GradientStop Color="Transparent" Offset="1" />
                 </RadialGradientBrush>
             </Rectangle.Fill>
         </Rectangle>
 
         <Grid x:Name="Main">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="248" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="228" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
             <!-- Barre latérale -->
-            <Border Background="#B30A0B10" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,1,0">
+            <Border Background="#66090A10" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,1,0">
                 <DockPanel Margin="14,0,14,16">
                     <Grid DockPanel.Dock="Top" Margin="8,20,8,20" Height="78" AutomationProperties.Name="OptiLorz">
                         <TextBlock Text="OPTI" FontFamily="{StaticResource Display}" FontSize="25" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2,0,0,12" Foreground="{DynamicResource Accent}" />
                         <Image Source="/Assets/lorz-mark.png" Height="72" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="56,0,0,0" />
                     </Grid>
 
-                    <Border DockPanel.Dock="Bottom" Background="{StaticResource Field}" CornerRadius="12" Padding="13,10" ToolTip="{Binding RightsHint}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" Foreground="{StaticResource Good}" FontSize="15" />
-                            <TextBlock Text="{Binding RightsText}" Margin="10,0,0,0" FontSize="12.5" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Border>
-
-                    <Button DockPanel.Dock="Bottom" Background="#5865F2" Margin="0,0,0,10" Padding="13,11" HorizontalContentAlignment="Center" Command="{Binding Shell.OpenDiscordCommand}" ToolTip="Ouvre l'invitation Discord dans votre navigateur" AutomationProperties.Name="NOTRE DISCORD">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8BD;" FontSize="15" Foreground="White" Margin="0,0,10,0" />
-                            <TextBlock Text="NOTRE DISCORD" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
-                        </StackPanel>
-                    </Button>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center">
+                        <Button Style="{StaticResource RoundIcon}" Content="&#xE8BD;" Command="{Binding Shell.OpenDiscordCommand}" ToolTip="Notre Discord" AutomationProperties.Name="Notre Discord" />
+                        <Button Style="{StaticResource RoundIcon}" Content="&#xE713;" Margin="10,0,0,0" Command="{Binding Shell.GoCommand}" CommandParameter="settings" ToolTip="Réglages" AutomationProperties.Name="Réglages" />
+                    </StackPanel>
 
                     <Grid>
                         <!-- Repère qui glisse jusqu'à la page choisie : 46 = hauteur d'un élément -->
@@ -67,7 +50,7 @@
                             <Border.RenderTransform><TranslateTransform /></Border.RenderTransform>
                             <Border Width="3" Height="20" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource AccentGradient}" />
                         </Border>
-                        <ListBox x:Name="Nav" ItemsSource="{Binding Pages}" SelectedItem="{Binding Current}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource NavItem}" SelectionChanged="OnNavChanged"
+                        <ListBox x:Name="Nav" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource NavItem}" SelectionChanged="OnNavChanged"
                                  Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Navigation" />
                     </Grid>
                 </DockPanel>
@@ -81,13 +64,8 @@
             </Grid>
         </Grid>
 
-        <!-- Avertissement si l'image de fond manque -->
-        <Border x:Name="MissingBackdrop" Visibility="Collapsed" Style="{StaticResource Chip}" Background="{StaticResource WarnSoft}" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,10">
-            <TextBlock Text="Image de fond introuvable : fond de secours affiché." FontSize="12.5" Foreground="{StaticResource Warn}" />
-        </Border>
-
         <!-- Opération longue en cours -->
-        <Border Visibility="{Binding Shell.Working, Converter={StaticResource Present}}" Background="#F51B1D29" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="13" Padding="18,13" Margin="272,0,24,24" HorizontalAlignment="Center" VerticalAlignment="Bottom">
+        <Border Visibility="{Binding Shell.Working, Converter={StaticResource Present}}" Background="#F51B1D29" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="13" Padding="18,13" Margin="252,0,24,24" HorizontalAlignment="Center" VerticalAlignment="Bottom">
             <StackPanel Orientation="Horizontal">
                 <ui:Spinner Width="18" Height="18" Margin="0,0,14,0" Visibility="{Binding Shell.Working, Converter={StaticResource Present}}" />
                 <TextBlock Text="{Binding Shell.Working}" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
@@ -124,7 +102,7 @@
             <ContentControl Content="{Binding Shell.Dialog}" Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,48">
                 <ContentControl.ContentTemplate>
                     <DataTemplate>
-                        <Border ui:Motion.Reveal="0" Width="620" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="20">
+                        <Border ui:Motion.Reveal="0" Width="560" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="20">
                             <Border.Effect><DropShadowEffect BlurRadius="60" ShadowDepth="18" Opacity="0.55" Direction="270" /></Border.Effect>
                             <DockPanel Margin="28,26">
                                 <StackPanel DockPanel.Dock="Top">
@@ -147,7 +125,9 @@
                                         <Button x:Name="ConfirmDanger" Content="{Binding Request.ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource Danger}" Margin="10,0,0,0" Visibility="Collapsed" />
                                     </StackPanel>
                                 </StackPanel>
-                                <Grid Margin="0,16,0,0">
+                                <StackPanel Margin="0,12,0,0">
+                                <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-8,0,0,0" Content="Voir les détails techniques" Command="{Binding ToggleDetailsCommand}" Visibility="{Binding CanShowDetails, Converter={StaticResource Show}}" />
+                                <Grid Margin="0,4,0,0" Visibility="{Binding ShowDetails, Converter={StaticResource Show}}">
                                     <ScrollViewer MaxHeight="290" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Request.Lines, Converter={StaticResource Present}}">
                                         <ItemsControl ItemsSource="{Binding Request.Lines}">
                                             <ItemsControl.ItemTemplate>
@@ -178,6 +158,7 @@
                                         </ListBox.ItemTemplate>
                                     </ListBox>
                                 </Grid>
+                                </StackPanel>
                             </DockPanel>
                         </Border>
                         <DataTemplate.Triggers>

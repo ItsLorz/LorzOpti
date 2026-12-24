@@ -24,41 +24,36 @@ OptiLorz analyse votre PC, propose des réglages adaptés à votre matériel et 
 
 ## 📸 Captures
 
-| Accueil | Gaming & FPS |
+| Accueil | Résultat en un clic |
 |:---:|:---:|
-| ![Accueil](docs/captures/accueil.png) | ![Gaming et FPS](docs/captures/gaming.png) |
-| **Optimisation Windows** | **Mode performance** |
-| ![Optimisation Windows](docs/captures/optimisation.png) | ![Mode performance](docs/captures/performance.png) |
-| **Nettoyage** | **Restauration** |
-| ![Nettoyage](docs/captures/nettoyage.png) | ![Restauration](docs/captures/restauration.png) |
+| ![Accueil](docs/captures/accueil.png) | ![Résultat de l'optimisation](docs/captures/resultat.png) |
+| **Mode Jeu** | **Sécurité & Réglages** |
+| ![Mode Jeu](docs/captures/mode-jeu.png) | ![Sécurité et réglages](docs/captures/securite.png) |
 
 ## ✨ Fonctionnalités
 
-| | Page | Ce qu'elle fait |
+| | Onglet | Ce qu'il fait |
 |:---:|---|---|
-| 🏠 | **Accueil** | Suivi en direct, score sur 100 en 10 critères et bouton **OPTIMISER MON PC** |
-| 🔍 | **Diagnostic PC** | Processeur, carte graphique, mémoire, santé des disques, écrans et protections Windows |
-| ⚙️ | **Optimisation Windows** | Réglages sécurisés ou avancés, programmes au démarrage, tâches planifiées |
-| 🎮 | **Gaming & FPS** | Game Booster, Mode Jeu, jeux fenêtrés, planification GPU, accélération de la souris |
-| 📦 | **Mes Apps** | Recherche, tri, ouverture du dossier et désinstallation, avec les composants Windows verrouillés |
-| ⚡ | **Mode performance** | Profil d'alimentation **OPTILORZ ULTRA PERFORMANCE** |
-| 🧹 | **Nettoyage** | Fichiers temporaires et caches cachés, avec la taille affichée avant suppression |
-| ↩️ | **Restauration** | Historique complet, annulation réglage par réglage ou en une fois |
-| 🎨 | **Paramètres** | Thèmes, fond d'écran, sons, animations, mises à jour |
+| 🏠 | **Accueil** | L'état de votre PC, le bouton **Optimiser mon PC** et le nettoyage des fichiers inutiles |
+| 🎮 | **Mode Jeu** | Un interrupteur pour booster vos jeux dès leur lancement |
+| 📦 | **Mes Apps** | Recherche, ouverture du dossier et désinstallation, avec les composants Windows protégés |
+| 🛡️ | **Sécurité & Réglages** | **Tout remettre comme avant**, mises à jour, thème, démarrage, animations et sons |
+
+**Envie de tout voir ?** Le **mode avancé**, en bas de Sécurité & Réglages, réunit le diagnostic complet, les réglages un par un, les programmes au démarrage, les tâches planifiées, le profil d'alimentation **OPTILORZ ULTRA PERFORMANCE**, le nettoyage détaillé et l'historique.
 
 ### 🧠 Adapté à votre processeur
 
 OptiLorz reconnaît les processeurs Intel hybrides (cœurs P et E), Intel classiques, AMD Ryzen et Ryzen X3D. Sur un X3D à deux blocs de cœurs, il laisse Windows et le pilote AMD choisir le bon bloc.
 
-### 🚀 Game Booster
+### 🚀 Mode Jeu
 
 Quand un jeu de votre liste démarre, il passe en priorité Haute et le profil de performance s'active. Tout revient à l'état initial à la fermeture. OptiLorz n'injecte rien dans le jeu et ne lit pas sa mémoire. Si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas. Si Process Lasso, ParkControl ou Razer Cortex est ouvert, il vous prévient du conflit.
 
 ## 📥 Utilisation
 
 1. **Téléchargez** `OptiLorz.exe` depuis la [dernière Release](https://github.com/ItsLorz/LorzOpti/releases/latest).
-2. **Lancez-le** et cliquez sur **ANALYSER MON PC**. L'analyse ne modifie rien.
-3. **Choisissez** vos réglages, puis validez. Chacun s'annule depuis **Restauration**.
+2. **Lancez-le.** Il vérifie votre PC sans rien modifier.
+3. Cliquez sur **Optimiser mon PC**. Pour choisir vous-même, ouvrez d'abord **Voir les détails techniques**.
 
 **Compatibilité :** Windows 10 (1809 ou plus récent) et Windows 11, 64 bits.
 
@@ -106,7 +101,7 @@ OptiLorz n'utilise que des fonctions standard de Windows et ne touche pas aux fi
 <details>
 <summary><b>Comment tout annuler ?</b></summary>
 
-Page **Restauration**, puis **RESTAURER LES PARAMÈTRES INITIAUX**. Faites-le avant de supprimer OptiLorz. Un nettoyage ou une désinstallation ne peut pas être annulé.
+Onglet **Sécurité & Réglages**, puis **Tout remettre comme avant**. Faites-le avant de supprimer OptiLorz. Un nettoyage ou une désinstallation ne peut pas être annulé.
 </details>
 
 <details>

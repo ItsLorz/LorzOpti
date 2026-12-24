@@ -64,7 +64,7 @@ public sealed partial class OptimizationViewModel : PageViewModel
     private const string Safe = "Sécurisé", Advanced = "Avancé", Discouraged = "Ce qu'OptiLorz refuse", StartupTab = "Démarrage", ProcessTab = "Processus", TaskTab = "Tâches planifiées";
     private List<OptimizationItem> _all = [];
 
-    public OptimizationViewModel(AppServices app) : base(app, "optimization", "Optimisation Windows", "\uEC4A")
+    public OptimizationViewModel(AppServices app) : base(app, "optimization", "Windows", "\uEC4A")
     {
         Tab = Safe;
         Shell.SystemChanged += () => { if (_all.Count > 0) _ = LoadAsync(); };
@@ -221,9 +221,9 @@ public sealed partial class GamingViewModel : PageViewModel
 {
     private List<OptimizationItem> _items = [];
 
-    public GamingViewModel(AppServices app) : base(app, "gaming", "Gaming & FPS", "\uE7FC")
+    public GamingViewModel(AppServices app, BoosterViewModel booster) : base(app, "gaming", "Jeux", "\uE7FC")
     {
-        Booster = new(app);
+        Booster = booster;
         Metrics = [_temperature, _load, _vram, _core, _memory, _fan];
         Shell.SystemChanged += () => { if (_items.Count > 0) _ = LoadAsync(); };
     }

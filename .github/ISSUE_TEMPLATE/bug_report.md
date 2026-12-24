@@ -23,7 +23,7 @@ Décrivez ce qui se passe.
 
 ## Votre configuration
 
-- Version d'OptiLorz (page Paramètres) :
+- Version d'OptiLorz (onglet Sécurité & Réglages) :
 - Windows (10 ou 11, version) :
 - Processeur :
 - Carte graphique :
@@ -31,7 +31,7 @@ Décrivez ce qui se passe.
 
 ## Restauration
 
-- [ ] J'ai annulé le réglage dans la page Restauration
+- [ ] J'ai annulé le réglage dans Sécurité & Réglages
 - [ ] Le problème a disparu après l'annulation
 
 ## Captures et journal

@@ -2,6 +2,22 @@
 
 Le texte de chaque version est repris dans la Release GitHub.
 
+## [2.1.0] - 2026-12-24
+
+### Nouvelle interface
+- **Quatre onglets au lieu de neuf** : Accueil, Mode Jeu, Mes Apps, Sécurité & Réglages.
+- **Accueil** : l'état du PC en une phrase, un bouton « Optimiser mon PC » et un nettoyage rapide. L'analyse se lance toute seule, sans rien modifier.
+- **Optimisation en un clic** : sauvegarde, étapes en direct, puis liste de ce qui a été amélioré. Un lien annule tout.
+- **Mode Jeu** : un interrupteur et la liste des jeux trouvés sur le PC.
+- **Mes Apps** : recherche centrée et deux icônes par application. Tri et filtres repliés.
+- **Sécurité & Réglages** : « Tout remettre comme avant », mises à jour et réglages essentiels.
+- **Mode avancé** : le diagnostic, les réglages un par un, l'historique et les fausses astuces refusées restent disponibles, derrière un lien discret.
+- Fond plus sobre, textes sans jargon, détails techniques repliés dans les confirmations.
+
+### Bon à savoir
+- L'optimisation en un clic ne passe plus par la liste à cocher. Elle reste accessible avec « Voir les détails techniques ».
+- Le nettoyage rapide ne vise que les fichiers temporaires et les rapports d'erreurs de votre compte. Les caches et la corbeille restent dans le mode avancé.
+
 ## [2.0.0] - 2026-12-24
 
 ### Ajouts

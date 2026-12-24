@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
 using OptiLorz.App.Ui;
 using OptiLorz.App.ViewModels;
 
@@ -9,7 +11,7 @@ namespace OptiLorz.App;
 public partial class MainWindow : Window
 {
     private readonly AppServices _services;
-    private readonly MainViewModel _main;
+    private readonly MainViewModel? _main;
 
     public MainWindow(AppServices services)
     {
@@ -45,23 +47,29 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.Current)) ApplyBackdrop();
     }
 
-    /// <summary>Image choisie par l'utilisateur, sinon celle d'OptiLorz.</summary>
+    /// <summary>Image choisie par l'utilisateur, nette. Sinon celle d'OptiLorz, floutée et presque effacée.</summary>
     private void LoadBackdrop()
     {
         var custom = _services.CustomBackgroundFile is { } file ? BackgroundImage.LoadCustom(file) : null;
-        if (custom is null && _services.CustomBackgroundFile is not null) _services.Log.Warn("Fond personnalisé illisible : image OptiLorz utilisée.");
-        var image = custom ?? BackgroundImage.Load();
-        Backdrop.Source = BackdropBlur.Source = image;
-        MissingBackdrop.Visibility = image is null ? Visibility.Visible : Visibility.Collapsed;
-        if (image is null) _services.Log.Warn("Image de fond introuvable : fond de secours utilisé.");
+        if (custom is null && _services.CustomBackgroundFile is not null) _services.Log.Warn("Fond personnalisé illisible : fond OptiLorz utilisé.");
+        Backdrop.Source = custom ?? BackgroundImage.Load();
+        Backdrop.Effect = custom is null ? new BlurEffect { Radius = 48, RenderingBias = RenderingBias.Performance } : null;
+        // Calculé une seule fois. Une image nette n'est jamais mise en cache à demi-taille.
+        Backdrop.CacheMode = custom is null ? new BitmapCache(0.5) : null;
+        _imageOpacity = custom is null ? 0.13 : 0.7;
+        if (_main is not null) ApplyBackdrop();
     }
+
+    private double _imageOpacity;
 
     private bool _navReady;
 
     private void OnNavChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
+        // Aucun onglet n'est choisi pendant le mode avancé.
+        Motion.FadeTo(NavMarker, Nav.SelectedIndex < 0 ? 0 : 1, 180);
         if (Nav.SelectedIndex < 0) return;
-        ((System.Windows.Media.TranslateTransform)NavMarker.RenderTransform).Slide(Nav.SelectedIndex * 46);
+        ((TranslateTransform)NavMarker.RenderTransform).Slide(Nav.SelectedIndex * 46);
         // Pas de son pour la page affichée d'office à l'ouverture.
         if (_navReady) Sounds.Click();
         _navReady = true;
@@ -78,11 +86,8 @@ public partial class MainWindow : Window
 
     private void ApplyBackdrop()
     {
-        var home = _main.Current is HomeViewModel;
-        var dim = _services.Settings.Current.BackgroundDim;
-        Motion.FadeTo(BackdropBlur, home ? 0 : 1);
-        Motion.FadeTo(Dim, home ? dim : Math.Min(0.9, dim + 0.15));
-        Motion.FadeTo(Glow, home ? 1 : 0.45);
+        Motion.FadeTo(Backdrop, _imageOpacity * (1 - _services.Settings.Current.BackgroundDim));
+        Motion.FadeTo(Glow, _main?.Current is HomeViewModel ? 1 : 0.4);
     }
 
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)

@@ -1,179 +1,163 @@
-using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OptiLorz.App.Ui;
-using OptiLorz.Core;
 using OptiLorz.Models;
 using OptiLorz.Services;
 
 namespace OptiLorz.App.ViewModels;
 
-public sealed partial class TileViewModel(string icon, string label) : ObservableObject
-{
-    public string Icon { get; } = icon;
-    public string Label { get; } = label;
-    [ObservableProperty] public partial string Value { get; set; } = "Lecture…";
-    [ObservableProperty] public partial string Detail { get; set; } = "";
-    [ObservableProperty] public partial double? Percent { get; set; }
-}
-
-public sealed record Recommendation(string Title, string Detail, string Page, string Action);
-
+/// <summary>Accueil : un état, un bouton, un nettoyage. L'analyse est automatique et ne modifie rien.</summary>
 public sealed partial class HomeViewModel : PageViewModel
 {
-    private readonly TileViewModel _cpu = new("\uE950", "Processeur"), _gpu = new("\uE7F4", "Carte graphique"), _ram = new("\uE9D9", "Mémoire RAM"),
-        _disk = new("\uEDA2", "Stockage"), _windows = new("\uE770", "Windows"), _power = new("\uE945", "Alimentation");
-    private ulong? _vram;
+    private readonly TileViewModel _cpu = new("\uE950", "Processeur"), _gpu = new("\uE7F4", "Carte graphique"), _ram = new("\uE9D9", "Mémoire");
+    private OneClickPlan? _plan;
+    private AnalysisResult? _shown;
+    private IReadOnlyList<CleanupCategory> _junk = [];
+    private DateTime _junkDate;
+    private bool _isOpen;
 
     public HomeViewModel(AppServices app) : base(app, "home", "Accueil", "\uE80F")
     {
-        LeftTiles = [_cpu, _gpu, _ram];
-        RightTiles = [_disk, _windows, _power];
-        Shell.SystemChanged += async () => { if (Shell.Analysis is not null && !IsBusy) await AnalyzeAsync(); };
+        Live = [_cpu, _gpu, _ram];
+        Shell.SystemChanged += () => { if (_isOpen && !IsBusy) _ = CheckAsync(); };
     }
 
-    public IReadOnlyList<TileViewModel> LeftTiles { get; }
-    public IReadOnlyList<TileViewModel> RightTiles { get; }
-    public ObservableCollection<ScoreCriterion> Criteria { get; } = [];
-    public ObservableCollection<Recommendation> Recommendations { get; } = [];
+    public IReadOnlyList<TileViewModel> Live { get; }
 
     [ObservableProperty] public partial double Gauge { get; set; }
-    /// <summary>Nombre au centre de la jauge. NaN tant que rien n'a été mesuré.</summary>
+    /// <summary>Nombre au centre de l'anneau. NaN tant que rien n'a été mesuré.</summary>
     [ObservableProperty] public partial double GaugeNumber { get; set; } = double.NaN;
-    [ObservableProperty] public partial string GaugeCaption { get; set; } = "Pas encore analysé";
-    [ObservableProperty] public partial string Headline { get; set; } = "Prêt à examiner votre PC";
-    [ObservableProperty] public partial string Summary { get; set; } = "L'analyse lit votre configuration sans rien modifier.";
-    [ObservableProperty] public partial bool HasResult { get; set; }
-    [ObservableProperty] public partial string LevelText { get; set; } = "–";
-    [ObservableProperty] public partial double Level { get; set; }
-    [ObservableProperty] public partial string RecommendationText { get; set; } = "–";
+    [ObservableProperty] public partial string GaugeCaption { get; set; } = "";
+    [ObservableProperty] public partial string Headline { get; set; } = "Vérification de votre PC";
+    [ObservableProperty] public partial string Detail { get; set; } = "Quelques secondes. Rien n'est modifié.";
+    /// <summary>Vrai si l'optimisation a quelque chose à appliquer.</summary>
+    [ObservableProperty] public partial bool CanImprove { get; set; } = true;
+    [ObservableProperty] public partial bool IsReady { get; set; }
+    /// <summary>Point qu'OptiLorz ne règle pas lui-même, mais que l'utilisateur doit connaître.</summary>
+    [ObservableProperty] public partial string? Alert { get; set; }
+
+    [ObservableProperty] public partial string JunkText { get; set; } = "Recherche en cours";
+    [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CleanCommand))] public partial bool HasJunk { get; set; }
 
     public override async Task OnOpenedAsync()
     {
+        _isOpen = true;
         StartLive(1500, ShowLive);
-        var snapshot = await App.Diagnostics.GetSnapshotAsync();
-        FillTiles(snapshot);
-        var power = await App.Power.GetStateAsync();
-        _power.Value = power.Active.Name;
-        _power.Detail = power.OptiLorz is { IsActive: true } ? "Profil OptiLorz actif" : snapshot.HasBattery ? "Ordinateur portable" : "Profil actif";
+        if (Shell.Analysis is not { } last || DateTime.Now - last.Date > TimeSpan.FromMinutes(5)) await CheckAsync();
+        else if (!ReferenceEquals(last, _shown)) await RunAsync(() => ShowAsync(last));
+        if (DateTime.Now - _junkDate > TimeSpan.FromMinutes(5) || Shell.CleanedAt > _junkDate) await ScanJunkAsync();
+    }
+
+    public override void OnClosed()
+    {
+        base.OnClosed();
+        _isOpen = false;
     }
 
     private void ShowLive(LiveMetrics m)
     {
-        _cpu.Percent = m.CpuPercent;
-        _gpu.Percent = m.GpuPercent;
-        var gpu = new[]
-        {
-            m.GpuTemperature is { } t ? $"{t:0} °C" : null,
-            m.GpuMemoryUsed is { } used && _vram is { } total ? $"{Format.Bytes(used)} sur {Format.Bytes(total)}" : null
-        }.OfType<string>().ToList();
-        if (gpu.Count > 0) _gpu.Detail = string.Join(", ", gpu);
-        _ram.Percent = m.MemoryPercent;
-        _ram.Detail = $"{Format.Bytes(m.MemoryAvailable)} disponibles";
+        _cpu.Show(m.CpuPercent);
+        _gpu.Show(m.GpuPercent);
+        _ram.Show(m.MemoryPercent);
     }
 
-    private void FillTiles(SystemSnapshot s)
-    {
-        _cpu.Value = s.Cpu.Name;
-        _cpu.Detail = $"{s.Cpu.Cores} cœurs, {s.Cpu.Threads} threads";
-        _vram = s.MainGpu?.VramBytes;
-        _gpu.Value = s.MainGpu?.Name ?? "Non détectée";
-        _gpu.Detail = s.MainGpu?.VramBytes is { } v ? $"{Format.Bytes(v)} de mémoire vidéo" : "Mémoire vidéo non communiquée";
-        _ram.Value = Format.Bytes(s.Memory.TotalBytes);
-        if (s.SystemVolume is { } disk)
-        {
-            _disk.Value = $"{Format.Bytes(disk.FreeBytes)} libres";
-            _disk.Detail = $"{disk.Letter} sur {Format.Bytes(disk.TotalBytes)}{(disk.Kind == DiskKind.Unknown ? "" : $", {Labels.Disk(disk.Kind)}")}";
-            _disk.Percent = disk.UsedPercent;
-        }
-        else _disk.Value = "Non détecté";
-        _windows.Value = s.Windows.Product;
-        _windows.Detail = $"Version {s.Windows.DisplayVersion}, build {s.Windows.Build}";
-    }
+    // --- État du PC
 
     [RelayCommand]
-    private Task AnalyzeAsync() => RunAsync(async () => Show(await MeasureAsync()));
-
-    private async Task<AnalysisResult> MeasureAsync()
+    private Task CheckAsync() => RunAsync(async () =>
     {
-        GaugeCaption = "Analyse en cours";
-        var progress = new Progress<(double Percent, string Step)>(p =>
-        {
-            if (!IsBusy) return;
-            Gauge = p.Percent;
-            GaugeNumber = p.Percent;
-            Headline = p.Step;
-        });
+        (IsReady, Headline, Detail, GaugeCaption) = (false, "Vérification de votre PC", "Quelques secondes. Rien n'est modifié.", "");
+        GaugeNumber = double.NaN;
+        var progress = new Progress<(double Percent, string Step)>(p => { if (!IsReady && IsBusy) Gauge = p.Percent; });
         var result = await App.Analysis.RunAsync(progress);
-        await Task.Delay(Motion.IsActive ? 350 : 0);
         Shell.Analysis = result;
-        FillTiles(result.System);
-        return result;
+        await ShowAsync(result);
+    });
+
+    private async Task ShowAsync(AnalysisResult r)
+    {
+        _plan = await App.OneClick.PrepareAsync(r);
+        _shown = r;
+        IsReady = true; // les rapports de progression tardifs ne doivent plus écrire dans l'anneau
+        Gauge = r.Score.Score ?? 0;
+        GaugeNumber = r.Score.Score ?? double.NaN;
+        GaugeCaption = r.Score.Score is null ? "Score indisponible" : "sur 100";
+        var n = _plan.Items.Count(i => i.SelectedByDefault);
+        CanImprove = n > 0;
+        Headline = n > 0 ? "Votre PC peut être plus rapide" : "Votre PC est optimisé";
+        Detail = n > 0 ? Format.Count(n, "amélioration sûre est prête.", "améliorations sûres sont prêtes.") : "Tout est déjà en place. Vous n'avez rien à faire.";
+        Alert = r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false) ? "Une protection de Windows est désactivée"
+            : r.System.Windows.RebootPending == true ? "Windows attend un redémarrage" : null;
     }
 
-    /// <summary>Analyse, liste à cocher, puis application : rien ne change avant la validation de cette liste.</summary>
-    [RelayCommand]
-    private Task OptimizeAsync() => RunAsync(async () =>
+    // --- Optimisation
+
+    /// <summary>Un seul clic : sauvegarde, réglages sûrs, vérification. Les réglages avancés n'en font jamais partie.</summary>
+    [RelayCommand] private Task OptimizeAsync() => OpenAsync(start: true);
+
+    /// <summary>La même optimisation, avec la liste complète à cocher avant de commencer.</summary>
+    [RelayCommand] private Task ShowDetailsAsync() => OpenAsync(start: false);
+
+    private Task OpenAsync(bool start) => RunAsync(async () =>
     {
-        // Une analyse très récente suffit ; au-delà, l'état du PC a pu changer.
-        var recent = Shell.Analysis is { } last && DateTime.Now - last.Date < TimeSpan.FromMinutes(2) ? last : null;
-        var analysis = recent ?? await MeasureAsync();
-        var plan = await App.OneClick.PrepareAsync(analysis);
-        Show(analysis);
-        IsBusy = true;
+        if (_plan is not { } plan) return;
         var flow = new OptimizeViewModel(App, plan);
         Shell.Optimize = flow;
+        if (start) flow.StartCommand.Execute(null);
         OneClickResult? result;
         try { result = await flow.Closed; }
         finally { Shell.Optimize = null; }
         if (result is not { Applied: > 0 }) return;
-        // Les autres pages relisent leur état ; celle-ci affiche l'analyse qui vient d'être faite.
-        if (result.After is { } after) Shell.Analysis = after;
         Shell.NotifySystemChanged();
-        var power = await App.Power.GetStateAsync();
-        _power.Value = power.Active.Name;
-        _power.Detail = power.OptiLorz is { IsActive: true } ? "Profil OptiLorz actif" : "Profil actif";
-        if (result.After is { } fresh) Show(fresh);
+        // Le score affiché vient de l'analyse faite juste après les réglages.
+        Shell.Analysis = result.After ?? await App.Analysis.RunAsync(new Progress<(double, string)>());
+        await ShowAsync(Shell.Analysis);
     });
 
-    private void Show(AnalysisResult r)
+    // --- Nettoyage
+
+    private async Task ScanJunkAsync()
     {
-        IsBusy = false; // les rapports de progression tardifs ne doivent plus écrire dans la jauge
-        Gauge = r.Score.Score ?? 0;
-        GaugeNumber = r.Score.Score ?? double.NaN;
-        GaugeCaption = "Score de configuration";
-        Headline = r.Score.Score switch { null => "Mesures insuffisantes", >= 85 => "Excellente configuration", >= 65 => "Bonne configuration", >= 45 => "Configuration à améliorer", _ => "Attention requise" };
-        Criteria.Clear();
-        foreach (var c in r.Score.Criteria) Criteria.Add(c);
-        Recommendations.Clear();
-        foreach (var item in Recommend(r)) Recommendations.Add(item);
-        Level = r.OptimizationLevel;
-        LevelText = $"{r.OptimizationLevel} %";
-        RecommendationText = Recommendations.Count.ToString();
-        Summary = Recommendations.Count == 0 ? $"Rien à corriger. Analyse de {r.Date:HH:mm}." : $"{Format.Count(Recommendations.Count, "point à examiner", "points à examiner")}. Analyse de {r.Date:HH:mm}.";
-        HasResult = true;
+        try
+        {
+            JunkText = "Recherche en cours";
+            // Seulement ce qui est sans conséquence : ni corbeille, ni navigateurs, ni jeux, ni dossiers de Windows.
+            _junk = (await App.Cleanup.ScanAsync()).Where(c => c is { SelectedByDefault: true, RequiresAdmin: false, BlockedReason: null, NeedsElevatedScan: false, IsRecycleBin: false, ItemCount: > 0 }).ToList();
+            _junkDate = DateTime.Now;
+            var size = _junk.Sum(c => c.TotalBytes);
+            HasJunk = size >= 1L << 20;
+            JunkText = HasJunk ? $"{Format.Bytes(size)} à libérer" : "Rien à nettoyer";
+        }
+        catch (Exception e)
+        {
+            App.Log.Error("Recherche des fichiers inutiles impossible", e);
+            (HasJunk, JunkText) = (false, "Recherche impossible");
+        }
     }
 
-    private static IEnumerable<Recommendation> Recommend(AnalysisResult r)
+    [RelayCommand(CanExecute = nameof(HasJunk))]
+    private Task CleanAsync() => RunAsync(async () =>
     {
-        foreach (var o in r.Optimizations.Where(o => o.IsRecommended))
-            yield return new(o.Definition.Name, o.Definition.Benefit, o.Definition.IsGaming ? "gaming" : "optimization", "Voir le réglage");
-        if (r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false))
-            yield return new("Une protection Windows est inactive", "Réactivez-la dans Sécurité Windows avant toute autre optimisation.", "diagnostic", "Voir le diagnostic");
-        var startup = r.Startup.Count(s => s.IsEnabled);
-        if (startup > 5) yield return new($"{startup} programmes se lancent avec Windows", "En réduire le nombre raccourcit l'ouverture de session et libère de la mémoire.", "optimization", "Choisir lesquels garder");
-        if (r.System.SystemVolume is { FreePercent: < 20 } v) yield return new($"Il reste {v.FreePercent:0} % d'espace sur {v.Letter}", "Windows et les SSD fonctionnent mieux avec au moins 20 % d'espace libre.", "cleanup", "Libérer de l'espace");
-        if (r.TempBytes > 1L << 30) yield return new($"{Format.Bytes(r.TempBytes)} de fichiers temporaires anciens", "Inutilisés depuis plus de 24 heures.", "cleanup", "Voir les fichiers");
-        if (r.System.Displays.FirstOrDefault(d => d.IsPrimary) is { } d && d.CurrentHz < d.MaxHz - 1)
-            yield return new($"Votre écran tourne à {d.CurrentHz} Hz au lieu de {d.MaxHz} Hz", "Augmenter la fréquence rend l'image plus fluide sans dépense.", "gaming", "Corriger l'affichage");
-        if (r.System.Windows.RebootPending == true) yield return new("Windows attend un redémarrage", "Des mises à jour installées ne sont pas encore actives.", "diagnostic", "Voir le diagnostic");
-    }
-}
-
-public static class Labels
-{
-    /// <summary>Minuscule au premier mot seulement : « Windows » et « GPU » gardent leurs majuscules.</summary>
-    public static string LowerFirst(string text) => text.Length > 1 && char.IsLower(text[1]) ? char.ToLowerInvariant(text[0]) + text[1..] : text;
-
-    public static string Disk(DiskKind kind) => kind switch { DiskKind.Nvme => "SSD NVMe", DiskKind.Ssd => "SSD", DiskKind.Hdd => "disque dur", _ => "type non détecté" };
+        var chosen = _junk;
+        // Une suppression ne s'annule pas : c'est la seule action de l'accueil qui demande une confirmation.
+        var (confirmed, _) = await Shell.AskAsync(new()
+        {
+            Title = $"Libérer {Format.Bytes(chosen.Sum(c => c.TotalBytes))} ?", ConfirmText = "Nettoyer", HideDetails = true,
+            Message = "Seuls des fichiers temporaires et des rapports d'erreurs seront supprimés, définitivement. Vos documents, photos, téléchargements et jeux ne sont pas concernés.",
+            Files = chosen.SelectMany(c => c.Files).OrderByDescending(f => f.SizeBytes).ToList()
+        });
+        if (!confirmed) return;
+        HasJunk = false;
+        Shell.Working = JunkText = "Nettoyage en cours";
+        CleanupResult done;
+        try { done = await App.Cleanup.CleanAsync(chosen, new Progress<double>()); }
+        finally { Shell.Working = null; }
+        await ScanJunkAsync();
+        if (done.Warning is { } warning) Shell.Notify(warning, ToastKind.Error);
+        if (done.Deleted == 0) { Shell.Notify("Ces fichiers sont utilisés en ce moment. Réessayez plus tard."); return; }
+        HasJunk = false;
+        JunkText = $"{Format.Bytes(done.FreedBytes)} libérés";
+        Shell.Notify($"{Format.Bytes(done.FreedBytes)} libérés.", ToastKind.Success);
+        Sounds.Success();
+    });
 }

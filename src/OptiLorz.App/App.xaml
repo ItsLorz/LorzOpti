@@ -10,14 +10,18 @@
                 <ResourceDictionary Source="Themes/Items.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <DataTemplate DataType="{x:Type vm:HomeViewModel}"><v:HomeView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:GameViewModel}"><v:GameView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:AppsViewModel}"><v:MyAppsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SafetyViewModel}"><v:SafetyView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ExpertViewModel}"><v:ExpertView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScoreViewModel}"><v:ScoreView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:DiagnosticViewModel}"><v:DiagnosticView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:OptimizationViewModel}"><v:OptimizationView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:GamingViewModel}"><v:GamingView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:AppsViewModel}"><v:AppsView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:PowerViewModel}"><v:PowerView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:CleanupViewModel}"><v:CleanupView /></DataTemplate>
             <DataTemplate DataType="{x:Type vm:RestoreViewModel}"><v:RestoreView /></DataTemplate>
-            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:SettingsView /></DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><v:PreferencesView /></DataTemplate>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

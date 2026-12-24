@@ -1,39 +1,58 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using OptiLorz.Infrastructure;
 
 namespace OptiLorz.App.ViewModels;
 
+/// <summary>Quatre onglets, et un mode avancé qui n'apparaît pas dans la navigation.</summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly AppServices _app;
+    private readonly SafetyViewModel _safety;
+    private readonly ExpertViewModel _expert;
 
     public MainViewModel(AppServices app)
     {
         _app = app;
         Shell = app.Shell;
-        Pages =
+        // Partagés : la même donnée s'affiche dans un onglet simple et dans le mode avancé.
+        var booster = new BoosterViewModel(app);
+        var restore = new RestoreViewModel(app);
+        var settings = new SettingsViewModel(app);
+        _safety = new(app, restore, settings);
+        _expert = new(app,
         [
-            new HomeViewModel(app), new DiagnosticViewModel(app), new OptimizationViewModel(app), new GamingViewModel(app), new AppsViewModel(app),
-            new PowerViewModel(app), new CleanupViewModel(app), new RestoreViewModel(app), new SettingsViewModel(app)
-        ];
-        Shell.NavigationRequested += id => Current = Pages.FirstOrDefault(p => p.Id == id) ?? Current;
-        Current = Pages[0];
+            new ScoreViewModel(app), new DiagnosticViewModel(app), new OptimizationViewModel(app), new GamingViewModel(app, booster),
+            new PowerViewModel(app), new CleanupViewModel(app), restore, settings
+        ]);
+        Tabs = [new HomeViewModel(app), new GameViewModel(app, booster), new AppsViewModel(app), _safety];
+        Shell.NavigationRequested += Navigate;
+        Tab = Tabs[0];
     }
 
     public Shell Shell { get; }
-    public IReadOnlyList<PageViewModel> Pages { get; }
-    public bool IsElevated { get; } = ElevationBroker.IsProcessElevated();
-    public string RightsText => IsElevated ? "Mode administrateur" : "Mode standard";
-    public string RightsHint => IsElevated
-        ? "OptiLorz a été lancé en administrateur. Ce n'est pas nécessaire : relancez-le normalement pour réduire ses droits."
-        : "OptiLorz tourne sans droits administrateur. Windows vous les demandera uniquement pour une opération qui l'exige.";
+    public IReadOnlyList<PageViewModel> Tabs { get; }
 
-    [ObservableProperty] public partial PageViewModel Current { get; set; }
+    /// <summary>Onglet choisi, ou null pendant le mode avancé.</summary>
+    [ObservableProperty] public partial PageViewModel? Tab { get; set; }
+    [ObservableProperty] public partial PageViewModel? Current { get; set; }
 
-    partial void OnCurrentChanged(PageViewModel oldValue, PageViewModel newValue)
+    partial void OnTabChanged(PageViewModel? value)
+    {
+        if (value is not null) Current = value;
+    }
+
+    private void Navigate(string id)
+    {
+        if (id == "settings") _safety.ShowSettings();
+        if (Tabs.FirstOrDefault(t => t.Id == id || id == "settings" && t == _safety) is { } tab) { Tab = tab; return; }
+        if (!_expert.Select(id)) return;
+        Tab = null;
+        Current = _expert;
+    }
+
+    partial void OnCurrentChanged(PageViewModel? oldValue, PageViewModel? newValue)
     {
         oldValue?.OnClosed();
-        Open(newValue);
+        if (newValue is not null) Open(newValue);
     }
 
     private async void Open(PageViewModel page)

@@ -90,6 +90,8 @@ public sealed record DialogRequest
     public string? Consent { get; init; }
     public bool OfferRestorePoint { get; init; }
     public bool RequireRestorePoint { get; init; }
+    /// <summary>Replie les valeurs et les fichiers derrière « Voir les détails techniques ».</summary>
+    public bool HideDetails { get; init; }
 }
 
 public sealed partial class DialogViewModel : ObservableObject
@@ -99,6 +101,8 @@ public sealed partial class DialogViewModel : ObservableObject
     public DialogViewModel(DialogRequest request, bool hasRecentPoint)
     {
         Request = request;
+        CanShowDetails = request.HideDetails && request.Lines.Count + request.Files.Count > 0;
+        ShowDetails = !request.HideDetails;
         var wanted = request.OfferRestorePoint || request.RequireRestorePoint;
         var available = RestorePoints.IsProtectionEnabled() != false;
         ShowRestorePoint = wanted && !hasRecentPoint;
@@ -113,12 +117,15 @@ public sealed partial class DialogViewModel : ObservableObject
     }
 
     public DialogRequest Request { get; }
+    public bool CanShowDetails { get; }
     public bool ShowRestorePoint { get; }
     public bool CanToggleRestorePoint { get; }
     public string? RestorePointNote { get; }
     public Task<bool> Result => _result.Task;
 
     [ObservableProperty] public partial bool CreateRestorePoint { get; set; }
+    [ObservableProperty] public partial bool ShowDetails { get; set; }
+    [RelayCommand] private void ToggleDetails() => ShowDetails = !ShowDetails;
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(ConfirmCommand))] public partial bool HasConsent { get; set; }
 
     private bool CanConfirm => Request.Consent is null || HasConsent;
@@ -153,7 +160,14 @@ public sealed partial class Shell(AppServices app) : ObservableObject
     public event Action? SystemChanged;
 
     public void Navigate(string page) => NavigationRequested?.Invoke(page);
-    public void NotifySystemChanged() => SystemChanged?.Invoke();
+    public void NotifySystemChanged()
+    {
+        // L'analyse précédente ne décrit plus ce PC : la page affichée en refera une.
+        Analysis = null;
+        SystemChanged?.Invoke();
+    }
+    /// <summary>Dernier nettoyage effectué depuis n'importe quelle page.</summary>
+    public DateTime CleanedAt { get; set; }
 
     public async void Notify(string text, ToastKind kind = ToastKind.Info)
     {
@@ -219,7 +233,7 @@ public sealed partial class Shell(AppServices app) : ObservableObject
             records = records.Union(app.Journal.Active.Where(r => r.SourceId == PowerStartupService.SourceId)).ToList();
         var (confirmed, _) = await AskAsync(new()
         {
-            Title = title, ConfirmText = "Restaurer",
+            Title = title, ConfirmText = "Remettre comme avant", HideDetails = true,
             Message = "OptiLorz remet les valeurs enregistrées avant ses modifications. Le reste de Windows n'est pas touché.",
             Lines = records.SelectMany(r => r.Power is { } p
                 ? [new DialogLine(r.Title, p.SchemeName, r.Kind == ChangeKind.PowerSchemeCreation ? "Profil supprimé" : p.PreviousSchemeName)]
@@ -233,6 +247,7 @@ public sealed partial class Shell(AppServices app) : ObservableObject
     }
 
     public const string DiscordUrl = "https://discord.gg/p2cSqDW8uQ";
+    [RelayCommand] private void Go(string page) => Navigate(page);
     [RelayCommand] private void OpenDiscord() => Open(DiscordUrl);
 
     /// <summary>Ouvre une page des Paramètres Windows, le site du projet ou son Discord. Rien d'autre n'est accepté.</summary>
@@ -301,6 +316,9 @@ public abstract partial class PageViewModel(AppServices app, string id, string t
         }
         finally { IsBusy = false; }
     }
+
+    /// <summary>Nom affiché dans les listes d'onglets et lu par les lecteurs d'écran.</summary>
+    public override string ToString() => Title;
 
     [RelayCommand] private void Open(string uri) => Shell.Open(uri);
     [RelayCommand] private void Go(string page) => Shell.Navigate(page);

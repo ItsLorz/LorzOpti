@@ -24,7 +24,7 @@ public sealed record AddedGame(string Entry)
     public string Name => Path.GetFileNameWithoutExtension(Entry);
 }
 
-/// <summary>Game Booster et alimentation NVIDIA par jeu, sur la page Gaming.</summary>
+/// <summary>Game Booster et alimentation NVIDIA par jeu. Une seule instance sert le Mode Jeu et le mode avancé.</summary>
 public sealed partial class BoosterViewModel : ObservableObject
 {
     private readonly AppServices _app;
@@ -47,7 +47,6 @@ public sealed partial class BoosterViewModel : ObservableObject
     private Shell Shell => _app.Shell;
 
     public IReadOnlyList<KnownGameItem> Known { get; }
-    public string KnownText => $"Jeux reconnus d'office ({Known.Count})";
     public ObservableCollection<AddedGame> Added { get; } = [];
     public ObservableCollection<ChangeRecord> NvidiaGames { get; } = [];
 
@@ -57,7 +56,6 @@ public sealed partial class BoosterViewModel : ObservableObject
     [ObservableProperty] public partial string? ProfileText { get; set; }
     [ObservableProperty] public partial bool RaisePriority { get; set; }
     [ObservableProperty] public partial bool SwitchPower { get; set; }
-    [ObservableProperty] public partial bool ShowKnown { get; set; }
     [ObservableProperty] public partial bool HasNvidia { get; set; }
 
     public async Task RefreshAsync()
@@ -72,8 +70,8 @@ public sealed partial class BoosterViewModel : ObservableObject
             _ => "Désactivé."
         };
         ConflictText = conflicts.Count == 0 ? null
-            : $"{string.Join(" et ", conflicts)} {(conflicts.Count > 1 ? "gèrent" : "gère")} déjà les priorités sur ce PC. Gardez un seul gestionnaire : ils se corrigeraient l'un l'autre.";
-        ProfileText = SwitchPower && (await _app.Power.GetStateAsync()).OptiLorz is null ? "Le profil OptiLorz n'existe pas encore : créez-le dans Mode performance pour que le Game Booster puisse l'activer." : null;
+            : $"{string.Join(" et ", conflicts)} {(conflicts.Count > 1 ? "font" : "fait")} déjà ce travail sur ce PC. Gardez un seul outil : ils se gêneraient.";
+        ProfileText = SwitchPower && (await _app.Power.GetStateAsync()).OptiLorz is null ? "Le profil OptiLorz n'existe pas encore : créez-le dans Alimentation pour que le Game Booster puisse l'activer." : null;
         HasNvidia = nvidia;
         NvidiaGames.Clear();
         foreach (var r in _app.Journal.Active.Where(r => r.Nvidia is not null)) NvidiaGames.Add(r);
@@ -101,14 +99,15 @@ public sealed partial class BoosterViewModel : ObservableObject
     {
         if (_app.Booster.IsEnabled)
         {
-            Shell.Notify(await Shell.TrackAsync("Arrêt du Game Booster", _app.Booster.DisableAsync));
+            var stopped = await Shell.TrackAsync("Arrêt en cours", _app.Booster.DisableAsync);
+            Shell.Notify(stopped.Success ? OperationResult.Ok("Vos jeux ne sont plus boostés.") : stopped);
             Shell.NotifySystemChanged();
             return;
         }
         var (confirmed, point) = await Shell.AskAsync(new()
         {
-            Title = "Activer le Game Booster", ConfirmText = "Activer", OfferRestorePoint = true,
-            Message = "Un petit processus OptiLorz, sans fenêtre ni droits administrateur, restera en arrière-plan. Il lit le nom du programme au premier plan, jamais son contenu. Gardez OptiLorz.exe sur ce PC."
+            Title = "Booster automatiquement vos jeux ?", ConfirmText = "Activer", OfferRestorePoint = true, HideDetails = true,
+            Message = "Un petit programme OptiLorz, sans fenêtre ni droits administrateur, attendra en arrière-plan le lancement de vos jeux. Il lit le nom du programme affiché, jamais son contenu. Gardez OptiLorz.exe sur ce PC."
                 + (ConflictText is { } conflict ? " " + conflict : ""),
             Lines =
             [
@@ -119,7 +118,8 @@ public sealed partial class BoosterViewModel : ObservableObject
         });
         if (!confirmed) return;
         if (point && await Shell.TrackAsync(Shell.CreatingPoint, _app.Coordinator.EnsureRestorePointAsync) is { Success: false } failure) { Shell.Notify(failure); return; }
-        Shell.Notify(await Shell.TrackAsync("Activation du Game Booster", () => _app.Booster.EnableAsync(Environment.ProcessPath!)));
+        var result = await Shell.TrackAsync("Activation en cours", () => _app.Booster.EnableAsync(Environment.ProcessPath!));
+        Shell.Notify(result.Success ? OperationResult.Ok("Vos jeux seront boostés automatiquement.") : result);
         // Le processus met un instant à se déclarer actif.
         for (var i = 0; i < 20 && !GameBoosterHost.IsRunning; i++) await Task.Delay(150);
         Shell.NotifySystemChanged();
@@ -150,8 +150,6 @@ public sealed partial class BoosterViewModel : ObservableObject
         Save(() => Settings.BoosterGames.Remove(game.Entry));
         Added.Remove(game);
     }
-
-    [RelayCommand] private void ToggleKnown() => ShowKnown = !ShowKnown;
 
     [RelayCommand]
     private async Task AddNvidiaAsync()

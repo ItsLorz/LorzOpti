@@ -4,7 +4,7 @@
              xmlns:ui="clr-namespace:OptiLorz.App.Ui">
     <ScrollViewer Style="{StaticResource Page}">
         <StackPanel MaxWidth="1380" Margin="32,8,30,32">
-            <TextBlock Style="{StaticResource H1}" Text="Restauration" Margin="0,0,0,20" />
+            <TextBlock Style="{StaticResource H1}" Text="Historique" Margin="0,0,0,20" />
             <Border Style="{StaticResource Card}" Padding="28" ui:Motion.Reveal="0">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
@@ -17,11 +17,11 @@
                             <Button Style="{StaticResource Compact}" Content="Protection du système" Margin="8,0,0,0" Command="{Binding OpenProtectionCommand}" />
                         </StackPanel>
                     </StackPanel>
-                    <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Hero}" Content="RESTAURER LES PARAMÈTRES INITIAUX" Command="{Binding RestoreAllCommand}" />
+                    <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Hero}" Content="Tout remettre comme avant" Command="{Binding RestoreAllCommand}" />
                 </Grid>
             </Border>
 
-            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Historique" Margin="4,24,0,12" />
+            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Vos modifications" Margin="4,24,0,12" />
             <TextBlock Style="{StaticResource P}" Margin="4,0" Text="Vos optimisations apparaîtront ici, avec les valeurs d'origine." Visibility="{Binding Items.Count, Converter={StaticResource Present}, ConverterParameter=not}" />
             <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
