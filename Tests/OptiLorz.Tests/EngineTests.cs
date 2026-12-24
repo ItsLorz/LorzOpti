@@ -453,6 +453,15 @@ public sealed class GameBoosterTests : TempFolderTest
         public Task WaitForExitAsync(RunningProcess process, CancellationToken ct) => Running.TryGetValue(process.Id, out var p) ? p.Exit.Task.WaitAsync(ct) : Task.CompletedTask;
     }
 
+    /// <summary>Processus planté : il ne voit plus jamais la fermeture d'un jeu et n'écrit donc plus rien.</summary>
+    private sealed class CrashedProcesses(FakeProcesses inner) : IProcessControl
+    {
+        public RunningProcess? Describe(int id) => inner.Describe(id);
+        public ProcessPriorityClass? GetPriority(RunningProcess process) => inner.GetPriority(process);
+        public bool SetPriority(RunningProcess process, ProcessPriorityClass priority) => inner.SetPriority(process, priority);
+        public Task WaitForExitAsync(RunningProcess process, CancellationToken ct) => Task.Delay(Timeout.Infinite, ct);
+    }
+
     private sealed class FakeSwitch : IPowerSwitch
     {
         public Guid Active { get; set; } = Normal;
@@ -462,6 +471,7 @@ public sealed class GameBoosterTests : TempFolderTest
     }
 
     private GameBoosterService Create() => new(Paths.BoosterStateFile, () => _settings, _processes, _power, Log);
+    private GameBoosterService CreateThenCrash() => new(Paths.BoosterStateFile, () => _settings, new CrashedProcesses(_processes), _power, Log);
 
     private static async Task Until(Func<bool> condition)
     {
@@ -535,7 +545,7 @@ public sealed class GameBoosterTests : TempFolderTest
     {
         _processes.Add(1, @"C:\Jeux\cs2.exe");
         // Arrêt brutal : l'instance n'est jamais libérée.
-        await Create().OnForegroundAsync(1);
+        await CreateThenCrash().OnForegroundAsync(1);
         Assert.Equal(Ours, _power.Active);
 
         await using (var resumed = Create())
@@ -544,7 +554,7 @@ public sealed class GameBoosterTests : TempFolderTest
             Assert.Single(resumed.Games);
             Assert.Equal(Ours, _power.Active);
         }
-        await Create().OnForegroundAsync(1);
+        await CreateThenCrash().OnForegroundAsync(1);
         _processes.Running.Remove(1);
         await using var next = Create();
         await next.RecoverAsync();

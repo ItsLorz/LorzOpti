@@ -174,6 +174,27 @@ public sealed class ChangeCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public void Save_waits_for_a_program_reading_the_file()
+    {
+        // Antivirus, indexation ou Game Booster : le fichier est ouvert un court instant par un autre lecteur.
+        JsonStore.Save(_paths.SettingsFile, new AppSettings { Accent = "Cyan" });
+        var reader = File.Open(_paths.SettingsFile, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var attempts = 0;
+        JsonStore.Save(_paths.SettingsFile, new AppSettings { Accent = "Monochrome" }, _ => { if (++attempts == 3) reader.Dispose(); });
+        Assert.Equal(3, attempts);
+        Assert.Equal("Monochrome", JsonStore.Load<AppSettings>(_paths.SettingsFile, out _)!.Accent);
+    }
+
+    [Fact]
+    public void A_file_that_stays_locked_is_reported_and_left_intact()
+    {
+        JsonStore.Save(_paths.SettingsFile, new AppSettings { Accent = "Cyan" });
+        using (File.Open(_paths.SettingsFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.ThrowsAny<IOException>(() => JsonStore.Save(_paths.SettingsFile, new AppSettings { Accent = "Monochrome" }, _ => { }));
+        Assert.Equal("Cyan", JsonStore.Load<AppSettings>(_paths.SettingsFile, out _)!.Accent);
+    }
+
+    [Fact]
     public void Damaged_settings_do_not_crash()
     {
         File.WriteAllText(_paths.SettingsFile, "###");

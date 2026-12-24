@@ -2,7 +2,7 @@
 
 PC de test : Windows 11 Pro 26H2, i5-13400F, RTX 4060 Ti, 16 Go de RAM.
 
-**Automatiques : 149 tests réussis, 0 échec**, dont 13 sur le vrai Windows (profil d'alimentation et clé de registre d'essai, créés puis supprimés).
+**Automatiques : 151 tests réussis, 0 échec**, dont 13 sur le vrai Windows (profil d'alimentation et clé de registre d'essai, créés puis supprimés).
 
 **Dans l'application compilée.** Pour ne pas modifier ce PC, les essais ont utilisé une copie avec un dossier de données à part. « Simulé » signale les écritures Windows et les autorisations remplacées par des doublures.
 

@@ -88,7 +88,9 @@ public static class JsonStore
         Converters = { new JsonStringEnumConverter() }
     };
 
-    public static void Save<T>(string path, T value)
+    public static void Save<T>(string path, T value) => Save(path, value, Thread.Sleep);
+
+    internal static void Save<T>(string path, T value, Action<int> wait)
     {
         var temp = path + ".tmp";
         using (var stream = new FileStream(temp, FileMode.Create, FileAccess.Write, FileShare.None))
@@ -96,8 +98,24 @@ public static class JsonStore
             JsonSerializer.Serialize(stream, value, Options);
             stream.Flush(flushToDisk: true);
         }
-        if (File.Exists(path)) File.Replace(temp, path, path + ".bak", ignoreMetadataErrors: true);
-        else File.Move(temp, path);
+        // Un antivirus, l'indexation ou un autre processus OptiLorz peut lire le fichier à cet instant : on réessaie environ 0,6 s.
+        for (var delay = 10; ; delay *= 2)
+        {
+            try
+            {
+                if (File.Exists(path)) File.Replace(temp, path, path + ".bak", ignoreMetadataErrors: true);
+                else File.Move(temp, path);
+                return;
+            }
+            catch (Exception e) when (delay <= 320 && (e is IOException or UnauthorizedAccessException)) { wait(delay); }
+        }
+    }
+
+    /// <summary>Lecture qui n'empêche pas un autre processus OptiLorz de remplacer le fichier.</summary>
+    private static string Read(string path)
+    {
+        using var reader = new StreamReader(new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+        return reader.ReadToEnd();
     }
 
     /// <summary>Charge le fichier, ou sa copie de secours s'il est illisible. damaged vaut true si aucun des deux n'est exploitable.</summary>
@@ -109,7 +127,7 @@ public static class JsonStore
             if (!File.Exists(candidate)) continue;
             try
             {
-                if (JsonSerializer.Deserialize<T>(File.ReadAllText(candidate), Options) is { } value)
+                if (JsonSerializer.Deserialize<T>(Read(candidate), Options) is { } value)
                 {
                     damaged = false;
                     return value;
