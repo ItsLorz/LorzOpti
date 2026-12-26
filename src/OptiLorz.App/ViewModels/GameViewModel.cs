@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OptiLorz.App.Ui;
+using OptiLorz.Core;
 using OptiLorz.Models;
 
 namespace OptiLorz.App.ViewModels;
@@ -32,12 +33,18 @@ public sealed partial class GameViewModel : PageViewModel
     [ObservableProperty] public partial bool ShowOthers { get; set; }
     /// <summary>Conseils pour ce jeu, à appliquer soi-même dans ses menus.</summary>
     [RelayCommand]
-    private Task ShowTipsAsync(GameTile tile) => RunAsync(async () =>
+    private async Task ShowTipsAsync(GameTile tile)
     {
-        var tips = new TipsViewModel(Shell, tile);
+        // Sans RunAsync : la fiche s'ouvre même pendant la recherche des jeux.
+        var tips = new TipsViewModel(Shell, App, tile);
         Shell.Panel = tips;
-        await tips.LoadAsync(App);
-    });
+        try { await tips.LoadAsync(); }
+        catch (Exception e)
+        {
+            App.Log.Error($"Conseils pour {tile.Name}", e);
+            Shell.Notify(ProblemGuide.Fail(L.T("L'opération n'a pas abouti"), e));
+        }
+    }
 
     [RelayCommand] private void ToggleOthers() => ShowOthers = !ShowOthers;
 

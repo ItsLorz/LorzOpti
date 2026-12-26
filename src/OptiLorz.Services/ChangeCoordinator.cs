@@ -9,7 +9,7 @@ namespace OptiLorz.Services;
 /// écriture, contrôle par relecture, puis retour en arrière possible.
 /// </summary>
 public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker broker, JournalService journal, SettingsService settings, IAppLog log,
-    ITaskStore? tasks = null, INvidiaProfiles? nvidia = null)
+    ITaskStore? tasks = null, INvidiaProfiles? nvidia = null, IRadeonDriver? radeon = null)
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -148,26 +148,95 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
     });
 
     /// <summary>Mode « Performances maximales » du pilote NVIDIA, pour un seul jeu. Réglage avancé.</summary>
-    public Task<OperationResult> SetNvidiaPowerAsync(string executable, string game) => GuardAsync(async () =>
+    public Task<OperationResult> SetNvidiaPowerAsync(string executable, string game) => ApplyNvidiaAsync(game, [executable], [new(NvidiaSettings.Power, 1)]);
+
+    /// <summary>Réglages du pilote NVIDIA pour un seul jeu. Un jeu peut avoir plusieurs exécutables, donc plusieurs profils.</summary>
+    public Task<OperationResult> ApplyNvidiaAsync(string game, IReadOnlyList<string> executables, IReadOnlyList<NvidiaWish> wishes) => GuardAsync(async () =>
     {
-        const uint maximum = 1;
         if (nvidia is not { IsAvailable: true }) return OperationResult.Fail(L.T("Aucun pilote NVIDIA compatible n'a été trouvé."));
-        if (nvidia.Find(executable) is not { } state) return OperationResult.Fail(L.T("Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le dans le Panneau de configuration NVIDIA."));
-        if (state.PowerMode == maximum) return OperationResult.Ok(L.T("Ce réglage est déjà actif pour ce jeu."));
-        if (!settings.HasRecentRestorePoint)
+        if (wishes.Count == 0 || !wishes.All(NvidiaSettings.IsAllowed)) return OperationResult.Fail(L.T("Ce réglage NVIDIA n'est pas connu d'OptiLorz."));
+        var profiles = FindProfiles(executables);
+        if (profiles.Count == 0) return OperationResult.Fail(L.T("Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le dans le Panneau de configuration NVIDIA."));
+        if (!Missing(profiles).Any()) return OperationResult.Ok(L.T("Ce réglage est déjà actif pour ce jeu."));
+        if (await RequireRestorePointAsync() is { } refusal) return refusal;
+
+        // Relu après la demande d'autorisation : l'utilisateur a pu changer un réglage entre-temps.
+        profiles = FindProfiles(executables);
+        var planned = Missing(profiles).Select(m => (m.File, m.Wish, Record: new ChangeRecord
         {
-            var point = await broker.ExecuteAsync(new(true, RestorePointName, []));
-            if (!point.Success) return point.ToFailure();
-            RememberRestorePoint();
+            SourceId = "nvidia:" + m.File.ToLowerInvariant() + (m.Wish.Setting == NvidiaSettings.Power ? "" : $":{m.Wish.Setting:x8}"),
+            Title = L.Tf($"{NvidiaSettings.Name(m.Wish.Setting)} pour {game}"), Group = "Gaming", Kind = ChangeKind.NvidiaProfile,
+            Nvidia = new(m.File, m.State.Name, m.State.Own(m.Wish.Setting), m.Wish.Value, m.Wish.Setting)
+        })).ToList();
+        journal.Add(planned.Select(p => p.Record));
+        var results = new List<OperationResult>();
+        foreach (var profile in planned.GroupBy(p => p.File))
+        {
+            var failure = OperationResult.Fail("");
+            try { nvidia.Write(profile.Key, profile.ToDictionary(p => p.Wish.Setting, p => (uint?)p.Wish.Value)); }
+            catch (IOException e) { failure = ProblemGuide.Fail(L.T("Réglage NVIDIA refusé"), e); }
+            var now = nvidia.Find(profile.Key);
+            foreach (var (_, wish, record) in profile) results.Add(Conclude(record, now?.Effective(wish.Setting) == wish.Value, now is not null && now.Own(wish.Setting) == record.Nvidia!.Previous, failure));
         }
-        var record = new ChangeRecord { SourceId = "nvidia:" + Path.GetFileName(executable).ToLowerInvariant(), Title = L.Tf($"Alimentation GPU maximale pour {game}"), Group = "Gaming", Kind = ChangeKind.NvidiaProfile, Nvidia = new(Path.GetFileName(executable), state.Name, state.PowerMode, maximum) };
-        journal.Add([record]);
-        var failure = OperationResult.Fail("");
-        try { nvidia.Write(executable, maximum); }
-        catch (IOException e) { failure = ProblemGuide.Fail(L.T("Réglage NVIDIA refusé"), e); }
-        var now = nvidia.Find(executable)?.PowerMode;
-        return Conclude(record, now == maximum, now == state.PowerMode, failure);
+        return Summarize(results, L.Tf($"Réglages NVIDIA appliqués pour {game}. Ils serviront à son prochain lancement."));
+
+        List<(string File, NvidiaProfileState State)> FindProfiles(IEnumerable<string> files) => files.Select(x => Path.GetFileName(x)).Distinct(StringComparer.OrdinalIgnoreCase)
+            .Select(x => (File: x, State: nvidia.Find(x))).Where(x => x.State is not null).Select(x => (x.File, x.State!)).DistinctBy(x => x.Item2.Name).ToList();
+        IEnumerable<(string File, NvidiaProfileState State, NvidiaWish Wish)> Missing(IEnumerable<(string File, NvidiaProfileState State)> found) =>
+            found.SelectMany(p => wishes.Where(w => p.State.Effective(w.Setting) != w.Value).Select(w => (p.File, p.State, w)));
     });
+
+    /// <summary>Réglages d'une carte Radeon, valables pour tous les jeux.</summary>
+    public Task<OperationResult> ApplyRadeonAsync(int gpu, IReadOnlyList<RadeonWish> wishes) => GuardAsync(async () =>
+    {
+        if (radeon?.Read(gpu) is not { } state) return OperationResult.Fail(L.T("Aucun pilote AMD compatible n'a été trouvé."));
+        if (wishes.Count == 0 || !wishes.All(w => RadeonSettings.IsAllowed(w) && state.Values.ContainsKey(w.Setting))) return OperationResult.Fail(L.T("Cette carte AMD ne propose pas ce réglage."));
+        if (wishes.All(w => RadeonSettings.Same(w.Setting, state.Values[w.Setting], w.Value))) return OperationResult.Ok(L.T("Ces réglages sont déjà actifs."));
+        if (await RequireRestorePointAsync() is { } refusal) return refusal;
+
+        if (radeon.Read(gpu) is not { } before) return OperationResult.Fail(L.T("La carte AMD n'a pas été retrouvée."));
+        var planned = wishes.Where(w => before.Values.TryGetValue(w.Setting, out var v) && !RadeonSettings.Same(w.Setting, v, w.Value)).Select(w => (Wish: w, Record: new ChangeRecord
+        {
+            SourceId = $"radeon:{gpu}:{w.Setting}", Title = L.Tf($"{RadeonSettings.Name(w.Setting)} pour {before.Name}"), Group = "Gaming", Kind = ChangeKind.RadeonSetting,
+            Radeon = new(gpu, before.Name, w.Setting.ToString(), before.Values[w.Setting].On, before.Values[w.Setting].Level, w.Value.On, w.Value.Level)
+        })).ToList();
+        journal.Add(planned.Select(p => p.Record));
+        var results = new List<OperationResult>();
+        foreach (var (wish, record) in planned)
+        {
+            var failure = OperationResult.Fail("");
+            try { radeon.Write(gpu, wish.Setting, wish.Value); }
+            catch (IOException e) { failure = ProblemGuide.Fail(L.T("Réglage AMD refusé"), e); }
+            var now = await ReadUntilAsync(gpu, wish.Setting, wish.Value);
+            results.Add(Conclude(record, RadeonSettings.Same(wish.Setting, now, wish.Value), RadeonSettings.Same(wish.Setting, now, before.Values[wish.Setting]), failure));
+        }
+        return Summarize(results, L.T("Réglages AMD appliqués pour tous vos jeux."));
+    });
+
+    /// <summary>Le pilote AMD peut mettre un instant à publier la nouvelle valeur.</summary>
+    private async Task<RadeonValue?> ReadUntilAsync(int gpu, RadeonSetting setting, RadeonValue wanted)
+    {
+        RadeonValue? now = null;
+        for (var i = 0; i < 5; i++)
+        {
+            if (i > 0) await Task.Delay(200);
+            now = radeon!.Read(gpu)?.Values.GetValueOrDefault(setting);
+            if (RadeonSettings.Same(setting, now, wanted)) break;
+        }
+        return now;
+    }
+
+    /// <summary>null si un point de restauration est disponible ; sinon, la raison du refus.</summary>
+    private async Task<OperationResult?> RequireRestorePointAsync()
+    {
+        if (settings.HasRecentRestorePoint) return null;
+        var point = await broker.ExecuteAsync(new(true, RestorePointName, []));
+        if (!point.Success) return point.ToFailure();
+        RememberRestorePoint();
+        return null;
+    }
+
+    private static OperationResult Summarize(List<OperationResult> results, string done) => results.Find(r => !r.Success) ?? OperationResult.Ok(done);
 
     private const string RestorePointName = "OptiLorz - avant modification";
 
@@ -252,6 +321,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
                 }
                 else if (record.Task is { } task) RestoreTask(task.Path, finalTasks[task.Path], machineError);
                 else if (record.Nvidia is { } profile) RestoreNvidia(profile);
+                else if (record.Radeon is { } card) await RestoreRadeonAsync(card);
                 else RestorePower(record);
                 record.Status = RecordStatus.Restored;
                 record.RestoredAt = DateTimeOffset.Now;
@@ -282,9 +352,19 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
     private void RestoreNvidia(NvidiaChangeItem item)
     {
         if (nvidia is not { IsAvailable: true }) throw new IOException(L.T("Le pilote NVIDIA n'est pas disponible."));
-        if (nvidia.Find(item.Executable) is not { } now || now.PowerMode == item.Previous) return;
-        nvidia.Write(item.Executable, item.Previous);
-        if (nvidia.Find(item.Executable)?.PowerMode != item.Previous) throw new IOException(L.T("Le pilote n'a pas repris la valeur initiale."));
+        if (nvidia.Find(item.Executable) is not { } now || now.Own(item.Setting) == item.Previous) return;
+        nvidia.Write(item.Executable, new Dictionary<uint, uint?> { [item.Setting] = item.Previous });
+        if (nvidia.Find(item.Executable) is not { } after || after.Own(item.Setting) != item.Previous) throw new IOException(L.T("Le pilote n'a pas repris la valeur initiale."));
+    }
+
+    private async Task RestoreRadeonAsync(RadeonChangeItem item)
+    {
+        if (!Enum.TryParse<RadeonSetting>(item.Setting, out var setting)) throw new IOException(L.T("Ce réglage AMD n'est pas connu d'OptiLorz."));
+        if (radeon?.Read(item.Gpu) is null) throw new IOException(L.T("La carte AMD n'a pas été retrouvée."));
+        var before = new RadeonValue(item.PreviousOn, item.PreviousLevel);
+        // Toujours réécrit : une valeur cachée, comme le nombre d'une limite coupée, revient aussi.
+        radeon.Write(item.Gpu, setting, before);
+        if (!RadeonSettings.Same(setting, await ReadUntilAsync(item.Gpu, setting, before), before)) throw new IOException(L.T("Le pilote n'a pas repris la valeur initiale."));
     }
 
     private void RestorePower(ChangeRecord record)

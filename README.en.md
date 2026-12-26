@@ -23,7 +23,7 @@ OptiLorz checks your PC, suggests settings that suit your hardware and explains 
 | Tab | What it does |
 |---|---|
 | **Home** | The state of your PC, the **Optimise my PC** button, file cleanup and live temperatures |
-| **Game Mode** | One switch sets up Windows for gaming, then looks after each game. Click a game for tips on its own settings |
+| **Game Mode** | One switch sets up Windows for gaming, then looks after each game. Click a game for tips on its own settings, and to set up the NVIDIA driver for it (AMD: trial, for all games) |
 | **My Apps** | Search, update with Microsoft's `winget` tool, open the folder, uninstall |
 | **Safety & Settings** | **Put everything back**, updates, theme, language, startup, desktop icon |
 

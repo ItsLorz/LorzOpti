@@ -78,6 +78,18 @@ public static partial class SystemNative
         return result;
     }
 
+    /// <summary>Nom Windows de l'écran principal, par exemple \\.\DISPLAY1.</summary>
+    public static string? PrimaryDisplayName()
+    {
+        var device = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
+        for (uint i = 0; EnumDisplayDevices(null, i, ref device, 0); i++)
+        {
+            if ((device.Flags & 5) == 5) return device.Name;
+            device.Size = Marshal.SizeOf<DisplayDevice>();
+        }
+        return null;
+    }
+
     public static (long Bytes, long Items) QueryRecycleBin()
     {
         var info = new RecycleBinInfo { Size = Marshal.SizeOf<RecycleBinInfo>() };

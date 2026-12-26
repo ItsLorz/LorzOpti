@@ -40,7 +40,7 @@ L'EXE n'est pas encore signé ([politique de signature](docs/SIGNATURE.md)) : Wi
 
 - Désactiver ou affaiblir Microsoft Defender, le pare-feu, Windows Update ou l'intégrité de la mémoire.
 - Modifier le BIOS, les tensions ou les fréquences, installer ou remplacer un pilote.
-- Changer un réglage du pilote NVIDIA sans votre accord : l'option existe pour un jeu à la fois, elle est avancée et réversible.
+- Changer un réglage du pilote NVIDIA ou AMD sans votre accord. Les options proposées sont celles du Panneau de configuration NVIDIA et d'AMD Software. Elles passent par les interfaces officielles NvAPI et ADLX, demandent un point de restauration et sont réversibles.
 - Injecter du code dans un jeu, lire sa mémoire ou contourner un anti-triche.
 - Envoyer des données personnelles, des statistiques d'usage ou de la publicité.
 

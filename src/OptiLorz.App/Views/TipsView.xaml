@@ -19,7 +19,7 @@
                     <TextBlock Style="{StaticResource Small}" Margin="0,4,0,0" Text="{Binding Intro}" AutomationProperties.AutomationId="TipsIntro" />
                 </StackPanel>
             </DockPanel>
-            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Small}" Margin="0,16,0,0" Text="{ui:Tr 'À régler vous-même dans le menu du jeu. OptiLorz ne lit ni ne modifie aucun fichier de jeu. L\'effet dépend de votre PC : changez un réglage à la fois.'}" />
+            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Small}" Margin="0,16,0,0" Text="{ui:Tr 'OptiLorz ne lit ni ne modifie aucun fichier de jeu. L\'effet dépend de votre PC : changez un réglage à la fois.'}" />
             <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,0,-12,0">
                 <StackPanel Margin="0,0,12,0">
                     <Border x:Name="Boot" Background="{StaticResource Field}" CornerRadius="14" Padding="18,14" Margin="0,8,0,6" Visibility="{Binding ChecksText, Converter={StaticResource Present}}" AutomationProperties.AutomationId="BootCheck">
@@ -44,6 +44,36 @@
                             <TextBlock Style="{StaticResource P}" Margin="0,10,0,0" Visibility="{Binding IsBlocked, Converter={StaticResource Show}}" Text="{ui:Tr 'Cette protection se règle dans le BIOS. OptiLorz n\'y touche jamais : suivez le guide du fabricant de votre carte mère, ou demandez de l\'aide.'}" />
                         </StackPanel>
                     </Border>
+                    <Border Background="{StaticResource Field}" CornerRadius="14" Padding="18,14,18,16" Margin="0,8,0,6" DataContext="{Binding Driver}" Visibility="{Binding IsVisible, Converter={StaticResource Show}}" AutomationProperties.AutomationId="Driver">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Strong}" Text="{Binding Title}" />
+                            <TextBlock Style="{StaticResource Small}" Text="{Binding Scope}" Margin="0,3,0,0" />
+                            <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding Warning}" Margin="0,3,0,0" Visibility="{Binding Warning, Converter={StaticResource Present}}" />
+                            <ItemsControl ItemsSource="{Binding Lines}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,12,0,0">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="Mark" Style="{StaticResource Icon}" Text="&#xEA3A;" FontSize="14" Foreground="{StaticResource TextMute}" Margin="0,3,11,0" VerticalAlignment="Top" />
+                                            <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                                                <TextBlock Text="{Binding Name}" />
+                                                <TextBlock Style="{StaticResource Small}" Text="{Binding Why}" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                            <TextBlock x:Name="State" Grid.Column="2" Text="{Binding Shown}" FontSize="13" VerticalAlignment="Top" Margin="0,2,0,0" />
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding IsDone}" Value="True"><Setter TargetName="Mark" Property="Text" Value="&#xE73E;" /><Setter TargetName="Mark" Property="Foreground" Value="{StaticResource Good}" /><Setter TargetName="State" Property="Foreground" Value="{StaticResource Good}" /></DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <WrapPanel>
+                                <Button Style="{StaticResource Primary}" Margin="0,14,10,0" Content="{ui:Tr 'Appliquer ces réglages'}" Command="{Binding ApplyCommand}" Visibility="{Binding CanApply, Converter={StaticResource Show}}" />
+                                <Button Margin="0,14,0,0" Content="{ui:Tr 'Remettre comme avant'}" Command="{Binding UndoCommand}" Visibility="{Binding CanUndo, Converter={StaticResource Show}}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'À régler vous-même dans le jeu'}" Margin="0,14,0,0" Visibility="{Binding Driver.IsVisible, Converter={StaticResource Show}}" />
                     <ItemsControl ItemsSource="{Binding Tips}" Focusable="False" AutomationProperties.AutomationId="Tips">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>

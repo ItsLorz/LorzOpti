@@ -34,13 +34,27 @@ public interface ITaskStore
     ScheduledTaskState? Read(string path);
 }
 
-/// <param name="PowerMode">1 = performances maximales, null = valeur prévue par NVIDIA.</param>
-public sealed record NvidiaProfileState(string Name, uint? PowerMode);
+/// <param name="Values">Les réglages de <see cref="NvidiaSettings.All"/> pour ce jeu.</param>
+public sealed record NvidiaProfileState(string Name, IReadOnlyDictionary<uint, NvidiaValue> Values)
+{
+    public uint? Own(uint setting) => Values.GetValueOrDefault(setting)?.Own;
+    public uint? Effective(uint setting) => Values.GetValueOrDefault(setting)?.Effective;
+}
 
 public interface INvidiaProfiles
 {
     bool IsAvailable { get; }
     /// <summary>null si le pilote ne connaît pas ce jeu.</summary>
     NvidiaProfileState? Find(string executable);
-    void Write(string executable, uint? value);
+    /// <summary>null rend la valeur prévue par NVIDIA. Seuls les réglages connus d'OptiLorz sont acceptés.</summary>
+    void Write(string executable, IReadOnlyDictionary<uint, uint?> values);
+    /// <summary>G-Sync actif sur l'écran principal. null si le pilote ne le dit pas.</summary>
+    bool? HasVariableRefresh();
+}
+
+public interface IRadeonDriver
+{
+    /// <summary>null sans carte Radeon ou sans pilote compatible.</summary>
+    RadeonState? Read(int? gpu = null);
+    void Write(int gpu, RadeonSetting setting, RadeonValue value);
 }

@@ -35,7 +35,7 @@ public enum OptimizationState { NotApplied, Applied, Unsupported, Unknown }
 
 public enum RestartNeed { None, SignOut, Reboot }
 
-public enum ChangeKind { Registry, PowerActivation, PowerSchemeCreation, Cleanup, Uninstall, ScheduledTask, NvidiaProfile }
+public enum ChangeKind { Registry, PowerActivation, PowerSchemeCreation, Cleanup, Uninstall, ScheduledTask, NvidiaProfile, RadeonSetting }
 
 public enum RecordStatus { Pending, Applied, Restored, Failed }
 
@@ -60,7 +60,11 @@ public sealed class PowerChangeItem
 public sealed record TaskChangeItem(string Path, bool WasEnabled, bool Enabled);
 
 /// <summary>Réglage d'un profil de jeu NVIDIA. Previous = null : le profil suivait la valeur par défaut du pilote.</summary>
-public sealed record NvidiaChangeItem(string Executable, string ProfileName, uint? Previous, uint Value);
+/// <param name="Setting">Identifiant NVIDIA. Les sauvegardes antérieures à la 2.5 ne concernaient que l'alimentation.</param>
+public sealed record NvidiaChangeItem(string Executable, string ProfileName, uint? Previous, uint Value, uint Setting = 0x1057EB71);
+
+/// <summary>Réglage d'une carte Radeon, valable pour tous les jeux.</summary>
+public sealed record RadeonChangeItem(int Gpu, string GpuName, string Setting, bool PreviousOn, int PreviousLevel, bool On, int Level);
 
 /// <summary>Une entrée du journal des modifications, suffisante à elle seule pour annuler l'opération.</summary>
 public sealed class ChangeRecord
@@ -78,6 +82,7 @@ public sealed class ChangeRecord
     public PowerChangeItem? Power { get; init; }
     public TaskChangeItem? Task { get; init; }
     public NvidiaChangeItem? Nvidia { get; init; }
+    public RadeonChangeItem? Radeon { get; init; }
 
     [JsonIgnore]
     public bool IsReversible => Kind is not (ChangeKind.Cleanup or ChangeKind.Uninstall);

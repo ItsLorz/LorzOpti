@@ -22,6 +22,8 @@ public static class GameTips
     private const ulong Gb = 1UL << 30;
 
     /// <summary>Jeux compatibles avec NVIDIA Reflex, parmi ceux qui ont une fiche.</summary>
+    public static bool HasReflex(string game) => Reflex.Contains(game);
+
     private static readonly HashSet<string> Reflex = ["Valorant", "Fortnite", "Counter-Strike 2", "Apex Legends", "Overwatch 2", "Rainbow Six Siege", "Call of Duty", "Battlefield 6", "PUBG: Battlegrounds", "Marvel Rivals", "The Finals", "Escape from Tarkov", "Rust", "Cyberpunk 2077"];
 
     private static readonly Dictionary<string, Func<TipContext, IEnumerable<GameTip>>> Sheets = new()

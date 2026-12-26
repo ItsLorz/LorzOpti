@@ -5,12 +5,11 @@ using OptiLorz.Models;
 namespace OptiLorz.Infrastructure;
 
 /// <summary>
-/// Un seul réglage du pilote NVIDIA, pour un jeu à la fois : « Mode de gestion de l'alimentation », présent dans le Panneau de configuration NVIDIA.
+/// Quatre réglages du pilote NVIDIA, pour un jeu à la fois, tous présents dans le Panneau de configuration NVIDIA : voir <see cref="NvidiaSettings"/>.
 /// Interface officielle NvAPI (nvapi64.dll). Aucune fréquence ni tension n'est lue ou modifiée ici.
 /// </summary>
 public sealed unsafe class NvidiaProfiles : INvidiaProfiles
 {
-    private const uint PreferredPowerState = 0x1057EB71;
     private const int Ok = 0, SettingNotFound = -160, ExecutableNotFound = -166, Chars = 2048;
 
     [StructLayout(LayoutKind.Sequential)]
@@ -37,32 +36,60 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
     {
         var info = new Profile { Version = VersionOf<Profile>() };
         Check(((delegate* unmanaged[Cdecl]<nint, nint, Profile*, int>)api.Get(0x61CD6FD6))(session, profile, &info), L.T("Lecture du profil"));
-        return new(new string(info.Name), Read(api, session, profile) is { Location: 0, IsCurrentPredefined: 0 } s ? s.Current : null);
+        return new(new string(info.Name), NvidiaSettings.All.ToDictionary(id => id, id => Read(api, session, profile, id) is not { } s ? new NvidiaValue(null, null)
+            : new(s is { Location: 0, IsCurrentPredefined: 0 } ? s.Current : null, s.Current)));
     }, null);
 
-    /// <param name="value">1 = performances maximales. null = retour à la valeur prévue par NVIDIA.</param>
-    public void Write(string executable, uint? value) => InSession(executable, (api, session, profile) =>
+    public void Write(string executable, IReadOnlyDictionary<uint, uint?> values) => InSession(executable, (api, session, profile) =>
     {
-        if (value is { } wanted)
-        {
-            var setting = new Setting { Version = VersionOf<Setting>(), Id = PreferredPowerState, Type = 0, Current = wanted };
-            Check(((delegate* unmanaged[Cdecl]<nint, nint, Setting*, int>)api.Get(0x577DD202))(session, profile, &setting), L.T("Écriture du réglage"));
-        }
-        else if (Read(api, session, profile) is { Location: 0 } current)
-        {
-            var code = current.IsPredefinedValid != 0
-                ? ((delegate* unmanaged[Cdecl]<nint, nint, uint, int>)api.Get(0x53F0381E))(session, profile, PreferredPowerState)
-                : ((delegate* unmanaged[Cdecl]<nint, nint, uint, int>)api.Get(0xE4A26362))(session, profile, PreferredPowerState);
-            Check(code, L.T("Retour à la valeur NVIDIA"));
-        }
+        if (values.Keys.Any(id => !NvidiaSettings.All.Contains(id))) throw new IOException(L.T("Ce réglage NVIDIA n'est pas connu d'OptiLorz."));
+        foreach (var (id, value) in values) Put(api, session, profile, id, value);
+        // Tout est enregistré d'un coup : une erreur avant cette ligne ne laisse aucun réglage à moitié écrit.
         Check(((delegate* unmanaged[Cdecl]<nint, int>)api.Get(0xFCBC7E14))(session), L.T("Enregistrement"));
         return true;
     }, false);
 
-    private static Setting? Read(Api api, nint session, nint profile)
+    private static void Put(Api api, nint session, nint profile, uint id, uint? value)
+    {
+        if (value is { } wanted)
+        {
+            var setting = new Setting { Version = VersionOf<Setting>(), Id = id, Type = 0, Current = wanted };
+            Check(((delegate* unmanaged[Cdecl]<nint, nint, Setting*, int>)api.Get(0x577DD202))(session, profile, &setting), L.T("Écriture du réglage"));
+        }
+        else if (Read(api, session, profile, id) is { Location: 0 } current)
+        {
+            var code = current.IsPredefinedValid != 0
+                ? ((delegate* unmanaged[Cdecl]<nint, nint, uint, int>)api.Get(0x53F0381E))(session, profile, id)
+                : ((delegate* unmanaged[Cdecl]<nint, nint, uint, int>)api.Get(0xE4A26362))(session, profile, id);
+            Check(code, L.T("Retour à la valeur NVIDIA"));
+        }
+    }
+
+    public bool? HasVariableRefresh()
+    {
+        if (Load() is not { } api || SystemNative.PrimaryDisplayName() is not { } name) return null;
+        try
+        {
+            uint display = 0;
+            var ascii = System.Text.Encoding.ASCII.GetBytes(name + '\0');
+            fixed (byte* text = ascii)
+                if (((delegate* unmanaged[Cdecl]<byte*, uint*, int>)api.Get(0xAE457190))(text, &display) != Ok) return null;
+            var info = new VariableRefresh { Version = VersionOf<VariableRefresh>() };
+            if (((delegate* unmanaged[Cdecl]<uint, VariableRefresh*, int>)api.Get(0xDF8FDA57))(display, &info) != Ok) return null;
+            // Possible mais non demandé : on ne sait pas si un jeu l'activera, donc rien n'est proposé.
+            return (info.Flags & (1 | 4 | 16)) != 0 ? true : (info.Flags & 2) == 0 ? false : null;
+        }
+        catch (IOException) { return null; }
+    }
+
+    /// <summary>Bits : 0 actif, 1 possible, 2 demandé, 3 indicateur, 4 écran en mode variable.</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    private struct VariableRefresh { public uint Version, Flags; public fixed uint Reserved[4]; }
+
+    private static Setting? Read(Api api, nint session, nint profile, uint id)
     {
         var setting = new Setting { Version = VersionOf<Setting>() };
-        var code = ((delegate* unmanaged[Cdecl]<nint, nint, uint, Setting*, int>)api.Get(0x73BF8338))(session, profile, PreferredPowerState, &setting);
+        var code = ((delegate* unmanaged[Cdecl]<nint, nint, uint, Setting*, int>)api.Get(0x73BF8338))(session, profile, id, &setting);
         if (code == SettingNotFound) return null;
         Check(code, L.T("Lecture du réglage"));
         return setting;

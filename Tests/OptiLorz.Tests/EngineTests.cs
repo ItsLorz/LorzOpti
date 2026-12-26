@@ -276,8 +276,9 @@ public sealed class CoordinatorV2Tests : TempFolderTest
         public uint? Value { get; set; }
         public bool Refuse { get; set; }
         public bool IsAvailable => true;
-        public NvidiaProfileState? Find(string executable) => executable.EndsWith("cs2.exe", StringComparison.Ordinal) ? new("Counter-strike 2", Value) : null;
-        public void Write(string executable, uint? value) { if (Refuse) throw new IOException("refusé"); Value = value; }
+        public NvidiaProfileState? Find(string executable) => executable.EndsWith("cs2.exe", StringComparison.Ordinal) ? new("Counter-strike 2", new Dictionary<uint, NvidiaValue> { [NvidiaSettings.Power] = new(Value, Value) }) : null;
+        public void Write(string executable, IReadOnlyDictionary<uint, uint?> values) { if (Refuse) throw new IOException("refusé"); Value = values[NvidiaSettings.Power]; }
+        public bool? HasVariableRefresh() => null;
     }
 
     [Fact]

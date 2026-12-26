@@ -169,6 +169,9 @@
 {0} %
 {0}%
 
+{0} → {1}
+{0} → {1}
+
 {0} × {1} à {2} Hz
 {0} × {1} at {2} Hz
 
@@ -217,6 +220,9 @@
 {0} est boosté
 {0} is boosted
 
+{0} FPS
+{0} FPS
+
 {0} Hz sur {1} Hz
 {0} Hz out of {1} Hz
 
@@ -252,6 +258,9 @@
 
 {0} mythes d'optimisation très répandus, et pourquoi OptiLorz ne les applique pas.
 {0} widespread optimisation myths, and why OptiLorz does not apply them.
+
+{0} pour {1}
+{0} for {1}
 
 {0} programmes se lancent avec Windows
 {0} programs start with Windows
@@ -351,6 +360,9 @@ At sign-in
 
 À la fermeture du jeu
 When the game closes
+
+À régler vous-même dans le jeu
+Set these yourself in the game
 
 À régler vous-même dans le menu du jeu. OptiLorz ne lit ni ne modifie aucun fichier de jeu. L'effet dépend de votre PC : changez un réglage à la fois.
 Set these yourself in the game's menu. OptiLorz does not read or change any game file. The effect depends on your PC: change one setting at a time.
@@ -471,6 +483,9 @@ Power
 
 Alimentation GPU
 GPU power
+
+Alimentation GPU maximale
+Maximum GPU power
 
 Alimentation GPU maximale (NVIDIA)
 Maximum GPU power (NVIDIA)
@@ -607,6 +622,9 @@ Suggested apps blocked
 Appliquer
 Apply
 
+Appliquer ces réglages
+Apply these settings
+
 Appliquer la sélection
 Apply selection
 
@@ -673,6 +691,9 @@ No files to clean.
 Aucun jeu trouvé pour l'instant
 No games found yet
 
+Aucun pilote AMD compatible n'a été trouvé.
+No compatible AMD driver was found.
+
 Aucun pilote NVIDIA compatible n'a été trouvé.
 No compatible NVIDIA driver was found.
 
@@ -688,6 +709,9 @@ No setting selected
 Aucun réglage sélectionné.
 No setting selected.
 
+Aucune
+None
+
 aucune action choisie
 no action selected
 
@@ -699,6 +723,9 @@ No card detected
 
 Aucune carte graphique détectée
 No graphics card detected
+
+Aucune fréquence ni tension n'est modifiée. Vous pourrez revenir en arrière à tout moment.
+No clock speed or voltage is changed. You can go back at any time.
 
 Aucune limite de fréquence sur secteur.
 No frequency limit when plugged in.
@@ -750,6 +777,9 @@ Other suggested content
 
 Avancé
 Advanced
+
+Avec {0} et la limite de FPS, l'image ne se déchire pas et le retard reste minime.
+With {0} and the FPS limit, there is no tearing and the delay stays minimal.
 
 Avec winget, l'outil officiel de Microsoft déjà présent dans Windows.
 With winget, Microsoft's official tool already included in Windows.
@@ -883,8 +913,14 @@ What the plan changes
 Ce qui n'est jamais touché
 What is never touched
 
+Ce réglage AMD n'est pas connu d'OptiLorz.
+OptiLorz does not know this AMD setting.
+
 Ce réglage est déjà actif pour ce jeu.
 This setting is already on for this game.
+
+Ce réglage NVIDIA n'est pas connu d'OptiLorz.
+OptiLorz does not know this NVIDIA setting.
 
 Ce réglage ou ce dossier est protégé. Cela vient en général d'un antivirus, de la protection contre les ransomwares, ou d'un PC géré par une organisation.
 This setting or folder is protected. This usually comes from an antivirus, ransomware protection, or a PC managed by an organisation.
@@ -907,6 +943,9 @@ These files are in use right now. Try again later.
 Ces programmes ne se lancent plus tout seuls : {0}. Ils s'ouvrent normalement quand vous en avez besoin.
 These programs no longer start on their own: {0}. They open normally when you need them.
 
+Ces réglages sont déjà actifs.
+These settings are already on.
+
 Ces réglages sont déjà en place.
 These settings are already in place.
 
@@ -915,6 +954,9 @@ These settings aim for smoothness and low latency. OptiLorz does not measure FPS
 
 Cette application est protégée.
 This app is protected.
+
+Cette carte AMD ne propose pas ce réglage.
+This AMD card does not offer this setting.
 
 Cette image est illisible. Essayez un fichier PNG ou JPEG.
 This image cannot be read. Try a PNG or JPEG file.
@@ -1032,6 +1074,9 @@ Choose your C: drive, then “Configure”.
 
 Choix de l'utilisateur
 User's choice
+
+Choix du jeu
+Game's choice
 
 Choix par jeu
 Choice per game
@@ -1438,6 +1483,9 @@ Preinstalled video editor. Only useful if you edit videos with it.
 Édition
 Edition
 
+Édition Bedrock seulement. Minecraft Java passe par un autre programme et ne change pas.
+Bedrock edition only. Minecraft Java runs through another program and does not change.
+
 Effets de dégâts
 Damage effects
 
@@ -1471,6 +1519,9 @@ High
 Elle ajoute de la fluidité à l'écran, mais aussi un léger retard.
 It makes the picture smoother, but also adds a slight delay.
 
+Elle ajoute du retard. L'image peut se déchirer un peu dans les mouvements rapides.
+It adds delay. The picture may tear slightly in fast movement.
+
 Elle ajoute du retard. Pour une image sans déchirure, limitez plutôt les FPS à {0} avec G-Sync ou FreeSync.
 It adds delay. For a tear-free picture, cap your FPS at {0} with G-Sync or FreeSync instead.
 
@@ -1497,6 +1548,9 @@ As a last resort, restart your PC.
 
 En direct. Lecture seule, sans pilote ni droits administrateur.
 Live. Read only, with no driver and no administrator rights.
+
+En essai : ces réglages n'ont pas encore été vérifiés sur une vraie carte Radeon.
+Trial: these settings have not been checked on a real Radeon card yet.
 
 En mode actif, le ventilateur accélère avant que le processeur ne ralentisse.
 In active mode, the fan speeds up before the processor slows down.
@@ -1879,6 +1933,9 @@ Unused for more than 24 hours.
 J'accepte de modifier ce réglage du pilote NVIDIA.
 I agree to change this NVIDIA driver setting.
 
+J'accepte de modifier ces réglages du pilote graphique.
+I agree to change these graphics driver settings.
+
 J'accepte les licences des éditeurs de ces applications.
 I accept the publishers' licences for these apps.
 
@@ -1929,6 +1986,9 @@ OPTILORZ LOG
 
 JOURNAL TECHNIQUE
 TECHNICAL LOG
+
+Juste sous la fréquence de votre écran, pour que {0} reste actif.
+Just below your screen's refresh rate, so {0} stays active.
 
 L'action n'a pas répondu dans le délai prévu. Votre PC ou votre connexion est peut-être très occupé.
 The action did not respond in the expected time. Your PC or connection may be very busy.
@@ -1998,6 +2058,9 @@ Microsoft's official tool (winget) downloads each app, checks its file, then ins
 
 L'outil officiel de Microsoft. Vous y choisissez vous-même quoi supprimer.
 Microsoft's official tool. You choose what to delete yourself.
+
+La carte AMD n'a pas été retrouvée.
+The AMD card could not be found.
 
 La carte graphique garde ses fréquences normales les plus élevées pendant ce jeu, sans surcadençage. Utile seulement si le jeu saccade en scène calme. Consommation et chaleur augmentent.
 The graphics card keeps its highest normal clock speeds during this game, without overclocking. Only useful if the game stutters in calm scenes. Power use and heat go up.
@@ -2181,6 +2244,9 @@ Performance mode will turn on at every startup.
 
 Le PC devient vulnérable aux logiciels malveillants pour un gain généralement imperceptible. OptiLorz ne touche jamais aux protections.
 The PC becomes vulnerable to malware for a gain that is usually unnoticeable. OptiLorz never touches protections.
+
+Le pilote AMD a répondu {0}.
+The AMD driver answered {0}.
 
 Le pilote n'a pas repris la valeur initiale.
 The driver did not go back to the original value.
@@ -2374,6 +2440,9 @@ Free up a few gigabytes: the cleanup on the Home page can help.
 Limité à {0} %
 Limited to {0}%
 
+Limite de FPS
+FPS limit
+
 Limiter le suivi de vos habitudes
 Limit the tracking of your habits
 
@@ -2542,6 +2611,9 @@ Power management mode
 Mode de rendu
 Rendering mode
 
+Mode faible latence
+Low latency mode
+
 Mode Jeu
 Game Mode
 
@@ -2595,6 +2667,9 @@ Fewer apps added without asking, so fewer updates and less storage used.
 
 Moins d'éléments à dessiner pendant les échanges de tirs.
 Fewer things to draw during gunfights.
+
+Moins d'images en attente, donc un clic affiché plus tôt. Sans effet dans les jeux DirectX 12 et Vulkan.
+Fewer frames waiting, so your click shows sooner. No effect in DirectX 12 and Vulkan games.
 
 Moins d'interruptions et moins de contenus préparés en arrière-plan. Aucun effet sur les FPS.
 Fewer interruptions and less content prepared in the background. No effect on FPS.
@@ -2773,6 +2848,9 @@ Our Discord
 Nouveau score
 New score
 
+NVIDIA ne connaît pas encore ce jeu. Ajoutez-le dans le Panneau de configuration NVIDIA pour le régler ici.
+NVIDIA does not know this game yet. Add it in the NVIDIA Control Panel to set it up here.
+
 Obligatoire pour un réglage avancé. Windows demandera une autorisation administrateur.
 Required for an advanced setting. Windows will ask for administrator approval.
 
@@ -2812,6 +2890,12 @@ OptiLorz: waiting for a game
 OptiLorz a été lancé en administrateur. Ce n'est pas nécessaire : relancez-le normalement pour réduire ses droits.
 OptiLorz was started as administrator. This is not necessary: restart it normally to reduce its rights.
 
+OptiLorz change ces options du pilote NVIDIA pour ce jeu, comme vous le feriez dans son Panneau de configuration.
+OptiLorz changes these NVIDIA driver options for this game, as you would in its Control Panel.
+
+OptiLorz change ces options pour tous vos jeux, comme vous le feriez dans AMD Software.
+OptiLorz changes these options for all your games, as you would in AMD Software.
+
 OptiLorz cherche d'abord, puis vous montre chaque catégorie et sa taille. Rien n'est supprimé sans votre accord.
 OptiLorz searches first, then shows you each category and its size. Nothing is deleted without your approval.
 
@@ -2850,6 +2934,9 @@ OptiLorz does not apply settings that are not recommended.
 
 OptiLorz ne connaît pas la cause exacte{0} et préfère vous le dire. Le détail est dans son journal.
 OptiLorz does not know the exact cause{0} and prefers to tell you so. The details are in its log.
+
+OptiLorz ne lit ni ne modifie aucun fichier de jeu. L'effet dépend de votre PC : changez un réglage à la fois.
+OptiLorz does not read or change any game file. The effect depends on your PC: change one setting at a time.
 
 OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\nRaison
 OptiLorz cannot access its backup folder. Without a backup, it refuses to start.\n\nReason
@@ -3097,8 +3184,14 @@ Search highlights
 Post-traitement
 Post-processing
 
+Pour ce jeu seulement. Vos autres jeux ne changent pas.
+For this game only. Your other games do not change.
+
 Pour chacun, double-cliquez et choisissez le type de démarrage « Manuel ».
 For each one, double-click it and choose the “Manual” startup type.
+
+Pour tous vos jeux : AMD ne permet pas aux autres logiciels d'en régler un seul.
+For all your games: AMD does not let other software set up just one.
 
 Pourquoi ?
 Why?
@@ -3415,6 +3508,9 @@ Reduces display latency in windowed or borderless games.
 Réduit le délai avant l'ouverture des sous-menus classiques, de 400 à 150 millisecondes.
 Reduces the delay before classic submenus open, from 400 to 150 milliseconds.
 
+Réduit le délai entre votre clic et l'image quand la carte graphique travaille à fond.
+Shortens the delay between your click and the picture when the graphics card is working flat out.
+
 Réduit le délai entre votre clic et l'image. Sans risque : c'est une option du jeu.
 Reduces the delay between your click and the picture. Safe: it is an option in the game.
 
@@ -3448,11 +3544,17 @@ Look at your antivirus history to find the exact reason.
 Regardez l'historique de votre antivirus.
 Look at your antivirus history.
 
+Réglage AMD refusé
+AMD setting refused
+
 Réglage de confidentialité de Windows 10 qui empêche les applications du Store de travailler lorsqu'elles sont fermées.
 Windows 10 privacy setting that stops Store apps from working when they are closed.
 
 réglage de jeu à activer
 gaming setting to turn on
+
+Réglage du pilote graphique
+Setting up the graphics driver
 
 Réglage du pilote NVIDIA
 NVIDIA driver setting
@@ -3478,14 +3580,26 @@ Windows default setting
 Réglages
 Settings
 
+Réglages AMD appliqués pour tous vos jeux.
+AMD settings applied for all your games.
+
 Réglages de jeu
 Gaming settings
 
 réglages de jeu à activer
 gaming settings to turn on
 
+Réglages du pilote AMD
+AMD driver settings
+
+Réglages du pilote NVIDIA
+NVIDIA driver settings
+
 Réglages habituels
 Usual settings
+
+Réglages NVIDIA appliqués pour {0}. Ils serviront à son prochain lancement.
+NVIDIA settings applied for {0}. They will be used the next time it starts.
 
 Réglages qui demandent de bien comprendre leur impact. Un point de restauration Windows est obligatoire.
 Settings whose impact you need to understand. A Windows restore point is required.
@@ -3498,6 +3612,12 @@ settings selected
 
 Régler
 Adjust
+
+Régler le pilote AMD
+Set up the AMD driver
+
+Régler le pilote pour {0}
+Set up the driver for {0}
 
 Réglez Wallpaper Engine sur « Pause » lorsqu'un jeu est en plein écran.
 Set Wallpaper Engine to “Pause” when a game is in fullscreen.
@@ -3564,6 +3684,9 @@ Restore GPU power settings
 
 Rétablir la répartition du processeur prévue par Windows
 Restore the processor scheduling intended by Windows
+
+Rétablir les réglages du pilote
+Restore the driver settings
 
 Retire des réglages sans gain démontré, qui peuvent gêner le son et la vidéo pendant le jeu.
 Removes settings with no proven gain, which can disturb sound and video while you play.

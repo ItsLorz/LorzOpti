@@ -2,6 +2,18 @@
 
 Le texte de chaque version est repris dans la Release GitHub.
 
+## [2.5.0] - 2026-12-26
+
+### Réglages du pilote graphique
+- **NVIDIA, jeu par jeu** : la fiche d'un jeu propose de régler le pilote en un bouton. Synchronisation verticale, limite de FPS et mode faible latence, choisis selon votre écran et le jeu. Vos autres jeux ne changent pas.
+- **AMD Radeon, en essai** : Radeon Anti-Lag, limite de FPS et synchronisation verticale, pour tous vos jeux. Ces réglages n'ont pas encore été vérifiés sur une vraie carte Radeon.
+- **Avant et après affichés**, avec votre accord, un point de restauration et un bouton **Remettre comme avant**.
+- Aucune fréquence ni tension n'est modifiée. Si Radeon Chill ou Enhanced Sync est actif, OptiLorz ne touche pas aux réglages qui le couperaient.
+
+### Corrections
+- Un message d'erreur ne se cache plus derrière une fiche ouverte.
+- La fiche d'un jeu s'ouvre même pendant la recherche des jeux.
+
 ## [2.4.0] - 2026-12-26
 
 **OptiLorz is now available in English.** Choose it in Safety & Settings.

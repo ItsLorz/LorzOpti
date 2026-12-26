@@ -12,12 +12,13 @@ public sealed record BootCheck(string Name, bool? Ok)
     public string State => Ok switch { true => L.T("Activé sur ce PC"), false => L.T("Désactivé sur ce PC"), _ => L.T("Non vérifiable") };
 }
 
-/// <summary>Conseils pour un jeu. Rien n'est appliqué : l'utilisateur les règle lui-même dans le jeu.</summary>
-public sealed partial class TipsViewModel(Shell shell, GameTile tile) : ObservableObject
+/// <summary>Conseils pour un jeu : ceux de ses menus, que l'utilisateur règle lui-même, et ceux du pilote, qu'OptiLorz peut appliquer.</summary>
+public sealed partial class TipsViewModel(Shell shell, AppServices app, GameTile tile) : ObservableObject
 {
     public string Title => tile.Name;
     public string Initial => tile.Initial;
     public InstalledApp Icon => tile.Icon;
+    public DriverViewModel Driver { get; } = new(shell, app, tile);
 
     [ObservableProperty] public partial string Intro { get; set; } = L.T("Lecture de votre matériel");
     [ObservableProperty] public partial IReadOnlyList<GameTip> Tips { get; set; } = [];
@@ -26,7 +27,7 @@ public sealed partial class TipsViewModel(Shell shell, GameTile tile) : Observab
     /// <summary>Une protection exigée manque : l'explication s'affiche.</summary>
     [ObservableProperty] public partial bool IsBlocked { get; set; }
 
-    public async Task LoadAsync(AppServices app)
+    public async Task LoadAsync()
     {
         var pc = await app.Diagnostics.GetSnapshotAsync();
         var gpu = pc.MainGpu;
@@ -35,6 +36,7 @@ public sealed partial class TipsViewModel(Shell shell, GameTile tile) : Observab
         Tips = sheet.Tips;
         var hardware = string.Join(L.T(" et "), new[] { gpu?.Name, screen is null ? null : L.Tf($"écran {screen.CurrentHz} Hz") }.OfType<string>());
         Intro = (sheet.IsSpecific ? L.T("Conseils pour ce jeu") : L.T("Conseils valables dans la plupart des jeux")) + (hardware.Length > 0 ? L.Tf($", adaptés à votre PC : {hardware}.") : ".");
+        await Driver.LoadAsync(screen?.CurrentHz);
         if (sheet.Requirement is not { } need || need.OnlyWindows11 && pc.Windows.Build < 22000) return;
         var (secure, tpm) = await Task.Run(() => (BootSecurity.SecureBoot(), BootSecurity.Tpm20()));
         var checks = new List<BootCheck>();

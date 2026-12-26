@@ -55,6 +55,8 @@ En attente, il utilise moins de 30 Mo de mémoire et aucun processeur mesurable.
 
 ### 🎯 Conseils par jeu
 
+La fiche d'un jeu peut aussi régler le **pilote graphique** en un bouton : pour ce jeu seulement avec NVIDIA, pour tous vos jeux avec AMD. Le côté AMD est **en essai** : il n'a pas encore été vérifié sur une vraie carte Radeon.
+
 Cliquez sur un jeu pour voir les réglages à choisir dans son menu, avec la raison de chacun. Pour les jeux dont l'anti-triche l'exige, OptiLorz indique si le démarrage sécurisé et la puce TPM sont actifs. Il ne lit et ne modifie aucun fichier de jeu.
 
 ### 🔄 Mises à jour de vos applications
@@ -102,7 +104,7 @@ Quand Windows refuse une action, OptiLorz dit pourquoi et comment corriger. Un r
 | Forcer HPET ou modifier `bcdedit` | Dégrade souvent la régularité des images |
 | Modifier TCP pour « baisser le ping » | Pas d'effet démontré en jeu |
 
-OptiLorz ne touche jamais au BIOS, aux tensions ni aux fréquences, et n'installe ni ne remplace aucun pilote. Une seule option, avancée et facultative, passe par le pilote NVIDIA : « Performances maximales » pour un jeu précis, comme dans le Panneau de configuration NVIDIA.
+OptiLorz ne touche jamais au BIOS, aux tensions ni aux fréquences, et n'installe ni ne remplace aucun pilote. Avec votre accord, il peut changer quelques options du pilote graphique, les mêmes que dans le Panneau de configuration NVIDIA ou AMD Software : synchronisation verticale, limite de FPS, faible latence et, en option avancée, alimentation maximale NVIDIA. La valeur d'origine est toujours sauvegardée.
 
 ## ❓ FAQ
 

@@ -103,7 +103,7 @@ public sealed partial class BoosterViewModel : ObservableObject
         await RefreshClosableAsync();
         HasNvidia = nvidia;
         NvidiaGames.Clear();
-        foreach (var r in _app.Journal.Active.Where(r => r.Nvidia is not null)) NvidiaGames.Add(r);
+        foreach (var r in _app.Journal.Active.Where(r => r.Nvidia is { Setting: NvidiaSettings.Power })) NvidiaGames.Add(r);
     }
 
     partial void OnRaisePriorityChanged(bool value) => Save(() => Settings.BoosterRaisePriority = value);
@@ -246,7 +246,7 @@ public sealed partial class BoosterViewModel : ObservableObject
             Title = L.Tf($"Alimentation maximale pour {state.Name}"), ConfirmText = L.T("Appliquer"), RequireRestorePoint = true,
             Message = L.T("La carte graphique garde ses fréquences normales les plus élevées pendant ce jeu, sans surcadençage. Utile seulement si le jeu saccade en scène calme. Consommation et chaleur augmentent."),
             Consent = L.T("J'accepte de modifier ce réglage du pilote NVIDIA."),
-            Lines = [new(L.T("Mode de gestion de l'alimentation"), state.PowerMode is null ? L.T("Valeur NVIDIA") : L.Tf($"Valeur {state.PowerMode}"), L.T("Performances maximales"), state.Name)]
+            Lines = [new(L.T("Mode de gestion de l'alimentation"), NvidiaSettings.Describe(NvidiaSettings.Power, state.Own(NvidiaSettings.Power)), L.T("Performances maximales"), state.Name)]
         });
         if (!confirmed) return;
         Shell.Notify(await Shell.TrackAsync(L.T("Réglage du pilote NVIDIA"), () => _app.Coordinator.SetNvidiaPowerAsync(file, state.Name)));

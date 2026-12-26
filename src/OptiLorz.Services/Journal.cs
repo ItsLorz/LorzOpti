@@ -92,7 +92,7 @@ public sealed class JournalService
             {
                 JsonStore.Save(_path, _records);
                 var check = JsonStore.Load<List<ChangeRecord>>(_path, out _);
-                if (check is null || !added.All(a => check.Any(c => c.Id == a.Id && c.Registry.SequenceEqual(a.Registry, SameItem) && c.Task == a.Task && c.Nvidia == a.Nvidia)))
+                if (check is null || !added.All(a => check.Any(c => c.Id == a.Id && c.Registry.SequenceEqual(a.Registry, SameItem) && c.Task == a.Task && c.Nvidia == a.Nvidia && c.Radeon == a.Radeon)))
                     throw new IOException(L.T("La sauvegarde relue ne correspond pas aux valeurs enregistrées."));
             }
             catch

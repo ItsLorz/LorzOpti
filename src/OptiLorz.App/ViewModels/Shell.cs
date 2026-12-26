@@ -21,7 +21,8 @@ public sealed class AppServices : IDisposable
         Registry = new RegistryStore();
         var broker = new ElevationBroker(Log);
         Nvidia = new NvidiaProfiles();
-        Coordinator = new(Registry, broker, Journal, Settings, Log, new TaskStore(), Nvidia);
+        Radeon = new RadeonDriver();
+        Coordinator = new(Registry, broker, Journal, Settings, Log, new TaskStore(), Nvidia, Radeon);
         Diagnostics = new(Log);
         Optimizations = new(Diagnostics, Registry, Log);
         Startup = new(Registry, Log);
@@ -47,6 +48,7 @@ public sealed class AppServices : IDisposable
     public JournalService Journal { get; }
     public IRegistryStore Registry { get; }
     public INvidiaProfiles Nvidia { get; }
+    public IRadeonDriver Radeon { get; }
     public ChangeCoordinator Coordinator { get; }
     public DiagnosticsService Diagnostics { get; }
     public OptimizationService Optimizations { get; }
@@ -330,7 +332,8 @@ public sealed partial class Shell(AppServices app) : ObservableObject
             Lines = records.SelectMany(r => r.Power is { } p
                 ? [new DialogLine(r.Title, p.SchemeName, r.Kind == ChangeKind.PowerSchemeCreation ? L.T("Profil supprimé") : p.PreviousSchemeName)]
                 : r.Task is { } t ? [new DialogLine(r.Title, t.Enabled ? L.T("Activée") : L.T("Désactivée"), t.WasEnabled ? L.T("Activée") : L.T("Désactivée"))]
-                : r.Nvidia is { } n ? [new DialogLine(r.Title, L.T("Performances maximales"), n.Previous is null ? L.T("Valeur NVIDIA") : L.Tf($"Valeur précédente ({n.Previous})"))]
+                : r.Nvidia is { } n ? [new DialogLine(r.Title, NvidiaSettings.Describe(n.Setting, n.Value), n.Previous is null ? L.T("Valeur NVIDIA") : NvidiaSettings.Describe(n.Setting, n.Previous))]
+                : r.Radeon is { } a && Enum.TryParse<RadeonSetting>(a.Setting, out var kind) ? [new DialogLine(r.Title, RadeonSettings.Describe(kind, new(a.On, a.Level)), RadeonSettings.Describe(kind, new(a.PreviousOn, a.PreviousLevel)))]
                 : r.Registry.Select(i => new DialogLine(L.Tf($"{r.Title} : {Labels.LowerFirst(i.Label)}"), app.Coordinator.DescribeCurrent(i), i.Before?.ToString() ?? L.T("absente"), i.Target.Display))).ToList()
         });
         if (!confirmed) return;

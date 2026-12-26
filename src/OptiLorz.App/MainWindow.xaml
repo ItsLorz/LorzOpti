@@ -68,6 +68,15 @@
             </Grid>
         </Grid>
 
+        <!-- Températures, conseils d'un jeu, mises à jour -->
+        <ui:Layer x:Name="PanelLayer" Background="#C2050609" Item="{Binding Shell.Panel}">
+            <ui:Layer.Resources>
+                <DataTemplate DataType="{x:Type vm:HeatViewModel}"><v:HeatView /></DataTemplate>
+                <DataTemplate DataType="{x:Type vm:TipsViewModel}"><v:TipsView /></DataTemplate>
+                <DataTemplate DataType="{x:Type vm:UpdatesViewModel}"><v:UpdatesView /></DataTemplate>
+            </ui:Layer.Resources>
+        </ui:Layer>
+
         <!-- Opération longue en cours -->
         <Border Visibility="{Binding Shell.Working, Converter={StaticResource Present}}" Background="#F51B1D29" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="13" Padding="18,13" Margin="252,0,24,24" HorizontalAlignment="Center" VerticalAlignment="Bottom">
             <StackPanel Orientation="Horizontal">
@@ -76,7 +85,7 @@
             </StackPanel>
         </Border>
 
-        <!-- Notifications -->
+        <!-- Notifications : au-dessus des fiches, sinon un refus passerait inaperçu -->
         <ItemsControl ItemsSource="{Binding Shell.Toasts}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="24" MaxWidth="440" AutomationProperties.LiveSetting="Polite">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
@@ -99,15 +108,6 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
-
-        <!-- Températures, conseils d'un jeu, mises à jour -->
-        <ui:Layer x:Name="PanelLayer" Background="#C2050609" Item="{Binding Shell.Panel}">
-            <ui:Layer.Resources>
-                <DataTemplate DataType="{x:Type vm:HeatViewModel}"><v:HeatView /></DataTemplate>
-                <DataTemplate DataType="{x:Type vm:TipsViewModel}"><v:TipsView /></DataTemplate>
-                <DataTemplate DataType="{x:Type vm:UpdatesViewModel}"><v:UpdatesView /></DataTemplate>
-            </ui:Layer.Resources>
-        </ui:Layer>
 
         <!-- Optimisation en un clic -->
         <ui:Layer x:Name="OptimizeLayer" Background="#D6050609" Item="{Binding Shell.Optimize}">
