@@ -31,6 +31,7 @@ public sealed class AppPaths
     /// <summary>Journal des versions 1.x, repris au premier lancement puis laissé intact.</summary>
     public string LegacyJournalFile => Path.Combine(Backups, "modifications.json");
     public string BoosterStateFile => Path.Combine(Root, "game_booster_state.json");
+    public string LastGameFile => Path.Combine(Root, "derniere-partie.json");
     public string Updates => Path.Combine(Root, "Updates");
     public string SettingsFile => Path.Combine(Root, "parametres.json");
 }

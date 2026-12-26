@@ -25,6 +25,8 @@
                 <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="22" Text="{Binding Detail}" HorizontalAlignment="Center" Margin="0,6,0,0" />
                 <Button Style="{StaticResource Link}" Foreground="{StaticResource Warn}" Content="{Binding Alert}" Command="{Binding GoCommand}" CommandParameter="diagnostic" Visibility="{Binding Alert, Converter={StaticResource Present}}" Margin="0,2,0,0" />
 
+                <Button Style="{StaticResource Link}" Foreground="{StaticResource Bad}" Content="{Binding Heat.Alert}" Command="{Binding Heat.OpenCommand}" Visibility="{Binding Heat.Alert, Converter={StaticResource Present}}" Margin="0,2,0,0" AutomationProperties.AutomationId="HeatAlert" />
+
                 <!-- Action principale -->
                 <Grid Margin="0,24,0,0" Visibility="{Binding CanImprove, Converter={StaticResource Show}}">
                     <Button Style="{StaticResource Magic}" FontSize="19" Padding="48,20" MinWidth="330" HorizontalAlignment="Center" Command="{Binding OptimizeCommand}" IsEnabled="{Binding IsReady}" Content="Optimiser mon PC" />
@@ -47,18 +49,31 @@
             </StackPanel>
         </Viewbox>
 
-        <!-- Mesures en direct -->
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Live}" HorizontalAlignment="Center" Focusable="False" AutomationProperties.Name="Mesures en direct">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <!-- Températures et mesures en direct -->
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Heat.Tiles}" MaxWidth="900" Margin="-5,14,-5,0" Focusable="False" AutomationProperties.Name="Températures et mesures en direct" AutomationProperties.AutomationId="Live">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <StackPanel Width="168" Margin="16,12,16,0">
-                        <DockPanel Margin="0,0,0,7">
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding Value}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextDim}" />
-                            <TextBlock Style="{StaticResource Small}" Text="{Binding Label}" />
-                        </DockPanel>
-                        <ProgressBar Height="3" Value="{Binding Percent, Mode=OneWay, TargetNullValue=0}" AutomationProperties.Name="{Binding Label}" />
-                    </StackPanel>
+                    <Button Margin="5,0" Padding="15,11" Background="{StaticResource Glass}" HorizontalContentAlignment="Stretch" ToolTip="Voir les températures en détail" AutomationProperties.Name="{Binding Summary}"
+                            Command="{Binding DataContext.Heat.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" FontSize="13" Foreground="{StaticResource TextMute}" Margin="0,0,8,0" />
+                                <TextBlock Style="{StaticResource Small}" Text="{Binding Label}" FontWeight="Normal" TextWrapping="NoWrap" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,5,0,8">
+                                <TextBlock x:Name="Degrees" Text="{Binding Value}" FontSize="18" FontFamily="{StaticResource Display}" Foreground="{StaticResource TextMute}" Margin="0,0,8,0" />
+                                <TextBlock x:Name="Usage" Text="{Binding Usage}" FontSize="12.5" FontWeight="Normal" Foreground="{StaticResource TextDim}" VerticalAlignment="Bottom" Margin="0,0,0,2" />
+                            </StackPanel>
+                            <ProgressBar Height="3" Value="{Binding Percent, Mode=OneWay, TargetNullValue=0}" AutomationProperties.Name="{Binding Label}" />
+                        </StackPanel>
+                    </Button>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Level}" Value="Normal"><Setter TargetName="Degrees" Property="Foreground" Value="{StaticResource Text}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Level}" Value="Warm"><Setter TargetName="Degrees" Property="Foreground" Value="{StaticResource Warn}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Level}" Value="Hot"><Setter TargetName="Degrees" Property="Foreground" Value="{StaticResource Bad}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding HasHeat}" Value="False"><Setter TargetName="Degrees" Property="Visibility" Value="Collapsed" /><Setter TargetName="Usage" Property="FontSize" Value="18" /><Setter TargetName="Usage" Property="FontWeight" Value="SemiBold" /><Setter TargetName="Usage" Property="FontFamily" Value="{StaticResource Display}" /><Setter TargetName="Usage" Property="Foreground" Value="{StaticResource Text}" /><Setter TargetName="Usage" Property="Margin" Value="0" /></DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>

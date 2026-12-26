@@ -12,6 +12,9 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
     private readonly Lock _liveGate = new();
     private LiveCounters? _counters;
     private Task<SystemSnapshot>? _cached;
+    private readonly ZoneFilter _zones = new();
+    private IReadOnlyList<DiskTemperature> _disks = [];
+    private long _disksAt;
 
     public Task<SystemSnapshot> GetSnapshotAsync(bool refresh = false)
     {
@@ -25,6 +28,18 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
         return new(s.Windows.Build, s.Memory.TotalBytes, s.HasBattery, s.Gpus.Count > 0 && s.Gpus.All(g => g.IsIntegrated));
     }
 
+    /// <summary>SSD seulement : interroger un disque dur en veille pourrait le réveiller. Relevé toutes les cinq secondes au plus.</summary>
+    private IReadOnlyList<DiskTemperature> ReadDiskHeat()
+    {
+        if (_cached is not { IsCompletedSuccessfully: true, Result: var s }) return [];
+        if (_disksAt != 0 && System.Diagnostics.Stopwatch.GetElapsedTime(_disksAt) < TimeSpan.FromSeconds(5)) return _disks;
+        _disksAt = System.Diagnostics.Stopwatch.GetTimestamp();
+        var system = HeatSensors.DiskOf(Environment.SystemDirectory[0]);
+        return _disks = s.Disks.Where(d => d.Kind is DiskKind.Ssd or DiskKind.Nvme && d.Number is not null)
+            .Select(d => HeatSensors.Disk(d.Number!.Value) is { } h ? new DiskTemperature(d.Name, h.Celsius, h.Warning, d.Number == system) : null)
+            .OfType<DiskTemperature>().OrderByDescending(d => d.IsSystem).ToList();
+    }
+
     public LiveMetrics ReadLive(CpuInfo? cpu, GpuInfo? gpu)
     {
         lock (_liveGate)
@@ -35,12 +50,16 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
             GpuReading? sensors = null;
             try { if (gpu is not null) sensors = GpuSensors.Read(gpu.Name); }
             catch (EntryPointNotFoundException) { /* Windows trop ancien pour cette mesure */ }
+            var shared = HeatSensors.SharedCpu();
+            var board = shared is null ? _zones.Accept(_counters.BoardTemperature()) : null;
             return new(Math.Clamp(cpuPercent ?? 0, 0, 100),
                 performance is > 0 && cpu is { BaseMhz: > 0 } ? cpu.BaseMhz * performance / 100 : null,
                 total, available, gpuPercent, sensors?.Temperature)
             {
                 GpuMemoryUsed = sensors is { } s ? _counters.GpuMemoryUsed(s.Luid) : null,
-                GpuCoreMhz = sensors?.CoreMhz, GpuMemoryMhz = sensors?.MemoryMhz, GpuFanRpm = sensors?.FanRpm
+                GpuCoreMhz = sensors?.CoreMhz, GpuMemoryMhz = sensors?.MemoryMhz, GpuFanRpm = sensors?.FanRpm,
+                CpuTemperature = shared?.Celsius ?? board, CpuTemperatureSource = shared?.Source ?? (board is null ? null : "capteur de la carte mère"),
+                Disks = ReadDiskHeat()
             };
         }
     }
@@ -140,7 +159,7 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
             disks.Add(new(r.Text("FriendlyName"), kind,
                 bus switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", 12 => "SD", 10 => "SAS", _ => "Bus non précisé" },
                 (ulong)(r.Number("Size") ?? 0),
-                r.Number("HealthStatus") switch { 0 => "Bon état", 1 => "À surveiller", 2 => "Défaillant", _ => "État inconnu" }));
+                r.Number("HealthStatus") switch { 0 => "Bon état", 1 => "À surveiller", 2 => "Défaillant", _ => "État inconnu" }) { Number = int.TryParse(r.Text("DeviceId"), out var number) ? number : null });
         }
         var letters = new Dictionary<char, DiskKind>();
         foreach (var r in Wmi.Query(Wmi.Storage, "SELECT DiskNumber, DriveLetter FROM MSFT_Partition"))

@@ -107,6 +107,11 @@ public sealed class AppSettings
     public List<string> BoosterCloseApps { get; set; } = [];
     public Guid? OptiLorzSchemeId { get; set; }
     public DateTimeOffset? LastRestorePoint { get; set; }
+    /// <summary>Le raccourci du Bureau a déjà été proposé : s'il a été supprimé, il n'est jamais recréé.</summary>
+    public bool ShortcutOffered { get; set; }
 }
+
+/// <summary>Températures relevées pendant la dernière partie, gardées sur ce PC seulement.</summary>
+public sealed record LastGame(string Name, DateTimeOffset Start, TimeSpan Length, double? GpuMax, double? GpuAverage, double? CpuMax);
 
 public sealed record ScheduledTaskState(string Path, string Author, string Action, bool Enabled);

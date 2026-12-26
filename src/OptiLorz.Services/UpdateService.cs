@@ -117,7 +117,7 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
         catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException)
         {
             log.Error("Téléchargement de la mise à jour impossible", e);
-            return (OperationResult.Fail("Téléchargement impossible : " + e.Message), null);
+            return (ProblemGuide.Fail("Téléchargement impossible", e), null);
         }
         finally
         {
@@ -146,7 +146,7 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
             using var process = Process.Start(start);
             return process is null ? OperationResult.Fail("La mise à jour n'a pas pu démarrer.") : OperationResult.Ok("OptiLorz va se fermer, puis se rouvrir à jour.");
         }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return OperationResult.Fail("La mise à jour n'a pas pu démarrer : " + e.Message); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return ProblemGuide.Fail("La mise à jour n'a pas pu démarrer", e); }
     }
 
     internal static string Hash(string file)
@@ -227,7 +227,7 @@ public static class UpdateInstaller
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log.Error("Mise à jour non installée, l'ancienne version reste en place", e);
-            return OperationResult.Fail(e.Message);
+            return ProblemGuide.Fail("Mise à jour non installée", e);
         }
         finally
         {

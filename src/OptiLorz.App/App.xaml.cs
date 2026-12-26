@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Markup;
 using OptiLorz.App.Ui;
 using OptiLorz.App.ViewModels;
+using OptiLorz.Core;
 using OptiLorz.Infrastructure;
 using OptiLorz.Services;
 
@@ -89,7 +90,9 @@ public partial class App : Application
         try { _services = new AppServices(); }
         catch (Exception ex)
         {
-            MessageBox.Show($"OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\n{ex.Message}", "OptiLorz", MessageBoxButton.OK, MessageBoxImage.Error);
+            var failure = ProblemGuide.Fail("OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\nRaison", ex);
+            var help = ProblemGuide.Explain(failure.Problem, failure.Code);
+            MessageBox.Show($"{failure.Message}\n\n{help?.Why}\n\n{string.Join("\n", help?.Steps.Select((s, i) => $"{i + 1}. {s}") ?? [])}", "OptiLorz", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
             return;
         }
@@ -97,7 +100,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) =>
         {
             services.Log.Error("Erreur inattendue de l'interface", args.Exception);
-            services.Shell.Notify("Une erreur inattendue est survenue. Le détail est dans le journal.", ToastKind.Error);
+            services.Shell.Notify(ProblemGuide.Fail("Une erreur imprévue est survenue", args.Exception));
             args.Handled = true;
         };
         TaskScheduler.UnobservedTaskException += (_, args) =>
@@ -118,6 +121,29 @@ public partial class App : Application
         }
         MainWindow = new MainWindow(services);
         MainWindow.Show();
+        // Après l'affichage : le raccourci ne retarde jamais l'ouverture.
+        Dispatcher.BeginInvoke(() => OfferShortcut(services), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+    }
+
+    /// <summary>Une seule fois, à la vue de tous et annulable d'un clic. Un raccourci supprimé n'est jamais recréé.</summary>
+    private static void OfferShortcut(AppServices services)
+    {
+        var shortcut = services.Shortcut;
+        // Lancé depuis une archive ZIP, le programme est dans un dossier temporaire : le raccourci serait vite cassé.
+        if (Environment.ProcessPath is not { } exe || exe.StartsWith(System.IO.Path.GetTempPath(), StringComparison.OrdinalIgnoreCase)) return;
+        try
+        {
+            if (shortcut.Repair(exe)) services.Log.Info("Raccourci du Bureau mis à jour.");
+            var settings = services.Settings.Current;
+            if (settings.ShortcutOffered) return;
+            settings.ShortcutOffered = true;
+            services.Settings.Save();
+            if (shortcut.Exists || shortcut.IsUseless(exe)) return;
+            shortcut.Create(exe);
+            services.Log.Info("Raccourci créé sur le Bureau.");
+            services.Shell.Notify("OptiLorz est maintenant sur votre Bureau.", ToastKind.Success, "Retirer l'icône", () => { services.Shortcut.Remove(); services.Shell.Notify("L'icône est retirée du Bureau.", ToastKind.Success); });
+        }
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { services.Log.Warn("Raccourci du Bureau non créé : " + e.Message); }
     }
 
     protected override void OnExit(ExitEventArgs e)

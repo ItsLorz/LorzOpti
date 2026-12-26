@@ -27,7 +27,7 @@ public sealed class BoosterState
 /// Une seule tentative par jeu : si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas.
 /// </summary>
 public sealed class GameBoosterService(string stateFile, Func<AppSettings> settings, IProcessControl processes, IPowerSwitch power, IAppLog log,
-    IProcessTable? table = null, IAppWindows? windows = null, TimeSpan? interval = null) : IAsyncDisposable
+    IProcessTable? table = null, IAppWindows? windows = null, TimeSpan? interval = null, GameHeatRecorder? heat = null) : IAsyncDisposable
 {
     /// <summary>Part du processeur entier à partir de laquelle un programme est jugé gourmand, deux mesures de suite.</summary>
     private const double GreedyShare = 0.05;
@@ -36,7 +36,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
     private readonly CancellationTokenSource _stop = new();
     private readonly List<Task> _waits = [];
     private BoosterState _state = new();
-    private Task _calming = Task.CompletedTask;
+    private Task _calming = Task.CompletedTask, _recording = Task.CompletedTask;
     private volatile int _foreground;
 
     public IReadOnlyList<BoostedGame> Games => [.. _state.Games];
@@ -57,7 +57,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
             ReleaseCalmed();
             // Rouvrir des applications longtemps après la partie surprendrait : elles ne le sont qu'à la fermeture normale d'un jeu.
             if (saved.Games.Count == 0) { RestorePower(); saved.ClosedApps.Clear(); }
-            else StartCalming();
+            else { StartCalming(); StartRecording(); }
             Save();
             log.Info($"Game Booster : état précédent repris, {saved.Games.Count} jeu(x) encore ouvert(s).");
         }
@@ -100,9 +100,40 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
             log.Info($"Game Booster : {name} détecté, priorité {(raised ? "Haute" : "inchangée")}{(target is null ? "" : ", profil de performance activé")}.");
             Watch(game);
             StartCalming();
+            StartRecording();
             if (windows is not null && options.BoosterCloseApps.Count > 0 && _state.Games.Count == 1) _waits.Add(CloseAppsAsync(windows, options.BoosterCloseApps, game));
         }
         finally { _gate.Release(); }
+    }
+
+    // --- Températures de la partie
+
+    private void StartRecording()
+    {
+        if (heat is null) return;
+        if (_state.Games.Count == 1) heat.Begin(_state.Games[0].Name);
+        if (_recording.IsCompleted) _recording = Task.Run(() => RecordAsync(heat));
+    }
+
+    private async Task RecordAsync(GameHeatRecorder recorder)
+    {
+        try
+        {
+            while (true)
+            {
+                await _gate.WaitAsync();
+                try
+                {
+                    if (_state.Games.Count == 0) return;
+                    // Le jeu en arrière-plan ne chauffe pas la carte : ces moments fausseraient la moyenne.
+                    if (_state.Games.Any(g => g.Id == _foreground)) recorder.Sample();
+                }
+                finally { _gate.Release(); }
+                await Task.Delay(_interval, _stop.Token);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { log.Error("Game Booster : relevé des températures arrêté", e); }
     }
 
     // --- Programmes gourmands
@@ -231,6 +262,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
     /// <summary>Plus aucun jeu ouvert : tout ce qui a été changé pour la partie est remis.</summary>
     private void EndSession()
     {
+        heat?.Finish();
         RestorePower();
         ReleaseCalmed();
         ReopenApps();
@@ -296,7 +328,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
         await _gate.WaitAsync();
         Task[] waits = [.. _waits];
         _gate.Release();
-        await Task.WhenAll([.. waits, _calming]);
+        await Task.WhenAll([.. waits, _calming, _recording]);
         await _gate.WaitAsync();
         try
         {
@@ -373,7 +405,7 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             log.Error("Lancement du Game Booster impossible", e);
-            return OperationResult.Fail("Le Game Booster n'a pas pu démarrer : " + e.Message);
+            return ProblemGuide.Fail("Le Game Booster n'a pas pu démarrer", e);
         }
     }
 
@@ -401,7 +433,8 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
         // Les réglages sont relus à chaque détection : un jeu ajouté dans l'application est pris en compte aussitôt.
         AppSettings Settings() => JsonStore.Load<AppSettings>(paths.SettingsFile, out _) ?? new();
         var control = new ProcessControl();
-        await using var booster = new GameBoosterService(paths.BoosterStateFile, Settings, control, new PowerSwitch(), log, new ProcessTable(), new AppWindows(control));
+        await using var booster = new GameBoosterService(paths.BoosterStateFile, Settings, control, new PowerSwitch(), log, new ProcessTable(), new AppWindows(control),
+            heat: new(paths.LastGameFile, () => (HeatSensors.SharedCpu()?.Celsius, GpuSensors.Read(null)?.Temperature), log));
         await booster.RecoverAsync();
         using var watcher = new ForegroundWatcher(id => _ = Task.Run(async () =>
         {

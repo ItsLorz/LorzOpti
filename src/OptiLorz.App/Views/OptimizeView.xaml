@@ -133,6 +133,7 @@
                         <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="14" Foreground="{StaticResource Good}" />
                         <TextBlock Text="Sauvegarde automatique effectuée, annulable en 1 clic" Margin="9,0,0,0" Foreground="{StaticResource TextDim}" />
                     </StackPanel>
+                    <Button Content="Comment corriger ?" Command="{Binding ExplainCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding Cause, Converter={StaticResource Present}}" />
                     <Button Style="{StaticResource Hero}" Content="Terminer" Command="{Binding CloseCommand}" MinWidth="220" HorizontalAlignment="Center" Margin="0,22,0,0" IsCancel="{Binding IsDone}" Visibility="{Binding PointWasRefused, Converter={StaticResource Hide}}" />
                     <StackPanel Visibility="{Binding PointWasRefused, Converter={StaticResource Show}}" Margin="0,22,0,0">
                         <Button Style="{StaticResource Hero}" Content="Réessayer" Command="{Binding StartCommand}" MinWidth="220" HorizontalAlignment="Center" />

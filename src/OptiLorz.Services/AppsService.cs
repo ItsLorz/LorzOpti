@@ -125,7 +125,7 @@ public sealed class AppsService(StartupService startup, JournalService journal, 
             Process.Start(start)?.Dispose();
             return OperationResult.Ok();
         }
-        catch (Exception e) when (e is Win32Exception or InvalidOperationException) { return OperationResult.Fail("Windows n'a pas pu ouvrir ce dossier : " + e.Message); }
+        catch (Exception e) when (e is Win32Exception or InvalidOperationException) { return ProblemGuide.Fail("Windows n'a pas pu ouvrir ce dossier", e); }
     }
 
     /// <summary>Windows ne communique pas la taille des applications du Store : elle est calculée à partir de leur dossier.</summary>
@@ -168,7 +168,7 @@ public sealed class AppsService(StartupService startup, JournalService journal, 
             var result = await new PackageManager().RemovePackageAsync(app.PackageFullName).AsTask();
             return string.IsNullOrEmpty(result.ErrorText) ? OperationResult.Ok($"{app.Name} a été désinstallée.") : OperationResult.Fail(result.ErrorText);
         }
-        catch (Exception e) { return OperationResult.Fail($"Windows a refusé la désinstallation : {e.Message}"); }
+        catch (Exception e) { return ProblemGuide.Fail("Windows a refusé la désinstallation", e); }
     }
 
     private async Task<OperationResult> RunUninstallerAsync(InstalledApp app)
@@ -186,7 +186,7 @@ public sealed class AppsService(StartupService startup, JournalService journal, 
                 : OperationResult.Ok($"{app.Name} a été désinstallée.");
         }
         catch (Win32Exception e) when (e.NativeErrorCode == 1223) { return OperationResult.Fail("Désinstallation annulée."); }
-        catch (Exception e) when (e is Win32Exception or InvalidOperationException) { return OperationResult.Fail(e.Message); }
+        catch (Exception e) when (e is Win32Exception or InvalidOperationException) { return ProblemGuide.Fail("Désinstallation impossible", e); }
     }
 
     private static bool IsStillListed(InstalledApp app)

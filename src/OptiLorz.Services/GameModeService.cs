@@ -39,9 +39,9 @@ public sealed class GameModeService(Func<Task<IReadOnlyList<OptimizationStatus>>
 
     public async Task<OperationResult> EnableAsync(IReadOnlyList<PlannedChange> settings, bool usesPower, string exe)
     {
-        var warnings = new List<string>();
-        if (settings.Count > 0 && await coordinator.ApplyAsync(settings, createRestorePoint: false) is { Success: false } refused) warnings.Add(refused.Message);
-        if (usesPower && await power.CreateAsync(Group) is { Success: false } noProfile) warnings.Add(noProfile.Message);
+        var warnings = new List<OperationResult>();
+        if (settings.Count > 0 && await coordinator.ApplyAsync(settings, createRestorePoint: false) is { Success: false } refused) warnings.Add(refused);
+        if (usesPower && await power.CreateAsync(Group) is { Success: false } noProfile) warnings.Add(noProfile);
         var started = await booster.EnableAsync(exe);
         if (!started.Success)
         {
@@ -49,8 +49,9 @@ public sealed class GameModeService(Func<Task<IReadOnlyList<OptimizationStatus>>
             if (!booster.IsEnabled) await UndoAsync();
             return started;
         }
-        foreach (var w in warnings) log.Warn("Mode Jeu : " + w);
-        return warnings.Count == 0 ? OperationResult.Ok("Vos jeux seront boostés automatiquement.") : OperationResult.Fail("Mode Jeu actif, mais incomplet. " + string.Join(" ", warnings));
+        foreach (var w in warnings) log.Warn("Mode Jeu : " + w.Message);
+        return warnings.Count == 0 ? OperationResult.Ok("Vos jeux seront boostés automatiquement.") 
+            : OperationResult.Fail("Mode Jeu actif, mais incomplet. " + string.Join(" ", warnings.Select(w => w.Message)), warnings[0].Problem, warnings[0].Code);
     }
 
     public async Task<OperationResult> DisableAsync()

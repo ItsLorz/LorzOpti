@@ -29,7 +29,7 @@ public sealed class ElevationBroker(IAppLog log) : IElevationBroker
     public async Task<BrokerResponse> ExecuteAsync(BrokerRequest request, CancellationToken ct = default)
     {
         var exe = Environment.ProcessPath;
-        if (exe is null) return new(false, false, "Chemin de l'application introuvable.");
+        if (exe is null) return new(false, false, "Chemin de l'application introuvable.") { Problem = ProblemKind.Unexpected };
         var pipeName = "OptiLorz-" + Guid.NewGuid().ToString("N");
         var payload = Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(request, JsonStore.Options));
         using var pipe = new NamedPipeServerStream(pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
@@ -38,31 +38,31 @@ public sealed class ElevationBroker(IAppLog log) : IElevationBroker
         {
             // L'invite UAC bloque l'appel : hors du fil de l'interface, et sans entamer le délai de réponse.
             using var process = await Task.Run(() => Process.Start(new ProcessStartInfo(exe, $"{Argument} {pipeName} {payload}") { UseShellExecute = true, Verb = "runas" }), ct);
-            if (process is null) return new(false, false, "Le processus administrateur n'a pas démarré.");
+            if (process is null) return new(false, false, "Le processus administrateur n'a pas démarré.") { Problem = ProblemKind.AdminSilent };
             timeout.CancelAfter(TimeSpan.FromMinutes(5));
 
             var connected = pipe.WaitForConnectionAsync(timeout.Token);
             var exited = process.WaitForExitAsync(timeout.Token);
             if (await Task.WhenAny(connected, exited) == exited && !pipe.IsConnected)
-                return new(false, false, "Le processus administrateur s'est arrêté sans répondre.");
+                return new(false, false, "Le processus administrateur s'est arrêté sans répondre.") { Problem = ProblemKind.AdminSilent };
             await connected;
 
             using var reader = new StreamReader(pipe, Encoding.UTF8);
             var json = await reader.ReadToEndAsync(timeout.Token);
-            return JsonSerializer.Deserialize<BrokerResponse>(json, JsonStore.Options) ?? new(false, false, "Réponse illisible du processus administrateur.");
+            return JsonSerializer.Deserialize<BrokerResponse>(json, JsonStore.Options) ?? new(false, false, "Réponse illisible du processus administrateur.") { Problem = ProblemKind.AdminSilent };
         }
         catch (Win32Exception e) when (e.NativeErrorCode == ErrorCancelled)
         {
-            return new(false, false, "Autorisation administrateur refusée. Rien n'a été modifié.");
+            return new(false, false, "Autorisation administrateur refusée. Rien n'a été modifié.") { Problem = ProblemKind.AdminRefused };
         }
         catch (OperationCanceledException)
         {
-            return new(false, false, "Le processus administrateur n'a pas répondu à temps.");
+            return new(false, false, "Le processus administrateur n'a pas répondu à temps.") { Problem = ProblemKind.AdminSilent };
         }
         catch (Exception e) when (e is Win32Exception or IOException or JsonException or InvalidOperationException)
         {
             log.Error("Échec de l'opération administrateur", e);
-            return new(false, false, "L'opération administrateur a échoué : " + e.Message);
+            return BrokerResponse.From(ProblemGuide.Fail("L'opération administrateur a échoué", e));
         }
     }
 }
@@ -86,7 +86,7 @@ public static class BrokerHost
             }
             catch (Exception e)
             {
-                response = new(false, false, e.Message);
+                response = BrokerResponse.From(ProblemGuide.Fail("L'opération administrateur a échoué", e));
             }
             pipe.Write(JsonSerializer.SerializeToUtf8Bytes(response, JsonStore.Options));
             pipe.Flush();
@@ -113,8 +113,9 @@ public static class BrokerHost
         var pointReady = false;
         if (request.CreateRestorePoint)
         {
-            pointReady = RestorePoints.Ensure(request.RestorePointName, out var message);
-            if (!pointReady) return new(false, false, message);
+            var point = RestorePoints.Ensure(request.RestorePointName);
+            if (!point.Success) return BrokerResponse.From(point);
+            pointReady = true;
         }
 
         // Un espace avant le JSON est sans effet, mais l'écriture échoue si l'application s'est arrêtée entre-temps.
@@ -149,7 +150,7 @@ public static class BrokerHost
                 try { Put(registry, item.Target, item.Before); }
                 catch (Exception) { /* l'appelant relit les valeurs et signale tout écart */ }
             }
-            return new(false, pointReady, "Écriture impossible : " + e.Message);
+            return BrokerResponse.From(ProblemGuide.Fail("Écriture impossible", e), pointReady);
         }
 
         // Opérations sans retour en arrière : elles ne modifient aucun réglage et passent en dernier.
@@ -204,13 +205,12 @@ public static class RestorePoints
     /// Crée un point et vérifie qu'il existe réellement. Windows ignore en silence les demandes trop rapprochées
     /// (24 heures par défaut) : dans ce cas, le point récent déjà présent est accepté à la place.
     /// </summary>
-    public static bool Ensure(string name, out string message)
+    public static OperationResult Ensure(string name)
     {
-        message = "";
         try
         {
             var latest = Latest();
-            if (latest is not null && DateTime.Now - latest.Value.Created < MinimumInterval()) return true;
+            if (latest is not null && DateTime.Now - latest.Value.Created < MinimumInterval()) return OperationResult.Ok();
             using (var restore = new ManagementClass(new ManagementScope(Scope), new ManagementPath("SystemRestore"), null))
             using (var input = restore.GetMethodParameters("CreateRestorePoint"))
             {
@@ -219,25 +219,55 @@ public static class RestorePoints
                 input["EventType"] = 100;       // BEGIN_SYSTEM_CHANGE
                 using var output = restore.InvokeMethod("CreateRestorePoint", input, null);
                 var code = Convert.ToInt32(output["ReturnValue"]);
-                if (code != 0)
-                {
-                    message = code == 1058
-                        ? "La protection du système est désactivée : Windows ne peut pas créer de point de restauration."
-                        : $"Windows a refusé de créer le point de restauration (code {code}).";
-                    return false;
-                }
+                if (code != 0) return Refused(unchecked((uint)code));
             }
             // Windows n'ajoute le point à sa liste qu'après en avoir délimité le contenu, souvent 10 à 30 secondes plus tard.
             for (var wait = Stopwatch.StartNew(); wait.Elapsed < TimeSpan.FromSeconds(120); Thread.Sleep(1000))
-                if (Latest() is { } after && (latest is null || after.Sequence > latest.Value.Sequence)) return true;
-            message = "Le point de restauration n'apparaît pas dans la liste de Windows. Rien n'a été modifié.";
-            return false;
+                if (Latest() is { } after && (latest is null || after.Sequence > latest.Value.Sequence)) return OperationResult.Ok();
+            return OperationResult.Fail("Le point de restauration n'apparaît pas dans la liste de Windows. Rien n'a été modifié.", ProblemKind.RestoreNotListed);
         }
-        catch (Exception e) when (e is ManagementException or UnauthorizedAccessException or System.Runtime.InteropServices.COMException)
+        // Windows renvoie parfois un code sans aucun texte : la cause est alors cherchée dans ses réglages.
+        catch (Exception e) { return Refused(e is ManagementException m ? (uint)m.ErrorCode : (uint)e.HResult); }
+    }
+
+    private static OperationResult Refused(uint code)
+    {
+        var kind = ProblemGuide.FindRestoreCause(ReadFacts(code));
+        var message = kind switch
         {
-            message = "Point de restauration indisponible : " + e.Message;
-            return false;
+            ProblemKind.RestoreOff => "Point de restauration impossible : la protection du système est désactivée sur ce PC.",
+            ProblemKind.RestorePolicy => "Point de restauration impossible : une règle de Windows l'interdit.",
+            ProblemKind.RestoreMissing => "Point de restauration impossible : ce Windows n'a plus la restauration du système.",
+            ProblemKind.RestoreService => "Point de restauration impossible : un service nécessaire de Windows est désactivé.",
+            ProblemKind.RestoreSpace => "Point de restauration impossible : il manque de la place sur le disque de Windows.",
+            ProblemKind.RestoreBusy => "Point de restauration impossible : Windows en crée déjà un.",
+            ProblemKind.RestoreSafeMode => "Point de restauration impossible en mode sans échec.",
+            _ => $"Windows a refusé le point de restauration sans donner de raison (code {ProblemGuide.Code(code)})."
+        };
+        return OperationResult.Fail(message, kind, ProblemGuide.Code(code));
+    }
+
+    /// <summary>Lecture seule. Une information illisible n'accuse personne : elle est simplement ignorée.</summary>
+    internal static RestoreFacts ReadFacts(uint code)
+    {
+        using var root = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+        int? Number(string path, string name)
+        {
+            try
+            {
+                using var key = root.OpenSubKey(path);
+                return key?.GetValue(name) as int?;
+            }
+            catch (Exception e) when (e is System.Security.SecurityException or UnauthorizedAccessException or IOException) { return null; }
         }
+        long? free = null;
+        try { free = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory)!).AvailableFreeSpace; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        const string policy = @"SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore", services = @"SYSTEM\CurrentControlSet\Services\";
+        const int disabled = 4;
+        return new(Number(policy, "DisableSR") == 1, Number(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "RPSessionInterval") is { } i ? i != 0 : null,
+            Number(services + "VSS", "Start") == disabled || Number(services + "swprv", "Start") == disabled,
+            Number(@"SYSTEM\CurrentControlSet\Control\SafeBoot\Option", "OptionValue") is > 0, free, code);
     }
 
     /// <summary>Délai pendant lequel Windows refuse un nouveau point, plafonné à 24 heures.</summary>

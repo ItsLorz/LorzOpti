@@ -708,6 +708,35 @@ public sealed class GameBoosterTests : TempFolderTest
     }
 
     [Fact]
+    public async Task Temperatures_are_recorded_while_the_game_is_in_front_then_kept()
+    {
+        _processes.Add(1, @"C:\Jeux\cs2.exe");
+        _processes.Add(2, @"C:\Apps\bloc-notes.exe");
+        var now = DateTimeOffset.Now;
+        var reads = 0;
+        var heat = new GameHeatRecorder(Paths.LastGameFile, () => (null, 60 + Interlocked.Increment(ref reads) % 2), Log, () => now);
+        await using (var booster = new GameBoosterService(Paths.BoosterStateFile, () => _settings, _processes, _power, Log, _table, _windows, TimeSpan.FromMilliseconds(20), heat))
+        {
+            await booster.OnForegroundAsync(1);
+            await Until(() => reads > 4);
+            // Jeu en arrière-plan : le relevé attend son retour.
+            await booster.OnForegroundAsync(2);
+            var paused = reads;
+            await Task.Delay(150);
+            Assert.Equal(paused, reads);
+            now = now.AddMinutes(40);
+            _processes.Close(1);
+            await Until(() => File.Exists(Paths.LastGameFile));
+        }
+        var last = LastGameStore.Read(Paths.LastGameFile)!;
+        Assert.Equal((61.0, TimeSpan.FromMinutes(40)), (last.GpuMax!.Value, last.Length));
+        // Plus de jeu : plus aucune lecture.
+        var end = reads;
+        await Task.Delay(100);
+        Assert.Equal(end, reads);
+    }
+
+    [Fact]
     public async Task Nothing_is_slowed_when_process_lasso_is_open_or_the_option_is_off()
     {
         _processes.Add(1, @"C:\Jeux\cs2.exe");

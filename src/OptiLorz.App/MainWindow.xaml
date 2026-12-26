@@ -84,7 +84,11 @@
                             <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="&#xE946;" Foreground="{StaticResource Cyan}" VerticalAlignment="Top" Margin="0,2,12,0" />
                             <Button DockPanel.Dock="Right" Style="{StaticResource Caption}" Width="26" Height="22" Content="&#xE711;" Margin="10,0,-6,0" VerticalAlignment="Top" AutomationProperties.Name="Fermer la notification"
                                     Command="{Binding DataContext.Shell.DismissCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
-                            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" />
+                                <Button Style="{StaticResource Compact}" HorizontalAlignment="Left" Margin="0,10,0,1" Content="{Binding ActionText}" Visibility="{Binding ActionText, Converter={StaticResource Present}}"
+                                        Command="{Binding DataContext.Shell.ActOnCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            </StackPanel>
                         </DockPanel>
                     </Border>
                     <DataTemplate.Triggers>
@@ -94,6 +98,13 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+
+        <!-- Températures -->
+        <Grid x:Name="HeatLayer" Background="#C2050609" Visibility="{Binding Shell.Heat, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
+            <ContentControl Content="{Binding Shell.Heat}" Focusable="False">
+                <ContentControl.ContentTemplate><DataTemplate><v:HeatView /></DataTemplate></ContentControl.ContentTemplate>
+            </ContentControl>
+        </Grid>
 
         <!-- Optimisation en un clic -->
         <Grid x:Name="OptimizeLayer" Background="#D6050609" Visibility="{Binding Shell.Optimize, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
@@ -172,6 +183,13 @@
                         </DataTemplate.Triggers>
                     </DataTemplate>
                 </ContentControl.ContentTemplate>
+            </ContentControl>
+        </Grid>
+
+        <!-- Problème expliqué -->
+        <Grid x:Name="ProblemLayer" Background="#D6050609" Visibility="{Binding Shell.Problem, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
+            <ContentControl Content="{Binding Shell.Problem}" Focusable="False">
+                <ContentControl.ContentTemplate><DataTemplate><v:ProblemView /></DataTemplate></ContentControl.ContentTemplate>
             </ContentControl>
         </Grid>
 

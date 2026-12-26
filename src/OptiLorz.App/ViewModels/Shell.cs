@@ -36,6 +36,7 @@ public sealed class AppServices : IDisposable
         OneClick = new(Analysis.RunAsync, Optimizations, Coordinator, Power, () => CpuDetector.Current, Log, e => Startup.PlanToggle(e, enable: false));
         Booster = new(GameBoosterHost.CreateEntry(Registry, Journal, Coordinator, Log), Log);
         GameMode = new(Optimizations.EvaluateAsync, Optimizations, Coordinator, Journal, Power, Booster, Log);
+        Shortcut = new();
         Shell = new(this);
     }
 
@@ -60,6 +61,7 @@ public sealed class AppServices : IDisposable
     public OneClickService OneClick { get; }
     public GameBoosterHost Booster { get; }
     public GameModeService GameMode { get; }
+    public DesktopShortcut Shortcut { get; }
     public Shell Shell { get; }
 
     /// <summary>Faux lorsque la fenêtre est réduite : les mesures en direct se mettent alors en pause.</summary>
@@ -76,7 +78,7 @@ public sealed class AppServices : IDisposable
 
 public enum ToastKind { Info, Success, Error }
 
-public sealed record Toast(string Text, ToastKind Kind);
+public sealed record Toast(string Text, ToastKind Kind, string? ActionText = null, Action? Action = null);
 
 public sealed record DialogLine(string Title, string Before, string After, string? Detail = null);
 
@@ -143,6 +145,10 @@ public sealed partial class Shell(AppServices app) : ObservableObject
     [ObservableProperty] public partial DialogViewModel? Dialog { get; set; }
     /// <summary>Parcours « OPTIMISER MON PC » affiché par-dessus la page, ou null.</summary>
     [ObservableProperty] public partial OptimizeViewModel? Optimize { get; set; }
+    /// <summary>Panneau des températures, ouvert depuis l'Accueil.</summary>
+    [ObservableProperty] public partial HeatViewModel? Heat { get; set; }
+    /// <summary>Explication d'un problème, au-dessus de tout le reste.</summary>
+    [ObservableProperty] public partial ProblemViewModel? Problem { get; set; }
     [ObservableProperty] public partial AnalysisResult? Analysis { get; set; }
     /// <summary>Opération longue en cours, affichée en bas de la fenêtre. null lorsqu'il n'y en a pas.</summary>
     [ObservableProperty] public partial string? Working { get; set; }
@@ -171,20 +177,90 @@ public sealed partial class Shell(AppServices app) : ObservableObject
     /// <summary>Dernier nettoyage effectué depuis n'importe quelle page.</summary>
     public DateTime CleanedAt { get; set; }
 
-    public async void Notify(string text, ToastKind kind = ToastKind.Info)
+    public async void Notify(string text, ToastKind kind = ToastKind.Info, string? actionText = null, Action? action = null)
     {
-        // Les erreurs restent toujours visibles, même notifications coupées.
-        if (string.IsNullOrWhiteSpace(text) || kind != ToastKind.Error && !app.Settings.Current.Notifications) return;
-        var toast = new Toast(text, kind);
+        // Les erreurs et ce qui attend une réponse restent toujours visibles, même notifications coupées.
+        if (string.IsNullOrWhiteSpace(text) || kind != ToastKind.Error && action is null && !app.Settings.Current.Notifications) return;
+        var toast = new Toast(text, kind, actionText, action);
         Toasts.Add(toast);
         while (Toasts.Count > 4) Toasts.RemoveAt(0);
-        await Task.Delay(kind == ToastKind.Error ? 9000 : 4500);
+        // Une erreur explicable attend d'être lue : elle ne disparaît que sur demande.
+        if (kind == ToastKind.Error && action is not null) return;
+        await Task.Delay(action is not null ? 14000 : kind == ToastKind.Error ? 9000 : 4500);
         Toasts.Remove(toast);
     }
 
-    public void Notify(OperationResult result) => Notify(result.Message, result.Success ? ToastKind.Success : ToastKind.Error);
+    /// <summary>Un échec dont la cause est connue propose toujours son explication.</summary>
+    public void Notify(OperationResult result)
+    {
+        if (result.Success) Notify(result.Message, ToastKind.Success);
+        else if (result.Problem == ProblemKind.None) Notify(result.Message, ToastKind.Error);
+        else Notify(result.Message, ToastKind.Error, "Pourquoi, et que faire ?", () => _ = ExplainAsync(result));
+    }
 
     [RelayCommand] private void Dismiss(Toast toast) => Toasts.Remove(toast);
+
+    [RelayCommand]
+    private void ActOn(Toast toast)
+    {
+        Toasts.Remove(toast);
+        toast.Action?.Invoke();
+    }
+
+    // --- Problèmes expliqués
+
+    /// <summary>Ouvre l'explication d'un échec et attend le choix de l'utilisateur.</summary>
+    public async Task<ProblemChoice> ExplainAsync(OperationResult result, bool canRetry = false, bool canContinue = false)
+    {
+        if (ProblemGuide.Explain(result.Problem, result.Code) is not { } problem) { Notify(result.Message, ToastKind.Error); return ProblemChoice.Close; }
+        await _dialogs.WaitAsync();
+        try
+        {
+            var view = new ProblemViewModel(this, result, problem, canRetry, canContinue);
+            Problem = view;
+            return await view.Choice;
+        }
+        finally
+        {
+            Problem = null;
+            _dialogs.Release();
+        }
+    }
+
+    /// <summary>Point de restauration avant une action. Un refus est expliqué ; l'utilisateur réessaie, continue sans lui, ou renonce.</summary>
+    public async Task<bool> PreparePointAsync()
+    {
+        while (true)
+        {
+            var result = await TrackAsync(CreatingPoint, app.Coordinator.EnsureRestorePointAsync);
+            if (result.Success) return true;
+            switch (await ExplainAsync(result, canRetry: true, canContinue: true))
+            {
+                case ProblemChoice.Continue: return true;
+                case ProblemChoice.Close: return false;
+            }
+        }
+    }
+
+    public void OpenProblemTool(ProblemAction action)
+    {
+        switch (action)
+        {
+            case ProblemAction.SystemProtection: OpenSystemTool("SystemPropertiesProtection.exe"); break;
+            case ProblemAction.Services: OpenSystemTool("services.msc"); break;
+            case ProblemAction.Storage: Open("ms-settings:storagesense"); break;
+            case ProblemAction.Security: Open("windowsdefender:"); break;
+            case ProblemAction.Releases: Open($"https://github.com/{UpdateService.Repository}/releases/latest"); break;
+        }
+    }
+
+    /// <summary>Place dans le presse-papiers un rapport sans donnée personnelle. Rien n'est envoyé.</summary>
+    public bool CopyReport(OperationResult result)
+    {
+        var report = ProblemGuide.Report(SettingsViewModel.Version.ToString(3), Environment.OSVersion.Version.ToString(), result.Problem, result.Message, result.Code, DateTime.Now, Environment.UserName);
+        try { System.Windows.Clipboard.SetDataObject(report, copy: true); return true; }
+        catch (System.Runtime.InteropServices.COMException) { Notify("Le presse-papiers est occupé par un autre programme. Réessayez.", ToastKind.Error); return false; }
+    }
 
     public async Task<(bool Confirmed, bool RestorePoint)> AskAsync(DialogRequest request)
     {
@@ -221,7 +297,16 @@ public sealed partial class Shell(AppServices app) : ObservableObject
             Lines = plans.SelectMany(p => p.Writes.Select(w => new DialogLine(plans.Count > 1 || p.Writes.Count > 1 ? $"{p.Title} : {Labels.LowerFirst(w.Label)}" : p.Title, w.CurrentText, w.DesiredText, w.Target.Display))).ToList()
         });
         if (!confirmed) return false;
-        var result = await TrackAsync((point || advanced) && !app.Settings.HasRecentRestorePoint ? CreatingPoint : "Application des réglages", () => app.Coordinator.ApplyAsync(plans, point));
+        OperationResult result;
+        while (true)
+        {
+            result = await TrackAsync((point || advanced) && !app.Settings.HasRecentRestorePoint ? CreatingPoint : "Application des réglages", () => app.Coordinator.ApplyAsync(plans, point));
+            // Sans point de restauration, rien n'a été modifié : on peut recommencer. Il reste obligatoire pour un réglage avancé.
+            if (result.Success || !ProblemGuide.IsRestore(result.Problem)) break;
+            var choice = await ExplainAsync(result, canRetry: true, canContinue: !advanced);
+            if (choice == ProblemChoice.Close) return false;
+            if (choice == ProblemChoice.Continue) point = false;
+        }
         Notify(result);
         NotifySystemChanged();
         return result.Success;
@@ -319,7 +404,7 @@ public abstract partial class PageViewModel(AppServices app, string id, string t
         catch (Exception e)
         {
             App.Log.Error($"Page {Title}", e);
-            Shell.Notify("L'opération n'a pas abouti : " + e.Message, ToastKind.Error);
+            Shell.Notify(ProblemGuide.Fail("L'opération n'a pas abouti", e));
         }
         finally { IsBusy = false; }
     }

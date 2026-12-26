@@ -88,10 +88,20 @@ public sealed record PlannedChange(string SourceId, string Title, string Group, 
 
 public sealed record PlannedRegistryWrite(RegistryTarget Target, string Label, RegistryValue? Current, RegistryValue Desired, string CurrentText, string DesiredText);
 
+/// <summary>Cause d'un échec, lorsqu'elle est connue. Sert à l'expliquer et à proposer une solution.</summary>
+public enum ProblemKind
+{
+    None,
+    RestoreOff, RestorePolicy, RestoreMissing, RestoreService, RestoreSpace, RestoreBusy, RestoreSafeMode, RestoreNotListed, RestoreUnknown,
+    AdminRefused, AdminSilent, AccessDenied, DiskFull, FileBusy, NoNetwork, TimedOut, Blocked, Changed, NotKept, Unexpected
+}
+
 public sealed record OperationResult(bool Success, string Message)
 {
+    public ProblemKind Problem { get; init; }
+    public string? Code { get; init; }
     public static OperationResult Ok(string message = "") => new(true, message);
-    public static OperationResult Fail(string message) => new(false, message);
+    public static OperationResult Fail(string message, ProblemKind problem = ProblemKind.None, string? code = null) => new(false, message) { Problem = problem, Code = code };
 }
 
 // --- Échanges avec le processus élevé -------------------------------------------------
@@ -114,6 +124,10 @@ public sealed record BrokerRequest(bool CreateRestorePoint, string RestorePointN
 
 public sealed record BrokerResponse(bool Success, bool RestorePointReady, string Message)
 {
+    public ProblemKind Problem { get; init; }
+    public string? Code { get; init; }
+    public OperationResult ToFailure() => OperationResult.Fail(Message, Problem, Code);
+    public static BrokerResponse From(OperationResult r, bool pointReady = false) => new(r.Success, pointReady, r.Message) { Problem = r.Problem, Code = r.Code };
     public List<CleanupCategory> Categories { get; init; } = [];
     public CleanupResult? Cleaned { get; init; }
 }

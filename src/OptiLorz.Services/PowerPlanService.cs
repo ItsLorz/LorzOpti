@@ -188,7 +188,7 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         catch (Exception e)
         {
             log.Error("Opération d'alimentation impossible", e);
-            return OperationResult.Fail("Windows a refusé l'opération : " + e.Message);
+            return ProblemGuide.Fail("Windows a refusé l'opération", e);
         }
         finally { _gate.Release(); }
     }

@@ -23,7 +23,13 @@ public sealed record MemoryInfo(ulong TotalBytes, int? ConfiguredMhz, int? Rated
     public int? Slots { get; init; }
 }
 
-public sealed record PhysicalDiskInfo(string Name, DiskKind Kind, string Bus, ulong SizeBytes, string Health);
+public sealed record PhysicalDiskInfo(string Name, DiskKind Kind, string Bus, ulong SizeBytes, string Health)
+{
+    public int? Number { get; init; }
+}
+
+/// <param name="Warning">Limite annoncée par le disque lui-même.</param>
+public sealed record DiskTemperature(string Name, double Celsius, double? Warning, bool IsSystem);
 
 public sealed record VolumeInfo(string Letter, string Label, long TotalBytes, long FreeBytes, DiskKind Kind, bool IsSystem)
 {
@@ -68,6 +74,10 @@ public sealed record LiveMetrics(
     public double? GpuCoreMhz { get; init; }
     public double? GpuMemoryMhz { get; init; }
     public int? GpuFanRpm { get; init; }
+    public double? CpuTemperature { get; init; }
+    /// <summary>D'où vient la température du processeur : un logiciel ouvert, ou la carte mère.</summary>
+    public string? CpuTemperatureSource { get; init; }
+    public IReadOnlyList<DiskTemperature> Disks { get; init; } = [];
     public ulong MemoryUsed => MemoryTotal - MemoryAvailable;
     public double MemoryPercent => MemoryTotal > 0 ? MemoryUsed * 100.0 / MemoryTotal : 0;
 }

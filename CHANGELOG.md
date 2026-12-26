@@ -2,6 +2,25 @@
 
 Le texte de chaque version est repris dans la Release GitHub.
 
+## [2.3.0] - 2026-12-26
+
+### Températures sur l'Accueil
+- **En direct** : carte graphique et disque, avec une couleur selon la chaleur. Un clic ouvre le détail : courbe, minimum, maximum et conseil adapté.
+- **Alerte claire** si un composant reste trop chaud, avec quoi faire.
+- **Dernière partie** : avec le Mode Jeu, OptiLorz retient la température la plus haute de votre dernière partie, sur votre PC seulement.
+- **Processeur** : Windows ne donne pas sa température aux applications. OptiLorz l'affiche si Core Temp ou MSI Afterburner est ouvert. Il n'installe pas de pilote pour l'obtenir.
+
+### Chaque erreur s'explique
+- **Pourquoi et comment corriger** : une fenêtre donne la cause en français simple, les étapes à suivre et le bouton vers la bonne page de Windows.
+- **Point de restauration refusé** : OptiLorz cherche la vraie cause (protection désactivée, règle, service coupé, disque plein, Windows modifié). Vous pouvez réessayer, ou continuer avec sa propre sauvegarde. Il reste obligatoire pour les réglages avancés.
+- **Rapport à copier** pour demander de l'aide, sans nom ni dossier personnel. Rien n'est envoyé.
+
+### Raccourci
+- **Icône sur le Bureau**, ajoutée une seule fois et retirable d'un clic ou dans les réglages. Si vous la supprimez, elle ne revient pas.
+
+### Correction
+- « Point de restauration indisponible : » ne s'affiche plus sans raison.
+
 ## [2.2.0] - 2026-12-26
 
 ### Mode Jeu plus complet

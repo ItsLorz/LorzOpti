@@ -24,9 +24,11 @@ OptiLorz analyse votre PC, propose des réglages adaptés à votre matériel et 
 
 ## 📸 Captures
 
-| Accueil | Résultat en un clic |
+| Accueil | Températures |
 |:---:|:---:|
-| ![Accueil](docs/captures/accueil.png) | ![Résultat de l'optimisation](docs/captures/resultat.png) |
+| ![Accueil](docs/captures/accueil.png) | ![Températures en direct](docs/captures/temperatures.png) |
+| **Résultat en un clic** | **Un problème expliqué** |
+| ![Résultat de l'optimisation](docs/captures/resultat.png) | ![Cause et solution d'une erreur](docs/captures/erreur.png) |
 | **Mode Jeu** | **Sécurité & Réglages** |
 | ![Mode Jeu](docs/captures/mode-jeu.png) | ![Sécurité et réglages](docs/captures/securite.png) |
 
@@ -34,10 +36,10 @@ OptiLorz analyse votre PC, propose des réglages adaptés à votre matériel et 
 
 | | Onglet | Ce qu'il fait |
 |:---:|---|---|
-| 🏠 | **Accueil** | L'état de votre PC, le bouton **Optimiser mon PC** et le nettoyage des fichiers inutiles |
+| 🏠 | **Accueil** | L'état de votre PC, le bouton **Optimiser mon PC**, le nettoyage des fichiers inutiles et les **températures en direct** |
 | 🎮 | **Mode Jeu** | Un interrupteur qui règle Windows pour le jeu et s'occupe de chaque partie |
 | 📦 | **Mes Apps** | Recherche, ouverture du dossier et désinstallation, avec les composants Windows protégés |
-| 🛡️ | **Sécurité & Réglages** | **Tout remettre comme avant**, mises à jour, thème, démarrage, animations et sons |
+| 🛡️ | **Sécurité & Réglages** | **Tout remettre comme avant**, mises à jour, thème, démarrage, icône sur le Bureau, animations et sons |
 
 **Envie de tout voir ?** Le **mode avancé**, en bas de Sécurité & Réglages, réunit le diagnostic complet, les réglages un par un, les programmes au démarrage, les tâches planifiées, le profil d'alimentation **OPTILORZ ULTRA PERFORMANCE**, le nettoyage détaillé et l'historique.
 
@@ -48,6 +50,14 @@ OptiLorz reconnaît les processeurs Intel hybrides (cœurs P et E), Intel classi
 ### 🚀 Mode Jeu
 
 À l'activation, OptiLorz règle Windows pour le jeu et crée son profil de performance. Ensuite, quand un jeu de votre liste démarre, il passe en priorité Haute, le profil s'active, les programmes trop gourmands sont freinés et les applications que vous avez choisies se ferment. À la fermeture du jeu, les priorités et l'alimentation reviennent à la normale et vos applications se rouvrent. Désactiver l'interrupteur remet vos réglages d'avant. OptiLorz n'injecte rien dans le jeu et ne lit pas sa mémoire. Si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas. Si Process Lasso, ParkControl ou Razer Cortex est ouvert, il vous prévient du conflit. Tant que Process Lasso ou Razer Cortex tourne, OptiLorz ne freine aucun programme.
+
+### 🌡️ Températures
+
+La carte graphique et le SSD sont lus par Windows, sans pilote ni droits administrateur. Windows ne donne pas la température du processeur aux applications : OptiLorz l'affiche si Core Temp ou MSI Afterburner est ouvert. Avec le Mode Jeu, la température la plus haute de votre dernière partie est gardée sur votre PC.
+
+### 💬 Des erreurs expliquées
+
+Quand Windows refuse une action, OptiLorz dit pourquoi et comment corriger. Un rapport sans donnée personnelle peut être copié pour demander de l'aide.
 
 ## 📥 Utilisation
 
@@ -102,6 +112,18 @@ OptiLorz n'utilise que des fonctions standard de Windows et ne touche pas aux fi
 <summary><b>Comment tout annuler ?</b></summary>
 
 Onglet **Sécurité & Réglages**, puis **Tout remettre comme avant**. Faites-le avant de supprimer OptiLorz. Un nettoyage ou une désinstallation ne peut pas être annulé.
+</details>
+
+<details>
+<summary><b>Pourquoi la température du processeur est-elle vide ?</b></summary>
+
+Il faudrait installer un pilote au cœur de Windows. OptiLorz s'y refuse : ce genre de pilote peut affaiblir la sécurité et gêner les anti-triches. Ouvrez Core Temp ou MSI Afterburner, et la température s'affichera.
+</details>
+
+<details>
+<summary><b>« Windows n'a pas pu créer de point de restauration », que faire ?</b></summary>
+
+Le plus souvent, la protection du système est désactivée. La fenêtre d'OptiLorz donne la cause et les étapes. Vous pouvez aussi continuer avec la sauvegarde d'OptiLorz, sauf pour un réglage avancé.
 </details>
 
 <details>

@@ -17,7 +17,7 @@ public sealed unsafe partial class LiveCounters : IDisposable
     private struct CounterItem { public char* Name; public CounterValue Value; }
 
     private nint _query;
-    private readonly nint _cpu, _cpuPerformance, _gpu, _gpuMemory;
+    private readonly nint _cpu, _cpuPerformance, _gpu, _gpuMemory, _zones;
 
     public LiveCounters()
     {
@@ -26,8 +26,12 @@ public sealed unsafe partial class LiveCounters : IDisposable
         _cpuPerformance = Add(@"\Processor Information(_Total)\% Processor Performance");
         _gpu = Add(@"\GPU Engine(*)\Utilization Percentage");
         _gpuMemory = Add(@"\GPU Adapter Memory(*)\Dedicated Usage");
+        _zones = Add(@"\Thermal Zone Information(*)\High Precision Temperature");
         _ = PdhCollectQueryData(_query);
     }
+
+    /// <summary>Capteur le plus chaud de la carte mère, en °C, tel que le constructeur le déclare à Windows. Parfois figé ou absent.</summary>
+    public double? BoardTemperature() => ReadAll(_zones) is { Count: > 0 } zones ? zones.Max(z => z.Value) / 10 - 273.15 : null;
 
     /// <summary>Mémoire vidéo dédiée utilisée par la carte désignée, relevée au dernier appel de <see cref="Sample"/>.</summary>
     public ulong? GpuMemoryUsed(string luid)
@@ -128,7 +132,8 @@ public static unsafe partial class GpuSensors
 
     private const int TypeRegistryInfo = 8, TypeNodePerfData = 61, TypePerfData = 62, NameChars = 260;
 
-    public static GpuReading? Read(string gpuName)
+    /// <param name="gpuName">null : la carte la plus chaude du PC.</param>
+    public static GpuReading? Read(string? gpuName)
     {
         var request = new EnumAdapters();
         if (D3DKMTEnumAdapters2(&request) != 0 || request.Count == 0) return null;
@@ -141,11 +146,11 @@ public static unsafe partial class GpuSensors
         for (var i = 0; i < request.Count; i++)
         {
             var handle = adapters[i].Handle;
-            if (result is null)
+            if (result is null || gpuName is null)
             {
                 new Span<char>(names, NameChars * 4).Clear();
                 var query = new QueryInfo { Handle = handle, Type = TypeRegistryInfo, Data = names, Size = NameChars * 4 * 2 };
-                if (D3DKMTQueryAdapterInfo(&query) == 0 && new string(names).Equals(gpuName, StringComparison.OrdinalIgnoreCase))
+                if (D3DKMTQueryAdapterInfo(&query) == 0 && (gpuName is null || new string(names).Equals(gpuName, StringComparison.OrdinalIgnoreCase)))
                 {
                     var node = new NodePerfData();
                     query = new QueryInfo { Handle = handle, Type = TypeNodePerfData, Data = &node, Size = (uint)sizeof(NodePerfData) };
@@ -154,10 +159,11 @@ public static unsafe partial class GpuSensors
                     var perf = new PerfData();
                     query = new QueryInfo { Handle = handle, Type = TypePerfData, Data = &perf, Size = (uint)sizeof(PerfData) };
                     var read = D3DKMTQueryAdapterInfo(&query) == 0;
-                    result = new($"luid_0x{adapters[i].LuidHigh:X8}_0x{adapters[i].LuidLow:X8}",
+                    var found = new GpuReading($"luid_0x{adapters[i].LuidHigh:X8}_0x{adapters[i].LuidLow:X8}",
                         read && perf.Temperature is > 0 and < 1500 ? perf.Temperature / 10.0 : null, core,
                         read && perf.MemoryFrequency > 0 ? perf.MemoryFrequency / 1e6 : null,
                         read && perf.FanRpm is > 0 and < 20000 ? (int)perf.FanRpm : null);
+                    if (result is null || found.Temperature > (result.Temperature ?? 0)) result = found;
                 }
             }
             _ = D3DKMTCloseAdapter(&handle);

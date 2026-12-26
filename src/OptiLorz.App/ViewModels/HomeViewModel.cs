@@ -9,7 +9,6 @@ namespace OptiLorz.App.ViewModels;
 /// <summary>Accueil : un état, un bouton, un nettoyage. L'analyse est automatique et ne modifie rien.</summary>
 public sealed partial class HomeViewModel : PageViewModel
 {
-    private readonly TileViewModel _cpu = new("\uE950", "Processeur"), _gpu = new("\uE7F4", "Carte graphique"), _ram = new("\uE9D9", "Mémoire");
     private OneClickPlan? _plan;
     private AnalysisResult? _shown;
     private IReadOnlyList<CleanupCategory> _junk = [];
@@ -18,11 +17,11 @@ public sealed partial class HomeViewModel : PageViewModel
 
     public HomeViewModel(AppServices app) : base(app, "home", "Accueil", "\uE80F")
     {
-        Live = [_cpu, _gpu, _ram];
+        Heat = new(app);
         Shell.SystemChanged += () => { if (_isOpen && !IsBusy) _ = CheckAsync(); };
     }
 
-    public IReadOnlyList<TileViewModel> Live { get; }
+    public HeatViewModel Heat { get; }
 
     [ObservableProperty] public partial double Gauge { get; set; }
     /// <summary>Nombre au centre de l'anneau. NaN tant que rien n'a été mesuré.</summary>
@@ -42,7 +41,9 @@ public sealed partial class HomeViewModel : PageViewModel
     public override async Task OnOpenedAsync()
     {
         _isOpen = true;
-        StartLive(1500, ShowLive);
+        StartLive(1500, Heat.Show);
+        _ = Heat.LoadLastGameAsync();
+        _ = Heat.PrepareAsync();
         if (Shell.Analysis is not { } last || DateTime.Now - last.Date > TimeSpan.FromMinutes(5)) await CheckAsync();
         else if (!ReferenceEquals(last, _shown)) await RunAsync(() => ShowAsync(last));
         if (DateTime.Now - _junkDate > TimeSpan.FromMinutes(5) || Shell.CleanedAt > _junkDate) await ScanJunkAsync();
@@ -52,13 +53,6 @@ public sealed partial class HomeViewModel : PageViewModel
     {
         base.OnClosed();
         _isOpen = false;
-    }
-
-    private void ShowLive(LiveMetrics m)
-    {
-        _cpu.Show(m.CpuPercent);
-        _gpu.Show(m.GpuPercent);
-        _ram.Show(m.MemoryPercent);
     }
 
     // --- État du PC

@@ -15,7 +15,11 @@ public sealed record OneClickPlan(CpuProfile Cpu, int? ScoreBefore, IReadOnlyLis
     public IReadOnlyList<StartupEntry> Startup { get; init; } = [];
 }
 
-public sealed record OneClickResult(bool Success, string Message, int Applied, IReadOnlyList<string> Failures, int? ScoreBefore, AnalysisResult? After);
+public sealed record OneClickResult(bool Success, string Message, int Applied, IReadOnlyList<string> Failures, int? ScoreBefore, AnalysisResult? After)
+{
+    /// <summary>Ce qui a empêché toute l'optimisation, pour l'expliquer.</summary>
+    public OperationResult? Cause { get; init; }
+}
 
 /// <summary>
 /// Optimisation en un clic : analyse, liste à cocher, point de restauration, application vérifiée, nouvelle analyse.
@@ -80,13 +84,13 @@ public sealed class OneClickService(
             progress.Report((5, "Création du point de restauration"));
             var machine = await coordinator.ApplyAsync(startup.Where(e => e.RequiresAdmin).Select(disableStartup!).ToList(), createRestorePoint);
             if (!machine.Success) machineError = machine.Message;
-            if (createRestorePoint && !coordinator.HasRecentRestorePoint) return new(false, machine.Message, 0, [], plan.ScoreBefore, null);
+            if (createRestorePoint && !coordinator.HasRecentRestorePoint) return new(false, machine.Message, 0, [], plan.ScoreBefore, null) { Cause = machine };
         }
         else if (createRestorePoint)
         {
             progress.Report((5, "Création du point de restauration"));
             var point = await coordinator.EnsureRestorePointAsync();
-            if (!point.Success) return new(false, point.Message, 0, [], plan.ScoreBefore, null);
+            if (!point.Success) return new(false, point.Message, 0, [], plan.ScoreBefore, null) { Cause = point };
         }
 
         var failures = new List<string>();
@@ -125,7 +129,7 @@ public sealed class OneClickService(
             return optimizations.Plan(definition, definition.IsGaming ? "Gaming" : "Windows") is { } change
                 ? await coordinator.ApplyAsync([change], createRestorePoint: false) : OperationResult.Ok();
         }
-        catch (Exception e) when (e is NotSupportedException or IOException or UnauthorizedAccessException or System.Security.SecurityException) { return OperationResult.Fail(e.Message); }
+        catch (Exception e) when (e is NotSupportedException or IOException or UnauthorizedAccessException or System.Security.SecurityException) { return ProblemGuide.Fail("Réglage impossible", e); }
     }
 }
 

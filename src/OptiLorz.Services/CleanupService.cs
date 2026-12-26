@@ -79,7 +79,7 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
     {
         var limit = DateTime.UtcNow - TempScanner.MinimumAge;
         var response = await broker.ExecuteAsync(new(false, "", []) { Cleanup = new(false, [], limit) });
-        if (!response.Success) return (OperationResult.Fail(response.Message), []);
+        if (!response.Success) return (response.ToFailure(), []);
         _machineLimit = limit;
         return (OperationResult.Ok(), response.Categories);
     }
@@ -90,7 +90,7 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
         if (volume.Kind is not (DiskKind.Ssd or DiskKind.Nvme)) return OperationResult.Fail("L'optimisation TRIM ne concerne que les SSD.");
         var response = await broker.ExecuteAsync(new(false, "", []) { TrimVolume = volume.Letter[0] });
         log.Info($"TRIM {volume.Letter} : {response.Message}");
-        return new(response.Success, response.Message);
+        return response.Success ? OperationResult.Ok(response.Message) : response.ToFailure();
     }
 
     private static CleanupCategory ScanRecycleBin()

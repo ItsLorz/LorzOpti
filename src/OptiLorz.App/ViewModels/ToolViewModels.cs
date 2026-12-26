@@ -178,7 +178,7 @@ public sealed partial class PowerViewModel : PageViewModel
         if (!confirmed) return;
         await RunAsync(async () =>
         {
-            if (point && await Shell.TrackAsync(Shell.CreatingPoint, App.Coordinator.EnsureRestorePointAsync) is { Success: false } failure) { Shell.Notify(failure); return; }
+            if (point && !await Shell.PreparePointAsync()) return;
             Shell.Notify(await App.Power.ActivateAsync());
         });
         Shell.NotifySystemChanged();
@@ -203,7 +203,7 @@ public sealed partial class PowerViewModel : PageViewModel
         if (!confirmed) return;
         await RunAsync(async () =>
         {
-            if (point && await Shell.TrackAsync(Shell.CreatingPoint, App.Coordinator.EnsureRestorePointAsync) is { Success: false } failure) { Shell.Notify(failure); return; }
+            if (point && !await Shell.PreparePointAsync()) return;
             if (!IsActive && await App.Power.ActivateAsync() is { Success: false } refused) { Shell.Notify(refused); return; }
             var result = await App.PowerStartup.EnableAsync(Environment.ProcessPath!);
             Shell.Notify(result.Success ? OperationResult.Ok("Le mode performance s'activera à chaque démarrage.") : result);
@@ -452,6 +452,9 @@ public sealed partial class SettingsViewModel : PageViewModel
         Notifications = _settings.Notifications;
         BackgroundDim = _settings.BackgroundDim * 100;
         try { AutoStart = app.AutoStart.IsEnabled; } catch (NotSupportedException) { }
+        DesktopIcon = app.Shortcut.Exists;
+        // Le raccourci peut aussi être retiré depuis la notification du premier lancement.
+        app.Shortcut.Changed += () => DesktopIcon = app.Shortcut.Exists;
         _ready = true;
     }
 
@@ -461,6 +464,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     public string DataFolder => App.Paths.Root;
 
     [ObservableProperty] public partial bool AutoStart { get; set; }
+    [ObservableProperty] public partial bool DesktopIcon { get; set; }
     [ObservableProperty] public partial AccentTheme Accent { get; set; }
     [ObservableProperty] public partial bool AnimationsOn { get; set; }
     [ObservableProperty] public partial bool PlaySounds { get; set; }
@@ -484,7 +488,25 @@ public sealed partial class SettingsViewModel : PageViewModel
             App.AutoStart.Set(value);
             Shell.Notify(value ? "OptiLorz s'ouvrira avec Windows." : "OptiLorz ne s'ouvrira plus avec Windows.", ToastKind.Success);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Shell.Notify("Windows a refusé ce réglage : " + e.Message, ToastKind.Error); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Shell.Notify(ProblemGuide.Fail("Windows a refusé ce réglage", e)); }
+    }
+
+    partial void OnDesktopIconChanged(bool value)
+    {
+        if (!_ready || value == App.Shortcut.Exists) return;
+        try
+        {
+            if (value) App.Shortcut.Create(Environment.ProcessPath!);
+            else App.Shortcut.Remove();
+            Save(() => _settings.ShortcutOffered = true);
+            Shell.Notify(value ? "OptiLorz est sur votre Bureau." : "Le raccourci est retiré du Bureau.", ToastKind.Success);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Shell.Notify(ProblemGuide.Fail("Raccourci impossible", e));
+            // Une fois ce clic terminé, l'interrupteur montre l'état réel.
+            System.Windows.Application.Current.Dispatcher.BeginInvoke(() => DesktopIcon = App.Shortcut.Exists);
+        }
     }
 
     partial void OnAccentChanged(AccentTheme value) => Save(() => { _settings.Accent = value.Name; Accents.Apply(value.Name); });
@@ -572,7 +594,7 @@ public sealed partial class SettingsViewModel : PageViewModel
             HasCustomBackground = true;
             App.NotifyBackgroundImageChanged();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify("Cette image n'a pas pu être copiée : " + e.Message, ToastKind.Error); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify(ProblemGuide.Fail("Cette image n'a pas pu être copiée", e)); }
     }
 
     [RelayCommand]
@@ -597,7 +619,7 @@ public sealed partial class SettingsViewModel : PageViewModel
             File.WriteAllText(dialog.FileName, content, Encoding.UTF8);
             Shell.Notify("Journal exporté.", ToastKind.Success);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify("Export impossible : " + e.Message, ToastKind.Error); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify(ProblemGuide.Fail("Export impossible", e)); }
     }
 
     private string BuildText()
@@ -618,6 +640,6 @@ public sealed partial class SettingsViewModel : PageViewModel
     private void OpenDataFolder()
     {
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{App.Paths.Root}\"") { UseShellExecute = true })?.Dispose(); }
-        catch (System.ComponentModel.Win32Exception e) { Shell.Notify(e.Message, ToastKind.Error); }
+        catch (System.ComponentModel.Win32Exception e) { Shell.Notify(ProblemGuide.Fail("Dossier non ouvert", e)); }
     }
 }

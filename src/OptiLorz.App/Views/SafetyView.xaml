@@ -73,6 +73,7 @@
                         <TextBlock FontSize="15" Text="Thème" VerticalAlignment="Center" />
                     </DockPanel>
                     <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoStart}" AutomationProperties.Name="Lancer OptiLorz au démarrage" /><TextBlock FontSize="15" Text="Lancer OptiLorz au démarrage" VerticalAlignment="Center" /></DockPanel>
+                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DesktopIcon}" AutomationProperties.Name="Icône sur le Bureau" /><TextBlock FontSize="15" Text="Icône sur le Bureau" VerticalAlignment="Center" /></DockPanel>
                     <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AnimationsOn}" AutomationProperties.Name="Animations" /><TextBlock FontSize="15" Text="Animations" VerticalAlignment="Center" /></DockPanel>
                     <DockPanel Margin="0,12,0,0"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding PlaySounds}" AutomationProperties.Name="Sons" /><TextBlock FontSize="15" Text="Sons" VerticalAlignment="Center" /></DockPanel>
                 </StackPanel>

@@ -45,7 +45,7 @@ public sealed class LogonEntry(IRegistryStore registry, JournalService journal, 
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
             log.Error("Désactivation au démarrage impossible", e);
-            return OperationResult.Fail("Windows a refusé ce réglage : " + e.Message);
+            return ProblemGuide.Fail("Windows a refusé ce réglage", e);
         }
         return OperationResult.Ok($"{title} : désactivé.");
     }

@@ -92,9 +92,12 @@ public partial class MainWindow : Window
 
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is not (nameof(Shell.Dialog) or nameof(Shell.Optimize))) return;
+        if (e.PropertyName is not (nameof(Shell.Dialog) or nameof(Shell.Optimize) or nameof(Shell.Heat) or nameof(Shell.Problem))) return;
         // Pendant un dialogue, rien derrière lui ne doit être activable, au clavier non plus.
-        var layer = _services.Shell.Dialog is not null ? DialogLayer : _services.Shell.Optimize is not null ? OptimizeLayer : null;
+        var shell = _services.Shell;
+        var layer = shell.Problem is not null ? ProblemLayer : shell.Dialog is not null ? DialogLayer : shell.Optimize is not null ? OptimizeLayer : shell.Heat is not null ? HeatLayer : null;
+        // Un seul calque répond au clavier : celui du dessus.
+        foreach (var other in new[] { HeatLayer, OptimizeLayer, DialogLayer, ProblemLayer }) other.IsEnabled = other == layer;
         Spotlight.Clear();
         Main.IsEnabled = layer is null;
         if (layer is null) Nav.Focus();

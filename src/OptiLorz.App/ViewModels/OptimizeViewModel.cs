@@ -79,6 +79,8 @@ public sealed partial class OptimizeViewModel : ObservableObject
     [ObservableProperty] public partial bool HasImproved { get; set; }
     /// <summary>Le point de restauration Windows a été refusé : rien n'a été modifié, l'utilisateur décide de la suite.</summary>
     [ObservableProperty] public partial bool PointWasRefused { get; set; }
+    /// <summary>Ce qui a tout arrêté, si OptiLorz sait l'expliquer.</summary>
+    [ObservableProperty] public partial OperationResult? Cause { get; set; }
     [ObservableProperty] public partial bool IsCelebrating { get; set; }
 
     private void Count()
@@ -108,7 +110,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
         }
         steps.Add(new("Vérification du résultat"));
 
-        (_reached, _finished, _result, PointWasRefused) = (0, false, null, false);
+        (_reached, _finished, _result, PointWasRefused, Cause) = (0, false, null, false, null);
         (Steps, Percent, StepHint) = (steps, 0, point ? "Windows peut demander votre accord. Comptez deux minutes au plus." : null);
         Phase = OptimizePhase.Running;
 
@@ -119,7 +121,8 @@ public sealed partial class OptimizeViewModel : ObservableObject
         catch (Exception e)
         {
             _app.Log.Error("Optimisation en un clic interrompue", e);
-            _result = new(false, "L'optimisation s'est arrêtée : " + e.Message, 0, [], _plan.ScoreBefore, null);
+            var cause = ProblemGuide.Fail("L'optimisation s'est arrêtée", e);
+            _result = new(false, cause.Message, 0, [], _plan.ScoreBefore, null) { Cause = cause };
         }
         _finished = true;
         await display;
@@ -154,7 +157,8 @@ public sealed partial class OptimizeViewModel : ObservableObject
         {
             PointWasRefused = point && r.Failures.Count == 0 && !_app.Settings.HasRecentRestorePoint;
             Headline = "Rien n'a été modifié";
-            Detail = PointWasRefused ? r.Message + " Vous pouvez réessayer, ou continuer : OptiLorz sauvegarde de toute façon vos réglages actuels."
+            Cause = r.Cause is { Problem: not ProblemKind.None } ? r.Cause : null;
+            Detail = PointWasRefused ? (ProblemGuide.Explain(Cause?.Problem ?? ProblemKind.None, Cause?.Code)?.Why ?? r.Message) + " OptiLorz garde de toute façon vos réglages d'origine : vous pouvez continuer."
                 : r.Failures.Count == 0 ? r.Message : "Windows a refusé ces réglages. Vos valeurs d'origine sont en place.";
             return;
         }
@@ -188,6 +192,17 @@ public sealed partial class OptimizeViewModel : ObservableObject
     {
         RestorePoint.CreateRestorePoint = false;
         return StartAsync();
+    }
+
+    [RelayCommand]
+    private async Task ExplainAsync()
+    {
+        if (Cause is not { } cause) return;
+        switch (await _app.Shell.ExplainAsync(cause, canRetry: true, canContinue: PointWasRefused))
+        {
+            case ProblemChoice.Retry: await StartAsync(); break;
+            case ProblemChoice.Continue: await ContinueWithoutPointAsync(); break;
+        }
     }
 
     [RelayCommand] private void Close() => _closed.TrySetResult(_result);

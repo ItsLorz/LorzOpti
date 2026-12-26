@@ -187,7 +187,7 @@ public sealed partial class BoosterViewModel : ObservableObject
             ]
         });
         if (!confirmed) return;
-        if (point && await Shell.TrackAsync(Shell.CreatingPoint, _app.Coordinator.EnsureRestorePointAsync) is { Success: false } failure) { Shell.Notify(failure); return; }
+        if (point && !await Shell.PreparePointAsync()) return;
         var result = await Shell.TrackAsync("Activation en cours", () => _app.GameMode.EnableAsync(settings, SwitchPower, Environment.ProcessPath!));
         Shell.Notify(result);
         // Le processus met un instant à se déclarer actif.
