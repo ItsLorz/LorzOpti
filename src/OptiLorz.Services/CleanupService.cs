@@ -8,7 +8,7 @@ namespace OptiLorz.Services;
 /// <summary>Analyse puis suppression de fichiers temporaires clairement identifiés. Seuls les fichiers listés à l'écran sont supprimés.</summary>
 public sealed class CleanupService(CleanupGuard guard, JournalService journal, IElevationBroker broker, IAppLog log)
 {
-    private const string ShaderWarning = "À vider seulement en cas de problème d'affichage : les jeux saccadent le temps de recréer ce cache.";
+    private static string ShaderWarning => L.T("À vider seulement en cas de problème d'affichage : les jeux saccadent le temps de recréer ce cache.");
 
     private static readonly EnumerationOptions Walk = TempScanner.Walk;
     private static readonly EnumerationOptions TopOnly = TempScanner.TopOnly;
@@ -30,7 +30,7 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
             machine[MachineCleanup.DeliveryCache],
             ScanTemp(TempRoot(), ct),
             ScanRecycleBin(),
-            ScanFolders("reports", "Rapports d'erreurs et journaux", "Rapports de plantage déjà enregistrés et journaux d'utilisation .NET.", true, null,
+            ScanFolders("reports", L.T("Rapports d'erreurs et journaux"), L.T("Rapports de plantage déjà enregistrés et journaux d'utilisation .NET."), true, null,
                 [Path.Combine(local, "CrashDumps"), Path.Combine(local, @"Microsoft\Windows\WER\ReportArchive"), Path.Combine(local, @"Microsoft\Windows\WER\ReportQueue"), Path.Combine(local, @"Microsoft\CLR_v4.0\UsageLogs")], ct),
             ScanBrowser("Google Chrome", "chrome", ChromiumCaches(Path.Combine(local, @"Google\Chrome\User Data")), ct),
             ScanBrowser("Microsoft Edge", "msedge", ChromiumCaches(Path.Combine(local, @"Microsoft\Edge\User Data")), ct),
@@ -44,11 +44,11 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
             ScanBrowser("Steam", "steamwebhelper", [.. BrowserCaches(Path.Combine(local, @"Steam\htmlcache")), .. BrowserCaches(Path.Combine(local, @"Steam\htmlcache\Default"))], ct),
             ScanBrowser("Epic Games", "EpicGamesLauncher", EpicCaches(Path.Combine(local, @"EpicGamesLauncher\Saved")), ct),
             ScanBrowser("Battle.net", "Battle.net", [Path.Combine(local, @"Battle.net\Cache"), .. BrowserCaches(Path.Combine(local, @"Battle.net\BrowserCaches\common"))], ct),
-            ScanFolders("shaders", "Cache de shaders DirectX", "Shaders déjà préparés par Windows pour vos jeux.", false,
+            ScanFolders("shaders", L.T("Cache de shaders DirectX"), L.T("Shaders déjà préparés par Windows pour vos jeux."), false,
                 ShaderWarning, [Path.Combine(local, "D3DSCache")], ct),
-            ScanFolders("shaders-nvidia", "Cache de shaders NVIDIA", "Shaders préparés par le pilote NVIDIA.", false, ShaderWarning,
+            ScanFolders("shaders-nvidia", L.T("Cache de shaders NVIDIA"), L.T("Shaders préparés par le pilote NVIDIA."), false, ShaderWarning,
                 [Path.Combine(local, @"NVIDIA\DXCache"), Path.Combine(local, @"NVIDIA\GLCache"), Path.Combine(low, @"NVIDIA\PerDriverVersion\DXCache")], ct),
-            ScanFolders("shaders-amd", "Cache de shaders AMD", "Shaders préparés par le pilote AMD.", false, ShaderWarning,
+            ScanFolders("shaders-amd", L.T("Cache de shaders AMD"), L.T("Shaders préparés par le pilote AMD."), false, ShaderWarning,
                 [.. new[] { "DxCache", "DxcCache", "Dx9Cache", "VkCache", "GLCache", "OglpCache" }.SelectMany(n => new[] { Path.Combine(local, "AMD", n), Path.Combine(low, "AMD", n) })], ct)
         };
         return result.Where(c => c.ItemCount > 0 || c.BlockedReason is not null || c.NeedsElevatedScan).ToList();
@@ -62,12 +62,12 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
     {
         var category = new CleanupCategory
         {
-            Id = "temp", Name = "Fichiers temporaires", SelectedByDefault = true, Roots = [root],
-            Description = "Éléments de votre dossier temporaire restés inchangés depuis plus de 24 heures."
+            Id = "temp", Name = L.T("Fichiers temporaires"), SelectedByDefault = true, Roots = [root],
+            Description = L.T("Éléments de votre dossier temporaire restés inchangés depuis plus de 24 heures.")
         };
         if (!guard.IsRootAllowed(root) || !Directory.Exists(root))
         {
-            category.BlockedReason = "Le dossier temporaire a un emplacement inhabituel : OptiLorz n'y touche pas.";
+            category.BlockedReason = L.T("Le dossier temporaire a un emplacement inhabituel : OptiLorz n'y touche pas.");
             return category;
         }
         category.Files.AddRange(TempScanner.Scan(root, DateTime.UtcNow - TempScanner.MinimumAge, ct));
@@ -87,7 +87,7 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
     /// <summary>TRIM d'un SSD, avec l'accord de l'utilisateur. Refusé sur un disque dur.</summary>
     public async Task<OperationResult> TrimAsync(VolumeInfo volume)
     {
-        if (volume.Kind is not (DiskKind.Ssd or DiskKind.Nvme)) return OperationResult.Fail("L'optimisation TRIM ne concerne que les SSD.");
+        if (volume.Kind is not (DiskKind.Ssd or DiskKind.Nvme)) return OperationResult.Fail(L.T("L'optimisation TRIM ne concerne que les SSD."));
         var response = await broker.ExecuteAsync(new(false, "", []) { TrimVolume = volume.Letter[0] });
         log.Info($"TRIM {volume.Letter} : {response.Message}");
         return response.Success ? OperationResult.Ok(response.Message) : response.ToFailure();
@@ -98,15 +98,15 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
         var (bytes, items) = SystemNative.QueryRecycleBin();
         return new()
         {
-            Id = "recycle", Name = "Corbeille", Description = "Fichiers que vous avez déjà supprimés, sur tous les disques.", IsRecycleBin = true,
-            Warning = "Vérifiez son contenu : il ne pourra plus être récupéré.", TotalBytes = bytes, ItemCount = (int)Math.Min(items, int.MaxValue)
+            Id = "recycle", Name = L.T("Corbeille"), Description = L.T("Fichiers que vous avez déjà supprimés, sur tous les disques."), IsRecycleBin = true,
+            Warning = L.T("Vérifiez son contenu : il ne pourra plus être récupéré."), TotalBytes = bytes, ItemCount = (int)Math.Min(items, int.MaxValue)
         };
     }
 
     private CleanupCategory ScanBrowser(string name, string process, IEnumerable<string> folders, CancellationToken ct, string suffix = "")
     {
-        var category = ScanFolders("cache-" + process.ToLowerInvariant() + suffix, "Cache de " + name, "Copies temporaires de pages et d'images. Mots de passe, historique et sessions sont conservés.", false, null, folders, ct);
-        if (category.ItemCount > 0 && IsRunning(process)) category.BlockedReason = $"Fermez {name} pour pouvoir vider son cache.";
+        var category = ScanFolders("cache-" + process.ToLowerInvariant() + suffix, L.T("Cache de ") + name, L.T("Copies temporaires de pages et d'images. Mots de passe, historique et sessions sont conservés."), false, null, folders, ct);
+        if (category.ItemCount > 0 && IsRunning(process)) category.BlockedReason = L.Tf($"Fermez {name} pour pouvoir vider son cache.");
         return category;
     }
 
@@ -204,7 +204,7 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
         {
             var response = await broker.ExecuteAsync(new(false, "", []) { Cleanup = new(true, machine, _machineLimit) });
             if (response.Cleaned is { } r) { deleted += r.Deleted; skipped += r.Skipped; freed += r.FreedBytes; }
-            else warning = "Dossiers de Windows non nettoyés : " + response.Message;
+            else warning = L.T("Dossiers de Windows non nettoyés : ") + response.Message;
         }
         progress?.Report(100);
         log.Info($"Nettoyage : {deleted} éléments supprimés, {skipped} ignorés, {freed} octets libérés ({string.Join(", ", categories.Select(c => c.Name))}).");
@@ -212,8 +212,8 @@ public sealed class CleanupService(CleanupGuard guard, JournalService journal, I
         {
             try
             {
-                journal.Add([new() { SourceId = "cleanup", Title = "Nettoyage de fichiers temporaires", Group = "Nettoyage", Kind = ChangeKind.Cleanup, Status = RecordStatus.Applied,
-                    Note = $"{deleted} éléments supprimés : {string.Join(", ", categories.Select(c => c.Name.ToLowerInvariant()))}." }]);
+                journal.Add([new() { SourceId = "cleanup", Title = L.T("Nettoyage de fichiers temporaires"), Group = "Nettoyage", Kind = ChangeKind.Cleanup, Status = RecordStatus.Applied,
+                    Note = L.Tf($"{deleted} éléments supprimés : {string.Join(", ", categories.Select(c => c.Name.ToLowerInvariant()))}.") }]);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { log.Error("Historique non mis à jour", e); }
         }

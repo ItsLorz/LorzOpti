@@ -106,7 +106,7 @@ public sealed class CounterText : TextBlock
         Write();
     }
 
-    private void Write() => Text = double.IsNaN(Value) ? "–" : Math.Round((double)GetValue(ShownProperty)).ToString(Format.Fr);
+    private void Write() => Text = double.IsNaN(Value) ? "–" : Math.Round((double)GetValue(ShownProperty)).ToString(L.Culture);
 }
 
 /// <summary>Fin d'optimisation : deux ondes lumineuses et quelques confettis, pendant deux secondes.</summary>
@@ -137,7 +137,7 @@ public sealed class Celebration : FrameworkElement
     {
         if (!Motion.IsActive || _active) return;
         _glow = (Color)Application.Current.Resources["AccentGlow"];
-        _colors = [new SolidColorBrush(_glow), (Brush)FindResource("Accent"), (Brush)FindResource("Cyan"), Brushes.White];
+        _colors = [new SolidColorBrush(_glow), (Brush)FindResource("Accent"), (Brush)FindResource(L.T("Cyan")), Brushes.White];
         _pieces.Clear();
         for (var i = 0; i < 64; i++)
         {

@@ -12,7 +12,7 @@
 ![Windows 10 et 11](https://img.shields.io/badge/Windows-10%20%7C%2011%20x64-0078d4)
 [![Discord](https://img.shields.io/badge/Discord-rejoindre-5865f2?logo=discord&logoColor=white)](https://discord.gg/p2cSqDW8uQ)
 
-[**Télécharger**](https://github.com/ItsLorz/LorzOpti/releases/latest) · [Fonctionnalités](#-fonctionnalités) · [Sécurité](#-sécurité--transparence) · [FAQ](#-faq) · [Discord](https://discord.gg/p2cSqDW8uQ)
+[**Télécharger**](https://github.com/ItsLorz/LorzOpti/releases/latest) · [**English**](README.en.md) · [Fonctionnalités](#-fonctionnalités) · [Sécurité](#-sécurité--transparence) · [FAQ](#-faq) · [Discord](https://discord.gg/p2cSqDW8uQ)
 
 </div>
 
@@ -29,17 +29,17 @@ OptiLorz analyse votre PC, propose des réglages adaptés à votre matériel et 
 | ![Accueil](docs/captures/accueil.png) | ![Températures en direct](docs/captures/temperatures.png) |
 | **Résultat en un clic** | **Un problème expliqué** |
 | ![Résultat de l'optimisation](docs/captures/resultat.png) | ![Cause et solution d'une erreur](docs/captures/erreur.png) |
-| **Mode Jeu** | **Sécurité & Réglages** |
-| ![Mode Jeu](docs/captures/mode-jeu.png) | ![Sécurité et réglages](docs/captures/securite.png) |
+| **Mode Jeu** | **Conseils par jeu** |
+| ![Mode Jeu](docs/captures/mode-jeu.png) | ![Conseils pour Valorant](docs/captures/conseils.png) |
 
 ## ✨ Fonctionnalités
 
 | | Onglet | Ce qu'il fait |
 |:---:|---|---|
 | 🏠 | **Accueil** | L'état de votre PC, le bouton **Optimiser mon PC**, le nettoyage des fichiers inutiles et les **températures en direct** |
-| 🎮 | **Mode Jeu** | Un interrupteur qui règle Windows pour le jeu et s'occupe de chaque partie |
-| 📦 | **Mes Apps** | Recherche, ouverture du dossier et désinstallation, avec les composants Windows protégés |
-| 🛡️ | **Sécurité & Réglages** | **Tout remettre comme avant**, mises à jour, thème, démarrage, icône sur le Bureau, animations et sons |
+| 🎮 | **Mode Jeu** | Un interrupteur qui règle Windows pour le jeu et s'occupe de chaque partie, avec des **conseils par jeu** |
+| 📦 | **Mes Apps** | Recherche, **mises à jour**, ouverture du dossier et désinstallation, avec les composants Windows protégés |
+| 🛡️ | **Sécurité & Réglages** | **Tout remettre comme avant**, mises à jour, thème, **langue** (français ou anglais), démarrage, icône sur le Bureau, animations et sons |
 
 **Envie de tout voir ?** Le **mode avancé**, en bas de Sécurité & Réglages, réunit le diagnostic complet, les réglages un par un, les programmes au démarrage, les tâches planifiées, le profil d'alimentation **OPTILORZ ULTRA PERFORMANCE**, le nettoyage détaillé et l'historique.
 
@@ -50,6 +50,16 @@ OptiLorz reconnaît les processeurs Intel hybrides (cœurs P et E), Intel classi
 ### 🚀 Mode Jeu
 
 À l'activation, OptiLorz règle Windows pour le jeu et crée son profil de performance. Ensuite, quand un jeu de votre liste démarre, il passe en priorité Haute, le profil s'active, les programmes trop gourmands sont freinés et les applications que vous avez choisies se ferment. À la fermeture du jeu, les priorités et l'alimentation reviennent à la normale et vos applications se rouvrent. Désactiver l'interrupteur remet vos réglages d'avant. OptiLorz n'injecte rien dans le jeu et ne lit pas sa mémoire. Si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas. Si Process Lasso, ParkControl ou Razer Cortex est ouvert, il vous prévient du conflit. Tant que Process Lasso ou Razer Cortex tourne, OptiLorz ne freine aucun programme.
+
+En attente, il utilise moins de 30 Mo de mémoire et aucun processeur mesurable. Son icône se trouve près de l'horloge, dans les icônes cachées.
+
+### 🎯 Conseils par jeu
+
+Cliquez sur un jeu pour voir les réglages à choisir dans son menu, avec la raison de chacun. Pour les jeux dont l'anti-triche l'exige, OptiLorz indique si le démarrage sécurisé et la puce TPM sont actifs. Il ne lit et ne modifie aucun fichier de jeu.
+
+### 🔄 Mises à jour de vos applications
+
+Mes Apps peut chercher les nouvelles versions de vos logiciels avec winget, l'outil officiel de Microsoft, puis installer celles que vous choisissez. Les pilotes ne sont jamais proposés. OptiLorz ne peut pas revenir à l'ancienne version d'une application.
 
 ### 🌡️ Températures
 
@@ -71,12 +81,12 @@ Quand Windows refuse une action, OptiLorz dit pourquoi et comment corriger. Un r
 
 - **Réversible.** Les valeurs d'origine sont sauvegardées avant chaque réglage. Un point de restauration Windows est proposé, et obligatoire pour les réglages avancés.
 - **Droits limités.** Les droits administrateur ne sont demandés que pour les actions qui l'exigent.
-- **Aucune télémétrie.** La seule connexion va vers GitHub, quand vous vérifiez les mises à jour.
+- **Aucune télémétrie.** OptiLorz ne se connecte que si vous le demandez : à GitHub pour ses propres mises à jour, à Microsoft et aux éditeurs pour celles de vos applications.
 - **Vérifiable.** Le code est public et l'EXE est compilé par GitHub Actions. Son empreinte SHA-256 est publiée avec chaque version.
 
 > [!NOTE]
 > **Pourquoi Windows affiche-t-il un avertissement ?**
-> OptiLorz n'est pas signé, car un certificat est payant. SmartScreen signale les fichiers non signés et peu téléchargés : ce n'est pas une détection de virus. Avant de cliquer sur « Informations complémentaires », puis « Exécuter quand même », [vérifiez l'empreinte du fichier](SECURITY.md#vérifier-votre-téléchargement).
+> OptiLorz n'est pas encore signé ([Code signing policy](docs/SIGNATURE.md)). SmartScreen signale les fichiers non signés et peu téléchargés : ce n'est pas une détection de virus. Avant de cliquer sur « Informations complémentaires », puis « Exécuter quand même », [vérifiez l'empreinte du fichier](SECURITY.md#vérifier-votre-téléchargement).
 
 ### 🚫 Ce qu'OptiLorz refuse de faire
 

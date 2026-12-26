@@ -58,7 +58,7 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
             {
                 GpuMemoryUsed = sensors is { } s ? _counters.GpuMemoryUsed(s.Luid) : null,
                 GpuCoreMhz = sensors?.CoreMhz, GpuMemoryMhz = sensors?.MemoryMhz, GpuFanRpm = sensors?.FanRpm,
-                CpuTemperature = shared?.Celsius ?? board, CpuTemperatureSource = shared?.Source ?? (board is null ? null : "capteur de la carte mère"),
+                CpuTemperature = shared?.Celsius ?? board, CpuTemperatureSource = shared?.Source ?? (board is null ? null : L.T("capteur de la carte mère")),
                 Disks = ReadDiskHeat()
             };
         }
@@ -67,11 +67,11 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
     private SystemSnapshot Read()
     {
         // Les requêtes WMI sont indépendantes : les lancer ensemble divise le temps d'attente.
-        var cpu = Task.Run(() => Guard(ReadCpu, new CpuInfo("Processeur non identifié", "", Environment.ProcessorCount, Environment.ProcessorCount, 0)));
+        var cpu = Task.Run(() => Guard(ReadCpu, new CpuInfo(L.T("Processeur non identifié"), "", Environment.ProcessorCount, Environment.ProcessorCount, 0)));
         var gpus = Task.Run(() => Guard(ReadGpus, []));
         var memory = Task.Run(() => Guard(ReadMemory, new MemoryInfo(SystemNative.Memory().Total, null, null, 0)));
         var disks = Task.Run(() => Guard(ReadDisks, ([], new Dictionary<char, DiskKind>())));
-        var windows = Task.Run(() => Guard(ReadWindows, new WindowsInfo("Windows", "", Environment.OSVersion.Version.Build, 0, "64 bits", null, null, null)));
+        var windows = Task.Run(() => Guard(ReadWindows, new WindowsInfo("Windows", "", Environment.OSVersion.Version.Build, 0, L.T("64 bits"), null, null, null)));
         var security = Task.Run(() => Guard(ReadSecurity, []));
         var model = Task.Run(() => Guard(() =>
         {
@@ -96,7 +96,7 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
     private static CpuInfo ReadCpu()
     {
         var rows = Wmi.Query(Wmi.Cimv2, "SELECT Name, Manufacturer, NumberOfCores, NumberOfLogicalProcessors, MaxClockSpeed FROM Win32_Processor");
-        if (rows.Count == 0) throw new InvalidOperationException("Win32_Processor est indisponible.");
+        if (rows.Count == 0) throw new InvalidOperationException(L.T("Win32_Processor est indisponible."));
         var maker = rows[0].Text("Manufacturer") switch { "GenuineIntel" => "Intel", "AuthenticAMD" => "AMD", var m => m };
         return new(CleanName(rows[0].Text("Name")), maker,
             (int)rows.Sum(r => r.Number("NumberOfCores") ?? 0), (int)rows.Sum(r => r.Number("NumberOfLogicalProcessors") ?? 0),
@@ -157,9 +157,9 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
             var kind = bus == 17 ? DiskKind.Nvme : r.Number("MediaType") switch { 3 => DiskKind.Hdd, 4 => DiskKind.Ssd, _ => DiskKind.Unknown };
             kinds[r.Text("DeviceId")] = kind;
             disks.Add(new(r.Text("FriendlyName"), kind,
-                bus switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", 12 => "SD", 10 => "SAS", _ => "Bus non précisé" },
+                bus switch { 17 => "NVMe", 11 => "SATA", 7 => "USB", 8 => "RAID", 12 => "SD", 10 => "SAS", _ => L.T("Bus non précisé") },
                 (ulong)(r.Number("Size") ?? 0),
-                r.Number("HealthStatus") switch { 0 => "Bon état", 1 => "À surveiller", 2 => "Défaillant", _ => "État inconnu" }) { Number = int.TryParse(r.Text("DeviceId"), out var number) ? number : null });
+                r.Number("HealthStatus") switch { 0 => L.T("Bon état"), 1 => L.T("À surveiller"), 2 => L.T("Défaillant"), _ => L.T("État inconnu") }) { Number = int.TryParse(r.Text("DeviceId"), out var number) ? number : null });
         }
         var letters = new Dictionary<char, DiskKind>();
         foreach (var r in Wmi.Query(Wmi.Storage, "SELECT DiskNumber, DriveLetter FROM MSFT_Partition"))
@@ -209,7 +209,7 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
         catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or UnauthorizedAccessException) { }
 
         return new(product, key?.GetValue("DisplayVersion") as string ?? "", build, key?.GetValue("UBR") is int ubr ? ubr : 0,
-            RuntimeInformation.OSArchitecture switch { Architecture.X64 => "64 bits (x64)", Architecture.Arm64 => "64 bits (ARM64)", var a => a.ToString() },
+            RuntimeInformation.OSArchitecture switch { Architecture.X64 => L.T("64 bits (x64)"), Architecture.Arm64 => L.T("64 bits (ARM64)"), var a => a.ToString() },
             check, install, reboot);
     }
 
@@ -223,8 +223,8 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
         var antivirus = Wmi.Query(Wmi.SecurityCenter, "SELECT displayName, productState FROM AntiVirusProduct");
         static bool IsOn(Dictionary<string, object?> r) => ((r.Number("productState") ?? 0) & 0x1000) != 0;
         var activeAv = antivirus.Where(IsOn).Select(r => r.Text("displayName")).Distinct().ToList();
-        items.Add(new("antivirus", "Antivirus en temps réel", antivirus.Count == 0 ? null : activeAv.Count > 0,
-            activeAv.Count > 0 ? string.Join(", ", activeAv) : antivirus.Count == 0 ? "État non communiqué par Windows" : "Aucun antivirus actif"));
+        items.Add(new("antivirus", L.T("Antivirus en temps réel"), antivirus.Count == 0 ? null : activeAv.Count > 0,
+            activeAv.Count > 0 ? string.Join(", ", activeAv) : antivirus.Count == 0 ? L.T("État non communiqué par Windows") : L.T("Aucun antivirus actif")));
 
         items.Add(ReadFirewall());
 
@@ -234,33 +234,33 @@ public sealed class DiagnosticsService(IAppLog log) : IDisposable
             using var key = root.OpenSubKey(path);
             return key?.GetValue(name) is int v ? v != 0 : null;
         }
-        items.Add(new("uac", "Contrôle de compte d'utilisateur", Flag(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA"), "Demande une autorisation avant les actions sensibles"));
-        items.Add(new("secureboot", "Démarrage sécurisé", Flag(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled"), "Vérifie les logiciels chargés au démarrage du PC"));
+        items.Add(new("uac", L.T("Contrôle de compte d'utilisateur"), Flag(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "EnableLUA"), L.T("Demande une autorisation avant les actions sensibles")));
+        items.Add(new("secureboot", L.T("Démarrage sécurisé"), Flag(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State", "UEFISecureBootEnabled"), L.T("Vérifie les logiciels chargés au démarrage du PC")));
 
         var guard = Wmi.Query(@"\\.\root\Microsoft\Windows\DeviceGuard", "SELECT SecurityServicesRunning FROM Win32_DeviceGuard").FirstOrDefault();
         bool? hvci = guard?.GetValueOrDefault("SecurityServicesRunning") is uint[] running ? running.Contains(2u) : null;
-        items.Add(new("hvci", "Intégrité de la mémoire", hvci, "Protège le noyau de Windows"));
+        items.Add(new("hvci", L.T("Intégrité de la mémoire"), hvci, L.T("Protège le noyau de Windows")));
         return items;
     }
 
     private static SecurityItem ReadFirewall()
     {
-        const string name = "Pare-feu";
+        var name = L.T("Pare-feu");
         var thirdParty = Wmi.Query(Wmi.SecurityCenter, "SELECT displayName, productState FROM FirewallProduct")
             .Where(r => ((r.Number("productState") ?? 0) & 0x1000) != 0).Select(r => r.Text("displayName")).FirstOrDefault();
         if (thirdParty is not null) return new("firewall", name, true, thirdParty);
         try
         {
-            if (Type.GetTypeFromProgID("HNetCfg.FwPolicy2") is not { } type || Activator.CreateInstance(type) is not { } policy) return new("firewall", name, null, "État non vérifiable");
+            if (Type.GetTypeFromProgID("HNetCfg.FwPolicy2") is not { } type || Activator.CreateInstance(type) is not { } policy) return new("firewall", name, null, L.T("État non vérifiable"));
             dynamic fw = policy;
             int profiles = fw.CurrentProfileTypes;
             var on = new[] { 1, 2, 4 }.Where(p => (profiles & p) != 0).All(p => (bool)fw.FirewallEnabled[p]);
             Marshal.FinalReleaseComObject(policy);
-            return new("firewall", name, on, on ? "Pare-feu Windows actif sur le réseau en cours" : "Pare-feu Windows inactif sur le réseau en cours");
+            return new("firewall", name, on, on ? L.T("Pare-feu Windows actif sur le réseau en cours") : L.T("Pare-feu Windows inactif sur le réseau en cours"));
         }
         catch (Exception e) when (e is COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException or UnauthorizedAccessException or InvalidCastException)
         {
-            return new("firewall", name, null, "État non vérifiable");
+            return new("firewall", name, null, L.T("État non vérifiable"));
         }
     }
 

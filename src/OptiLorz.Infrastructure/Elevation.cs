@@ -29,7 +29,7 @@ public sealed class ElevationBroker(IAppLog log) : IElevationBroker
     public async Task<BrokerResponse> ExecuteAsync(BrokerRequest request, CancellationToken ct = default)
     {
         var exe = Environment.ProcessPath;
-        if (exe is null) return new(false, false, "Chemin de l'application introuvable.") { Problem = ProblemKind.Unexpected };
+        if (exe is null) return new(false, false, L.T("Chemin de l'application introuvable.")) { Problem = ProblemKind.Unexpected };
         var pipeName = "OptiLorz-" + Guid.NewGuid().ToString("N");
         var payload = Convert.ToBase64String(JsonSerializer.SerializeToUtf8Bytes(request, JsonStore.Options));
         using var pipe = new NamedPipeServerStream(pipeName, PipeDirection.In, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
@@ -38,31 +38,31 @@ public sealed class ElevationBroker(IAppLog log) : IElevationBroker
         {
             // L'invite UAC bloque l'appel : hors du fil de l'interface, et sans entamer le délai de réponse.
             using var process = await Task.Run(() => Process.Start(new ProcessStartInfo(exe, $"{Argument} {pipeName} {payload}") { UseShellExecute = true, Verb = "runas" }), ct);
-            if (process is null) return new(false, false, "Le processus administrateur n'a pas démarré.") { Problem = ProblemKind.AdminSilent };
+            if (process is null) return new(false, false, L.T("Le processus administrateur n'a pas démarré.")) { Problem = ProblemKind.AdminSilent };
             timeout.CancelAfter(TimeSpan.FromMinutes(5));
 
             var connected = pipe.WaitForConnectionAsync(timeout.Token);
             var exited = process.WaitForExitAsync(timeout.Token);
             if (await Task.WhenAny(connected, exited) == exited && !pipe.IsConnected)
-                return new(false, false, "Le processus administrateur s'est arrêté sans répondre.") { Problem = ProblemKind.AdminSilent };
+                return new(false, false, L.T("Le processus administrateur s'est arrêté sans répondre.")) { Problem = ProblemKind.AdminSilent };
             await connected;
 
             using var reader = new StreamReader(pipe, Encoding.UTF8);
             var json = await reader.ReadToEndAsync(timeout.Token);
-            return JsonSerializer.Deserialize<BrokerResponse>(json, JsonStore.Options) ?? new(false, false, "Réponse illisible du processus administrateur.") { Problem = ProblemKind.AdminSilent };
+            return JsonSerializer.Deserialize<BrokerResponse>(json, JsonStore.Options) ?? new(false, false, L.T("Réponse illisible du processus administrateur.")) { Problem = ProblemKind.AdminSilent };
         }
         catch (Win32Exception e) when (e.NativeErrorCode == ErrorCancelled)
         {
-            return new(false, false, "Autorisation administrateur refusée. Rien n'a été modifié.") { Problem = ProblemKind.AdminRefused };
+            return new(false, false, L.T("Autorisation administrateur refusée. Rien n'a été modifié.")) { Problem = ProblemKind.AdminRefused };
         }
         catch (OperationCanceledException)
         {
-            return new(false, false, "Le processus administrateur n'a pas répondu à temps.") { Problem = ProblemKind.AdminSilent };
+            return new(false, false, L.T("Le processus administrateur n'a pas répondu à temps.")) { Problem = ProblemKind.AdminSilent };
         }
         catch (Exception e) when (e is Win32Exception or IOException or JsonException or InvalidOperationException)
         {
             log.Error("Échec de l'opération administrateur", e);
-            return BrokerResponse.From(ProblemGuide.Fail("L'opération administrateur a échoué", e));
+            return BrokerResponse.From(ProblemGuide.Fail(L.T("L'opération administrateur a échoué"), e));
         }
     }
 }
@@ -82,11 +82,11 @@ public static class BrokerHost
             try
             {
                 var request = JsonSerializer.Deserialize<BrokerRequest>(Convert.FromBase64String(args[2]), JsonStore.Options);
-                response = request is null ? new(false, false, "Requête vide.") : Execute(request, new RegistryStore(), pipe);
+                response = request is null ? new(false, false, L.T("Requête vide.")) : Execute(request, new RegistryStore(), pipe);
             }
             catch (Exception e)
             {
-                response = BrokerResponse.From(ProblemGuide.Fail("L'opération administrateur a échoué", e));
+                response = BrokerResponse.From(ProblemGuide.Fail(L.T("L'opération administrateur a échoué"), e));
             }
             pipe.Write(JsonSerializer.SerializeToUtf8Bytes(response, JsonStore.Options));
             pipe.Flush();
@@ -101,14 +101,14 @@ public static class BrokerHost
     private static BrokerResponse Execute(BrokerRequest request, IRegistryStore registry, Stream caller)
     {
         foreach (var write in request.Writes)
-            if (!BrokerPolicy.IsAllowed(write, StartupEntryExists, out var reason)) return new(false, false, "Opération refusée. " + reason);
+            if (!BrokerPolicy.IsAllowed(write, StartupEntryExists, out var reason)) return new(false, false, L.T("Opération refusée. ") + reason);
         foreach (var task in request.Tasks)
         {
             // Auteur et action sont relus dans Windows, jamais repris de la requête.
-            if (ScheduledTasks.Read(task.Path) is not { } state) return new(false, false, "Opération refusée. Tâche planifiée introuvable.");
-            if (AppPolicy.GetTaskProtectionReason(state.Path, state.Author, state.Action) is { } refusal) return new(false, false, "Opération refusée. " + refusal);
+            if (ScheduledTasks.Read(task.Path) is not { } state) return new(false, false, L.T("Opération refusée. Tâche planifiée introuvable."));
+            if (AppPolicy.GetTaskProtectionReason(state.Path, state.Author, state.Action) is { } refusal) return new(false, false, L.T("Opération refusée. ") + refusal);
         }
-        if (request.Cleanup?.Categories.Any(c => !MachineCleanup.Ids.Contains(c)) == true) return new(false, false, "Opération refusée. Emplacement de nettoyage inconnu.");
+        if (request.Cleanup?.Categories.Any(c => !MachineCleanup.Ids.Contains(c)) == true) return new(false, false, L.T("Opération refusée. Emplacement de nettoyage inconnu."));
 
         var pointReady = false;
         if (request.CreateRestorePoint)
@@ -150,7 +150,7 @@ public static class BrokerHost
                 try { Put(registry, item.Target, item.Before); }
                 catch (Exception) { /* l'appelant relit les valeurs et signale tout écart */ }
             }
-            return BrokerResponse.From(ProblemGuide.Fail("Écriture impossible", e), pointReady);
+            return BrokerResponse.From(ProblemGuide.Fail(L.T("Écriture impossible"), e), pointReady);
         }
 
         // Opérations sans retour en arrière : elles ne modifient aucun réglage et passent en dernier.
@@ -224,7 +224,7 @@ public static class RestorePoints
             // Windows n'ajoute le point à sa liste qu'après en avoir délimité le contenu, souvent 10 à 30 secondes plus tard.
             for (var wait = Stopwatch.StartNew(); wait.Elapsed < TimeSpan.FromSeconds(120); Thread.Sleep(1000))
                 if (Latest() is { } after && (latest is null || after.Sequence > latest.Value.Sequence)) return OperationResult.Ok();
-            return OperationResult.Fail("Le point de restauration n'apparaît pas dans la liste de Windows. Rien n'a été modifié.", ProblemKind.RestoreNotListed);
+            return OperationResult.Fail(L.T("Le point de restauration n'apparaît pas dans la liste de Windows. Rien n'a été modifié."), ProblemKind.RestoreNotListed);
         }
         // Windows renvoie parfois un code sans aucun texte : la cause est alors cherchée dans ses réglages.
         catch (Exception e) { return Refused(e is ManagementException m ? (uint)m.ErrorCode : (uint)e.HResult); }
@@ -235,14 +235,14 @@ public static class RestorePoints
         var kind = ProblemGuide.FindRestoreCause(ReadFacts(code));
         var message = kind switch
         {
-            ProblemKind.RestoreOff => "Point de restauration impossible : la protection du système est désactivée sur ce PC.",
-            ProblemKind.RestorePolicy => "Point de restauration impossible : une règle de Windows l'interdit.",
-            ProblemKind.RestoreMissing => "Point de restauration impossible : ce Windows n'a plus la restauration du système.",
-            ProblemKind.RestoreService => "Point de restauration impossible : un service nécessaire de Windows est désactivé.",
-            ProblemKind.RestoreSpace => "Point de restauration impossible : il manque de la place sur le disque de Windows.",
-            ProblemKind.RestoreBusy => "Point de restauration impossible : Windows en crée déjà un.",
-            ProblemKind.RestoreSafeMode => "Point de restauration impossible en mode sans échec.",
-            _ => $"Windows a refusé le point de restauration sans donner de raison (code {ProblemGuide.Code(code)})."
+            ProblemKind.RestoreOff => L.T("Point de restauration impossible : la protection du système est désactivée sur ce PC."),
+            ProblemKind.RestorePolicy => L.T("Point de restauration impossible : une règle de Windows l'interdit."),
+            ProblemKind.RestoreMissing => L.T("Point de restauration impossible : ce Windows n'a plus la restauration du système."),
+            ProblemKind.RestoreService => L.T("Point de restauration impossible : un service nécessaire de Windows est désactivé."),
+            ProblemKind.RestoreSpace => L.T("Point de restauration impossible : il manque de la place sur le disque de Windows."),
+            ProblemKind.RestoreBusy => L.T("Point de restauration impossible : Windows en crée déjà un."),
+            ProblemKind.RestoreSafeMode => L.T("Point de restauration impossible en mode sans échec."),
+            _ => L.Tf($"Windows a refusé le point de restauration sans donner de raison (code {ProblemGuide.Code(code)}).")
         };
         return OperationResult.Fail(message, kind, ProblemGuide.Code(code));
     }

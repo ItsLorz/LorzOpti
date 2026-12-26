@@ -7,9 +7,9 @@
         <StackPanel Margin="32,8,38,8">
             <DockPanel>
                 <ui:Spinner DockPanel.Dock="Right" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" />
-                <TextBlock Style="{StaticResource H1}" Text="Optimisation Windows" />
+                <TextBlock Style="{StaticResource H1}" Text="{ui:Tr 'Optimisation Windows'}" />
             </DockPanel>
-            <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,16,0,4" AutomationProperties.Name="Catégories" />
+            <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,16,0,4" AutomationProperties.Name="{ui:Tr 'Catégories'}" />
             <TextBlock Style="{StaticResource P}" Text="{Binding TabDescription}" />
         </StackPanel>
 
@@ -58,8 +58,8 @@
                 <Border Style="{StaticResource Card}" Visibility="{Binding ShowProcesses, Converter={StaticResource Show}}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,14">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Mesurer à nouveau" Command="{Binding LoadProcessesCommand}" />
-                            <TextBlock Style="{StaticResource P}" Text="Mesure sur une seconde. Un processus protégé par Windows ne communique pas son usage du processeur." VerticalAlignment="Center" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Mesurer à nouveau'}" Command="{Binding LoadProcessesCommand}" />
+                            <TextBlock Style="{StaticResource P}" Text="{ui:Tr 'Mesure sur une seconde. Un processus protégé par Windows ne communique pas son usage du processeur.'}" VerticalAlignment="Center" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Processes}" ItemTemplate="{StaticResource ProcessRow}" />
                     </StackPanel>
@@ -68,8 +68,8 @@
                 <Border Style="{StaticResource Card}" Visibility="{Binding ShowTasks, Converter={StaticResource Show}}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,14">
-                            <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Ouvrir le Planificateur" Command="{Binding OpenSchedulerCommand}" />
-                            <TextBlock Style="{StaticResource P}" Text="Ne désactivez que les tâches dont vous connaissez le rôle. Celles des pilotes, antivirus, navigateurs et ventilateurs sont verrouillées." VerticalAlignment="Center" Margin="0,0,16,0" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Ouvrir le Planificateur'}" Command="{Binding OpenSchedulerCommand}" />
+                            <TextBlock Style="{StaticResource P}" Text="{ui:Tr 'Ne désactivez que les tâches dont vous connaissez le rôle. Celles des pilotes, antivirus, navigateurs et ventilateurs sont verrouillées.'}" VerticalAlignment="Center" Margin="0,0,16,0" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Tasks}">
                             <ItemsControl.ItemTemplate>
@@ -97,7 +97,7 @@
 
         <Border Grid.Row="2" Background="#E60E1017" BorderBrush="{StaticResource Stroke}" BorderThickness="0,1,0,0" Padding="32,14,38,14" Visibility="{Binding ShowItems, Converter={StaticResource Show}}">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Appliquer la sélection" Command="{Binding ApplySelectionCommand}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{ui:Tr 'Appliquer la sélection'}" Command="{Binding ApplySelectionCommand}" />
                 <TextBlock Text="{Binding SelectionText}" VerticalAlignment="Center" Foreground="{StaticResource TextDim}" />
             </DockPanel>
         </Border>

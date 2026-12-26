@@ -6,12 +6,12 @@
         <StackPanel DockPanel.Dock="Top" Margin="32,0,32,6">
             <DockPanel Margin="0,0,0,12">
                 <Border DockPanel.Dock="Right" Style="{StaticResource Chip}" ToolTip="{Binding RightsHint}"><TextBlock Text="{Binding RightsText}" FontSize="12" Foreground="{StaticResource TextDim}" /></Border>
-                <Button Style="{StaticResource Compact}" Command="{Binding LeaveCommand}" AutomationProperties.Name="Retour au mode simple">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="12" Margin="0,0,10,0" /><TextBlock Text="Retour au mode simple" /></StackPanel>
+                <Button Style="{StaticResource Compact}" Command="{Binding LeaveCommand}" AutomationProperties.Name="{ui:Tr 'Retour au mode simple'}">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE72B;" FontSize="12" Margin="0,0,10,0" /><TextBlock Text="{ui:Tr 'Retour au mode simple'}" /></StackPanel>
                 </Button>
-                <TextBlock Style="{StaticResource Small}" Text="Mode avancé" Margin="16,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Mode avancé'}" Margin="16,0,0,0" VerticalAlignment="Center" />
             </DockPanel>
-            <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}" AutomationProperties.Name="Mode avancé" />
+            <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}" AutomationProperties.Name="{ui:Tr 'Mode avancé'}" />
         </StackPanel>
         <ui:PageHost Content="{Binding Section}" Focusable="False" />
     </DockPanel>

@@ -24,6 +24,8 @@ public sealed partial class MainViewModel : ObservableObject
             new PowerViewModel(app), new CleanupViewModel(app), restore, settings
         ]);
         Tabs = [new HomeViewModel(app), new GameViewModel(app, booster), new AppsViewModel(app), _safety];
+        for (var i = 0; i < Tabs.Count; i++) Tabs[i].Rank = i;
+        _expert.Rank = Tabs.Count;
         Shell.NavigationRequested += Navigate;
         Tab = Tabs[0];
     }
@@ -61,7 +63,7 @@ public sealed partial class MainViewModel : ObservableObject
         catch (Exception e)
         {
             _app.Log.Error($"Ouverture de {page.Title}", e);
-            Shell.Notify("Cette page n'a pas pu se charger entièrement.", ToastKind.Error);
+            Shell.Notify(L.T("Cette page n'a pas pu se charger entièrement."), ToastKind.Error);
         }
     }
 }

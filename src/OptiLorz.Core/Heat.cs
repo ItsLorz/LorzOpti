@@ -21,17 +21,17 @@ public static class Heat
         return t >= hot ? HeatLevel.Hot : t >= warm ? HeatLevel.Warm : HeatLevel.Normal;
     }
 
-    public static string Word(HeatLevel level) => level switch { HeatLevel.Normal => "Normale", HeatLevel.Warm => "Élevée", HeatLevel.Hot => "Trop chaude", _ => "Non lisible" };
+    public static string Word(HeatLevel level) => level switch { HeatLevel.Normal => L.T("Normale"), HeatLevel.Warm => L.T("Élevée"), HeatLevel.Hot => L.T("Trop chaude"), _ => L.T("Non lisible") };
 
     public static string Advice(HeatPart part, HeatLevel level) => (part, level) switch
     {
-        (_, HeatLevel.Normal) => "Tout va bien.",
-        (HeatPart.Cpu, HeatLevel.Warm) => "Acceptable en plein jeu. Au repos, dépoussiérez le ventilateur et vérifiez que l'air circule.",
-        (HeatPart.Cpu, HeatLevel.Hot) => "Le processeur risque de ralentir pour se protéger. Dépoussiérez-le, et faites vérifier le ventilateur et la pâte thermique.",
-        (HeatPart.Gpu, HeatLevel.Warm) => "Acceptable en plein jeu. Limiter les images par seconde à la fréquence de l'écran fait baisser la chaleur.",
-        (HeatPart.Gpu, HeatLevel.Hot) => "La carte risque de ralentir pour se protéger. Dépoussiérez les ventilateurs et dégagez l'entrée d'air du boîtier.",
-        (HeatPart.Disk, HeatLevel.Warm) => "Habituel pendant une grosse copie. Le SSD ralentira s'il chauffe encore.",
-        (HeatPart.Disk, HeatLevel.Hot) => "Le SSD ralentit pour se protéger. Un petit dissipateur et un meilleur flux d'air suffisent en général.",
+        (_, HeatLevel.Normal) => L.T("Tout va bien."),
+        (HeatPart.Cpu, HeatLevel.Warm) => L.T("Acceptable en plein jeu. Au repos, dépoussiérez le ventilateur et vérifiez que l'air circule."),
+        (HeatPart.Cpu, HeatLevel.Hot) => L.T("Le processeur risque de ralentir pour se protéger. Dépoussiérez-le, et faites vérifier le ventilateur et la pâte thermique."),
+        (HeatPart.Gpu, HeatLevel.Warm) => L.T("Acceptable en plein jeu. Limiter les images par seconde à la fréquence de l'écran fait baisser la chaleur."),
+        (HeatPart.Gpu, HeatLevel.Hot) => L.T("La carte risque de ralentir pour se protéger. Dépoussiérez les ventilateurs et dégagez l'entrée d'air du boîtier."),
+        (HeatPart.Disk, HeatLevel.Warm) => L.T("Habituel pendant une grosse copie. Le SSD ralentira s'il chauffe encore."),
+        (HeatPart.Disk, HeatLevel.Hot) => L.T("Le SSD ralentit pour se protéger. Un petit dissipateur et un meilleur flux d'air suffisent en général."),
         _ => ""
     };
 }

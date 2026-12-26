@@ -27,7 +27,7 @@ public sealed class BoosterState
 /// Une seule tentative par jeu : si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas.
 /// </summary>
 public sealed class GameBoosterService(string stateFile, Func<AppSettings> settings, IProcessControl processes, IPowerSwitch power, IAppLog log,
-    IProcessTable? table = null, IAppWindows? windows = null, TimeSpan? interval = null, GameHeatRecorder? heat = null) : IAsyncDisposable
+    IProcessTable? table = null, IAppWindows? windows = null, TimeSpan? interval = null, GameHeatRecorder? heat = null, Action? changed = null) : IAsyncDisposable
 {
     /// <summary>Part du processeur entier à partir de laquelle un programme est jugé gourmand, deux mesures de suite.</summary>
     private const double GreedyShare = 0.05;
@@ -42,6 +42,8 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
     public IReadOnlyList<BoostedGame> Games => [.. _state.Games];
     public IReadOnlyList<CalmedProcess> Calmed => [.. _state.Calmed];
     public IReadOnlyList<string> ClosedApps => [.. _state.ClosedApps];
+    /// <summary>Nom du jeu en cours, pour l'icône près de l'horloge. Lu sans attendre le verrou.</summary>
+    public string? CurrentGame { get; private set; }
 
     /// <summary>Reprend un état laissé par un arrêt brutal : jeu encore ouvert, suivi repris ; sinon, tout est remis.</summary>
     public async Task RecoverAsync()
@@ -60,6 +62,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
             else { StartCalming(); StartRecording(); }
             Save();
             log.Info($"Game Booster : état précédent repris, {saved.Games.Count} jeu(x) encore ouvert(s).");
+            Announce();
         }
         finally { _gate.Release(); }
     }
@@ -99,6 +102,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
             if (raise && !raised) Replace(game, game = game with { PreviousPriority = null });
             log.Info($"Game Booster : {name} détecté, priorité {(raised ? "Haute" : "inchangée")}{(target is null ? "" : ", profil de performance activé")}.");
             Watch(game);
+            Announce();
             StartCalming();
             StartRecording();
             if (windows is not null && options.BoosterCloseApps.Count > 0 && _state.Games.Count == 1) _waits.Add(CloseAppsAsync(windows, options.BoosterCloseApps, game));
@@ -292,6 +296,7 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
             log.Info($"Game Booster : {game.Name} fermé.");
             if (_state.Games.Count == 0) EndSession();
             Save();
+            Announce();
         }
         catch (Exception e) { log.Error("Game Booster : fin de jeu mal enregistrée", e); }
         finally { _gate.Release(); }
@@ -319,6 +324,12 @@ public sealed class GameBoosterService(string stateFile, Func<AppSettings> setti
     }
 
     private void Save() => JsonStore.Save(stateFile, _state);
+
+    private void Announce()
+    {
+        CurrentGame = _state.Games.Count > 0 ? _state.Games[^1].Name : null;
+        changed?.Invoke();
+    }
 
     /// <summary>Arrêt demandé : les jeux encore ouverts retrouvent aussitôt leur priorité, et le PC son profil.</summary>
     public async ValueTask DisposeAsync()
@@ -354,7 +365,7 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
     private const string InstanceName = @"Local\OptiLorz.GameBooster", StopName = @"Local\OptiLorz.GameBooster.Stop";
 
     public static LogonEntry CreateEntry(IRegistryStore registry, JournalService journal, ChangeCoordinator coordinator, IAppLog log) =>
-        new(registry, journal, coordinator, log, "OptiLorz Game Booster", Argument, SourceId, "Game Booster", "Gaming");
+        new(registry, journal, coordinator, log, "OptiLorz Game Booster", Argument, SourceId, "Game Booster", L.T("Gaming"));
 
     public bool IsEnabled => entry.IsEnabled;
     public bool IsFor(string exe) => entry.IsFor(exe);
@@ -383,7 +394,7 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
         var result = await entry.EnableAsync(exe);
         if (!result.Success) return result;
         // Une version précédente encore en mémoire garderait la place : elle remet tout en ordre, puis laisse la main.
-        if (IsRunning && !await StopAsync()) return OperationResult.Fail("L'ancien Mode Jeu n'a pas fini de s'arrêter. Réessayez dans un instant.");
+        if (IsRunning && !await StopAsync()) return OperationResult.Fail(L.T("L'ancien Mode Jeu n'a pas fini de s'arrêter. Réessayez dans un instant."));
         return Start(exe);
     }
 
@@ -391,21 +402,21 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
     {
         var stopped = await StopAsync();
         var result = await entry.DisableAsync();
-        return result.Success && !stopped ? OperationResult.Fail("Le Game Booster ne se lancera plus, mais il n'a pas encore fini de s'arrêter.") : result;
+        return result.Success && !stopped ? OperationResult.Fail(L.T("Le Game Booster ne se lancera plus, mais il n'a pas encore fini de s'arrêter.")) : result;
     }
 
     public OperationResult Start(string exe)
     {
-        if (IsRunning) return OperationResult.Ok("Le Game Booster est actif.");
+        if (IsRunning) return OperationResult.Ok(L.T("Le Game Booster est actif."));
         try
         {
             Process.Start(new ProcessStartInfo(exe, Argument) { UseShellExecute = false, CreateNoWindow = true })?.Dispose();
-            return OperationResult.Ok("Le Game Booster est actif.");
+            return OperationResult.Ok(L.T("Le Game Booster est actif."));
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             log.Error("Lancement du Game Booster impossible", e);
-            return ProblemGuide.Fail("Le Game Booster n'a pas pu démarrer", e);
+            return ProblemGuide.Fail(L.T("Le Game Booster n'a pas pu démarrer"), e);
         }
     }
 
@@ -424,25 +435,67 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
         using var instance = new Mutex(true, InstanceName, out var isFirst);
         if (!isFirst) return 0;
         using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, StopName);
-        RunAsync(paths, log, stop).GetAwaiter().GetResult();
+        BackgroundMode.Enter();
+        // Les réglages sont relus à chaque détection : un jeu ajouté dans l'application est pris en compte aussitôt.
+        AppSettings Settings()
+        {
+            var current = JsonStore.Load<AppSettings>(paths.SettingsFile, out _) ?? new();
+            // La langue peut changer pendant que le Mode Jeu attend une partie.
+            if (current.Language is { } language && language != L.Language) L.Start(language);
+            return current;
+        }
+        var control = new ProcessControl();
+        TrayIcon? tray = null;
+        GameBoosterService? booster = null;
+        // Au repos, la mémoire du démarrage ou de la partie terminée ne sert plus à rien.
+        void Changed()
+        {
+            tray?.Refresh();
+            if (booster?.CurrentGame is null) _ = Task.Delay(TimeSpan.FromSeconds(4)).ContinueWith(_ => { if (booster?.CurrentGame is null) BackgroundMode.Rest(); }, TaskScheduler.Default);
+        }
+        booster = new GameBoosterService(paths.BoosterStateFile, Settings, control, new PowerSwitch(), log, new ProcessTable(), new AppWindows(control),
+            heat: new(paths.LastGameFile, () => (HeatSensors.SharedCpu()?.Celsius, GpuSensors.Read(null)?.Temperature), log), changed: Changed);
+        try
+        {
+            using var icon = tray = new TrayIcon(() => TrayText.Tip(booster.CurrentGame), () => TrayText.Menu(booster.CurrentGame, () => OpenWindow(log), () => stop.Set()), () => OpenWindow(log));
+            // Hors de ce fil : lui seul répond à l'icône.
+            Task.Run(booster.RecoverAsync).GetAwaiter().GetResult();
+            using var watcher = new ForegroundWatcher(id => _ = Task.Run(async () =>
+            {
+                try { await booster.OnForegroundAsync(id); }
+                catch (Exception e) { log.Error("Game Booster : détection interrompue", e); }
+            }));
+            log.Info($"Game Booster : surveillance démarrée{(icon.IsShown ? "" : ", sans icône près de l'horloge")}.");
+            Changed();
+            icon.WaitFor(stop);
+            log.Info("Game Booster : arrêt demandé.");
+        }
+        finally
+        {
+            tray = null;
+            Task.Run(async () => await booster.DisposeAsync()).GetAwaiter().GetResult();
+        }
         return 0;
     }
 
-    private static async Task RunAsync(AppPaths paths, IAppLog log, EventWaitHandle stop)
+    /// <summary>Ouvre la fenêtre d'OptiLorz, ou ramène celle qui est déjà ouverte.</summary>
+    private static void OpenWindow(IAppLog log)
     {
-        // Les réglages sont relus à chaque détection : un jeu ajouté dans l'application est pris en compte aussitôt.
-        AppSettings Settings() => JsonStore.Load<AppSettings>(paths.SettingsFile, out _) ?? new();
-        var control = new ProcessControl();
-        await using var booster = new GameBoosterService(paths.BoosterStateFile, Settings, control, new PowerSwitch(), log, new ProcessTable(), new AppWindows(control),
-            heat: new(paths.LastGameFile, () => (HeatSensors.SharedCpu()?.Celsius, GpuSensors.Read(null)?.Temperature), log));
-        await booster.RecoverAsync();
-        using var watcher = new ForegroundWatcher(id => _ = Task.Run(async () =>
-        {
-            try { await booster.OnForegroundAsync(id); }
-            catch (Exception e) { log.Error("Game Booster : détection interrompue", e); }
-        }));
-        log.Info("Game Booster : surveillance démarrée.");
-        await Task.Run(stop.WaitOne);
-        log.Info("Game Booster : arrêt demandé.");
+        try { Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false })?.Dispose(); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { log.Error("Ouverture d'OptiLorz depuis son icône impossible", e); }
     }
+}
+
+/// <summary>Textes de l'icône près de l'horloge.</summary>
+public static class TrayText
+{
+    public static string Tip(string? game) => game is null ? L.T("OptiLorz : en attente d'un jeu") : L.Tf($"OptiLorz : {game} est boosté");
+
+    public static IReadOnlyList<TrayItem> Menu(string? game, Action open, Action quit) =>
+    [
+        new(game is null ? L.T("Mode Jeu actif, en attente d'un jeu") : L.Tf($"{game} est boosté")),
+        new(""),
+        new(L.T("Ouvrir OptiLorz"), open, IsDefault: true),
+        new(L.T("Arrêter le Mode Jeu jusqu'au prochain démarrage"), quit)
+    ];
 }

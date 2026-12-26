@@ -4,48 +4,48 @@
              xmlns:ui="clr-namespace:OptiLorz.App.Ui">
     <ScrollViewer Style="{StaticResource Page}">
         <StackPanel MaxWidth="1380" Margin="32,8,30,32">
-            <TextBlock Style="{StaticResource H1}" Text="Préférences" Margin="0,0,0,20" />
+            <TextBlock Style="{StaticResource H1}" Text="{ui:Tr 'Préférences'}" Margin="0,0,0,20" />
 
             <Border Style="{StaticResource Card}" ui:Motion.Reveal="0">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="Apparence" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Apparence'}" Margin="0,0,0,10" />
                     <DockPanel Margin="0,10">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Style="{StaticResource Compact}" Content="Fond OptiLorz" Command="{Binding ResetBackgroundCommand}" Visibility="{Binding HasCustomBackground, Converter={StaticResource Show}}" Margin="0,0,8,0" />
-                            <Button Style="{StaticResource Compact}" Content="Choisir une image" Command="{Binding ChooseBackgroundCommand}" />
+                            <Button Style="{StaticResource Compact}" Content="{ui:Tr 'Fond OptiLorz'}" Command="{Binding ResetBackgroundCommand}" Visibility="{Binding HasCustomBackground, Converter={StaticResource Show}}" Margin="0,0,8,0" />
+                            <Button Style="{StaticResource Compact}" Content="{ui:Tr 'Choisir une image'}" Command="{Binding ChooseBackgroundCommand}" />
                         </StackPanel>
-                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="Image de fond" /><TextBlock Style="{StaticResource Small}" Text="Votre image est copiée dans le dossier d'OptiLorz, sans modifier l'original." /></StackPanel>
+                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Image de fond'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Votre image est copiée dans le dossier d\'OptiLorz, sans modifier l\'original.'}" /></StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,10">
-                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0" Maximum="85" Value="{Binding BackgroundDim, Delay=80}" AutomationProperties.Name="Assombrir l'image de fond" VerticalAlignment="Center" />
-                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="Assombrir l'image de fond" /><TextBlock Style="{StaticResource Small}" Text="Augmentez si le texte vous paraît difficile à lire." /></StackPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0" Maximum="85" Value="{Binding BackgroundDim, Delay=80}" AutomationProperties.Name="{ui:Tr 'Assombrir l\'image de fond'}" VerticalAlignment="Center" />
+                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Assombrir l\'image de fond'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Augmentez si le texte vous paraît difficile à lire.'}" /></StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,10,0,0">
-                        <TextBlock DockPanel.Dock="Right" Text="Français" VerticalAlignment="Center" Foreground="{StaticResource TextDim}" />
-                        <TextBlock Style="{StaticResource Strong}" Text="Langue" />
+                        <ListBox DockPanel.Dock="Right" Style="{StaticResource Segments}" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{ui:Tr 'Langue'}" />
+                        <TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Langue'}" VerticalAlignment="Center" />
                     </DockPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,12,0,0" ui:Motion.Reveal="1">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="Comportement" Margin="0,0,0,10" />
+                    <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Comportement'}" Margin="0,0,0,10" />
                     <DockPanel Margin="0,10,0,0">
-                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Notifications}" AutomationProperties.Name="Notifications" />
-                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="Notifications dans l'application" /><TextBlock Style="{StaticResource Small}" Text="Les erreurs restent toujours affichées." /></StackPanel>
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Notifications}" AutomationProperties.Name="{ui:Tr 'Notifications'}" />
+                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Notifications dans l\'application'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Les erreurs restent toujours affichées.'}" /></StackPanel>
                     </DockPanel>
                 </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}" Margin="0,12,0,0" ui:Motion.Reveal="3">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="Sécurité et confidentialité" />
-                    <TextBlock Style="{StaticResource P}" Margin="0,6,0,0" Text="Aucune télémétrie, aucune publicité, aucun processus en arrière-plan, sauf le Mode Jeu si vous l'activez. La seule connexion possible est la vérification de mise à jour, quand vous la demandez." />
-                    <TextBlock Style="{StaticResource P}" Margin="0,8,0,0" Text="OptiLorz fonctionne sans droits administrateur. Les opérations qui les exigent passent par un processus temporaire, limité à une liste fermée de réglages." />
-                    <TextBlock Style="{StaticResource Small}" Margin="0,12,0,12"><Run Text="Sauvegardes et journaux : " /><Run Text="{Binding DataFolder, Mode=OneWay}" Foreground="{StaticResource TextDim}" /></TextBlock>
+                    <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Sécurité et confidentialité'}" />
+                    <TextBlock Style="{StaticResource P}" Margin="0,6,0,0" Text="{ui:Tr 'Aucune télémétrie, aucune publicité, aucun processus en arrière-plan, sauf le Mode Jeu si vous l\'activez. OptiLorz ne se connecte que si vous le demandez : à GitHub pour ses propres mises à jour, aux serveurs de Microsoft et des éditeurs pour celles de vos applications.'}" />
+                    <TextBlock Style="{StaticResource P}" Margin="0,8,0,0" Text="{ui:Tr 'OptiLorz fonctionne sans droits administrateur. Les opérations qui les exigent passent par un processus temporaire, limité à une liste fermée de réglages.'}" />
+                    <TextBlock Style="{StaticResource Small}" Margin="0,12,0,12"><Run Text="{ui:Tr 'Sauvegardes et journaux : '}" /><Run Text="{Binding DataFolder, Mode=OneWay}" Foreground="{StaticResource TextDim}" /></TextBlock>
                     <StackPanel Orientation="Horizontal">
-                        <Button Content="Exporter le journal des opérations" Command="{Binding ExportLogCommand}" />
-                        <Button Content="Ouvrir le dossier" Margin="10,0,0,0" Command="{Binding OpenDataFolderCommand}" />
+                        <Button Content="{ui:Tr 'Exporter le journal des opérations'}" Command="{Binding ExportLogCommand}" />
+                        <Button Content="{ui:Tr 'Ouvrir le dossier'}" Margin="10,0,0,0" Command="{Binding OpenDataFolderCommand}" />
                     </StackPanel>
                 </StackPanel>
             </Border>

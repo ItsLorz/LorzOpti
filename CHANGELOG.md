@@ -2,6 +2,32 @@
 
 Le texte de chaque version est repris dans la Release GitHub.
 
+## [2.4.0] - 2026-12-26
+
+**OptiLorz is now available in English.** Choose it in Safety & Settings.
+
+### Français et anglais
+- **Deux langues**, au choix dans Sécurité & Réglages. Une nouvelle installation suit la langue de Windows. Après une mise à jour, OptiLorz reste en français.
+
+### Conseils par jeu
+- **Les bons réglages, jeu par jeu** : cliquez sur un jeu du Mode Jeu pour voir quoi changer dans son menu, et pourquoi. Quinze jeux ont leur fiche, dont Valorant, Fortnite et Counter-Strike 2. Les autres reçoivent des conseils adaptés à votre PC.
+- **Prêt pour l'anti-triche ?** Pour les jeux qui l'exigent, OptiLorz indique si le démarrage sécurisé et la puce TPM sont actifs.
+- OptiLorz ne lit et ne modifie aucun fichier de jeu : vous faites les réglages vous-même.
+
+### Mettre à jour vos applications
+- **Depuis Mes Apps**, avec winget, l'outil officiel de Microsoft. Vous choisissez quoi mettre à jour. Les pilotes ne sont jamais proposés.
+- La recherche ne part que si vous la demandez. Elle contacte Microsoft et les éditeurs : OptiLorz ne se connecte donc plus seulement à GitHub.
+
+### Mode Jeu
+- **Une icône près de l'horloge**, dans les icônes cachées, tant que le Mode Jeu attend une partie. Elle indique le jeu en cours, ouvre OptiLorz ou met le Mode Jeu en pause.
+- **Bouton Reprendre** pour le relancer sans attendre le prochain démarrage.
+- **Plus léger** : environ deux fois moins de mémoire en attente.
+
+### Interface
+- Ouverture de la fenêtre, pages, panneaux et boutons plus fluides. Barres de défilement plus discrètes.
+- Raccourcis **Ctrl+1** à **Ctrl+4** pour changer d'onglet.
+- Les mesures en direct ralentissent quand la fenêtre n'est pas au premier plan, et la mémoire est rendue quand elle est réduite.
+
 ## [2.3.0] - 2026-12-26
 
 ### Températures sur l'Accueil

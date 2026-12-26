@@ -26,25 +26,25 @@ public static unsafe partial class PowerSchemes
 
     public static Guid GetActive()
     {
-        Check(PowerGetActiveScheme(0, out var ptr), "Lecture du profil actif");
+        Check(PowerGetActiveScheme(0, out var ptr), L.T("Lecture du profil actif"));
         try { return *ptr; }
         finally { LocalFree((nint)ptr); }
     }
 
-    public static void SetActive(Guid scheme) => Check(PowerSetActiveScheme(0, &scheme), "Activation du profil");
+    public static void SetActive(Guid scheme) => Check(PowerSetActiveScheme(0, &scheme), L.T("Activation du profil"));
 
     public static void Duplicate(Guid source, Guid destination)
     {
         var pointer = &destination;
-        Check(PowerDuplicateScheme(0, &source, &pointer), "Création du profil");
+        Check(PowerDuplicateScheme(0, &source, &pointer), L.T("Création du profil"));
     }
 
-    public static void Delete(Guid scheme) => Check(PowerDeleteScheme(0, &scheme), "Suppression du profil");
+    public static void Delete(Guid scheme) => Check(PowerDeleteScheme(0, &scheme), L.T("Suppression du profil"));
 
     public static void Rename(Guid scheme, string name, string description)
     {
-        fixed (char* n = name) Check(PowerWriteFriendlyName(0, &scheme, null, null, (byte*)n, (uint)(name.Length + 1) * 2), "Nom du profil");
-        fixed (char* d = description) Check(PowerWriteDescription(0, &scheme, null, null, (byte*)d, (uint)(description.Length + 1) * 2), "Description du profil");
+        fixed (char* n = name) Check(PowerWriteFriendlyName(0, &scheme, null, null, (byte*)n, (uint)(name.Length + 1) * 2), L.T("Nom du profil"));
+        fixed (char* d = description) Check(PowerWriteDescription(0, &scheme, null, null, (byte*)d, (uint)(description.Length + 1) * 2), L.T("Description du profil"));
     }
 
     public static string ReadName(Guid scheme)
@@ -76,11 +76,11 @@ public static unsafe partial class PowerSchemes
     }
 
     public static void Write(Guid scheme, Guid subgroup, Guid setting, bool ac, uint value) =>
-        Check(ac ? PowerWriteACValueIndex(0, &scheme, &subgroup, &setting, value) : PowerWriteDCValueIndex(0, &scheme, &subgroup, &setting, value), "Écriture d'un réglage");
+        Check(ac ? PowerWriteACValueIndex(0, &scheme, &subgroup, &setting, value) : PowerWriteDCValueIndex(0, &scheme, &subgroup, &setting, value), L.T("Écriture d'un réglage"));
 
     private static void Check(uint code, string operation)
     {
-        if (code != 0) throw new Win32Exception((int)code, $"{operation} : {new Win32Exception((int)code).Message}");
+        if (code != 0) throw new Win32Exception((int)code, L.Tf($"{operation} : {new Win32Exception((int)code).Message}"));
     }
 
     private const string Dll = "powrprof.dll";

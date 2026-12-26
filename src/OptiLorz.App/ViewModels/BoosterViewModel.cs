@@ -71,6 +71,10 @@ public sealed partial class BoosterViewModel : ObservableObject
 
     [ObservableProperty] public partial bool IsOn { get; set; }
     [ObservableProperty] public partial string StateText { get; set; } = "";
+    /// <summary>Le suivi des parties tourne en ce moment.</summary>
+    [ObservableProperty] public partial bool IsRunning { get; set; }
+    /// <summary>Activé, mais arrêté depuis son icône : un clic suffit à le relancer.</summary>
+    [ObservableProperty] public partial bool CanResume { get; set; }
     [ObservableProperty] public partial string? ConflictText { get; set; }
     [ObservableProperty] public partial string? ProfileText { get; set; }
     [ObservableProperty] public partial bool RaisePriority { get; set; }
@@ -86,14 +90,15 @@ public sealed partial class BoosterViewModel : ObservableObject
         IsOn = _app.Booster.IsEnabled;
         StateText = (IsOn, running) switch
         {
-            (true, true) => "Actif : il attend le lancement d'un jeu.",
-            (true, false) => "Activé, mais pas encore lancé. Il démarrera à la prochaine ouverture de session.",
-            (false, true) => "Arrêt en cours.",
-            _ => "Désactivé."
+            (true, true) => L.T("Actif : il attend le lancement d'un jeu. Son icône est près de l'horloge, dans les icônes cachées."),
+            (true, false) => L.T("En pause jusqu'à la prochaine ouverture de session."),
+            (false, true) => L.T("Arrêt en cours."),
+            _ => L.T("Désactivé.")
         };
+        (IsRunning, CanResume) = (IsOn && running, IsOn && !running);
         ConflictText = conflicts.Count == 0 ? null
-            : $"{string.Join(" et ", conflicts)} {(conflicts.Count > 1 ? "font" : "fait")} déjà ce travail sur ce PC. Gardez un seul outil : ils se gêneraient.";
-        ProfileText = SwitchPower && (await _app.Power.GetStateAsync()).OptiLorz is null ? "Le profil OptiLorz sera créé à l'activation du Game Booster." : null;
+            : L.Tf($"{string.Join(L.T(" et "), conflicts)} {(conflicts.Count > 1 ? L.T("font") : L.T("fait"))} déjà ce travail sur ce PC. Gardez un seul outil : ils se gêneraient.");
+        ProfileText = SwitchPower && (await _app.Power.GetStateAsync()).OptiLorz is null ? L.T("Le profil OptiLorz sera créé à l'activation du Game Booster.") : null;
         IsIncomplete = IsOn && (!_app.Booster.IsFor(Environment.ProcessPath!) || !await _app.GameMode.IsCompleteAsync(SwitchPower));
         await RefreshClosableAsync();
         HasNvidia = nvidia;
@@ -130,7 +135,7 @@ public sealed partial class BoosterViewModel : ObservableObject
     [RelayCommand]
     private void AddClosable()
     {
-        var dialog = new OpenFileDialog { Title = "Choisir le programme à fermer pendant vos parties", Filter = "Programme (*.exe)|*.exe", CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = L.T("Choisir le programme à fermer pendant vos parties"), Filter = L.T("Programme (*.exe)|*.exe"), CheckFileExists = true };
         if (dialog.ShowDialog() != true) return;
         if (BackgroundPolicy.RefuseCloseReason(dialog.FileName) is { } reason) { Shell.Notify(reason, ToastKind.Error); return; }
         if (Closable.FirstOrDefault(a => BackgroundPolicy.SameProgram(a.Path, dialog.FileName)) is { } known) { known.IsOn = true; return; }
@@ -154,11 +159,20 @@ public sealed partial class BoosterViewModel : ObservableObject
     }
 
     [RelayCommand]
+    private async Task ResumeAsync()
+    {
+        var result = _app.Booster.Start(Environment.ProcessPath!);
+        if (!result.Success) Shell.Notify(result);
+        for (var i = 0; i < 20 && !GameBoosterHost.IsRunning; i++) await Task.Delay(150);
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
     private async Task ToggleAsync()
     {
         if (_app.Booster.IsEnabled)
         {
-            Shell.Notify(await Shell.TrackAsync("Arrêt en cours", _app.GameMode.DisableAsync));
+            Shell.Notify(await Shell.TrackAsync(L.T("Arrêt en cours"), _app.GameMode.DisableAsync));
             Shell.NotifySystemChanged();
             return;
         }
@@ -171,24 +185,24 @@ public sealed partial class BoosterViewModel : ObservableObject
     {
         var settings = await _app.GameMode.PrepareAsync();
         var signOut = settings.Any(p => OptimizationCatalog.Find(p.SourceId)?.Restart == RestartNeed.SignOut);
-        var during = new[] { RaisePriority ? "priorité Haute" : null, SwitchPower ? "profil OptiLorz" : null, CalmBackground ? "programmes gourmands freinés" : null }.OfType<string>().DefaultIfEmpty("aucune action choisie");
+        var during = new[] { RaisePriority ? L.T("priorité Haute") : null, SwitchPower ? L.T("profil OptiLorz") : null, CalmBackground ? L.T("programmes gourmands freinés") : null }.OfType<string>().DefaultIfEmpty(L.T("aucune action choisie"));
         var (confirmed, point) = await Shell.AskAsync(new()
         {
-            Title = "Booster automatiquement vos jeux ?", ConfirmText = "Activer", OfferRestorePoint = true, HideDetails = true,
-            Message = "OptiLorz règle Windows pour le jeu, puis attend vos parties en arrière-plan, sans fenêtre ni droits administrateur. Pendant un jeu, il lui donne la priorité et freine les programmes trop gourmands, jusqu'à ce que vous quittiez. Désactiver l'interrupteur remet vos réglages d'avant. Gardez OptiLorz.exe sur ce PC."
-                + (signOut ? " Le réglage de la souris prend effet à la prochaine ouverture de session." : "")
+            Title = L.T("Booster automatiquement vos jeux ?"), ConfirmText = L.T("Activer"), OfferRestorePoint = true, HideDetails = true,
+            Message = L.T("OptiLorz règle Windows pour le jeu, puis attend vos parties en arrière-plan, sans fenêtre ni droits administrateur. Pendant un jeu, il lui donne la priorité et freine les programmes trop gourmands, jusqu'à ce que vous quittiez. Désactiver l'interrupteur remet vos réglages d'avant. Gardez OptiLorz.exe sur ce PC.")
+                + (signOut ? L.T(" Le réglage de la souris prend effet à la prochaine ouverture de session.") : "")
                 + (ConflictText is { } conflict ? " " + conflict : ""),
             Lines =
             [
-                .. settings.SelectMany(p => p.Writes.Select(w => new DialogLine($"{p.Title} : {Labels.LowerFirst(w.Label)}", w.CurrentText, w.DesiredText, w.Target.Display))),
-                new("Game Booster à l'ouverture de session", "Désactivé", "Activé"),
-                new("Pendant un jeu de la liste", "Réglages habituels", string.Join(", ", during)),
-                new("À la fermeture du jeu", "–", "Retour à l'état initial")
+                .. settings.SelectMany(p => p.Writes.Select(w => new DialogLine(L.Tf($"{p.Title} : {Labels.LowerFirst(w.Label)}"), w.CurrentText, w.DesiredText, w.Target.Display))),
+                new(L.T("Game Booster à l'ouverture de session"), L.T("Désactivé"), L.T("Activé")),
+                new(L.T("Pendant un jeu de la liste"), L.T("Réglages habituels"), string.Join(", ", during)),
+                new(L.T("À la fermeture du jeu"), "–", L.T("Retour à l'état initial"))
             ]
         });
         if (!confirmed) return;
         if (point && !await Shell.PreparePointAsync()) return;
-        var result = await Shell.TrackAsync("Activation en cours", () => _app.GameMode.EnableAsync(settings, SwitchPower, Environment.ProcessPath!));
+        var result = await Shell.TrackAsync(L.T("Activation en cours"), () => _app.GameMode.EnableAsync(settings, SwitchPower, Environment.ProcessPath!));
         Shell.Notify(result);
         // Le processus met un instant à se déclarer actif.
         for (var i = 0; i < 20 && !GameBoosterHost.IsRunning; i++) await Task.Delay(150);
@@ -197,7 +211,7 @@ public sealed partial class BoosterViewModel : ObservableObject
 
     private string? PickGame(string title)
     {
-        var dialog = new OpenFileDialog { Title = title, Filter = "Programme (*.exe)|*.exe", CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = title, Filter = L.T("Programme (*.exe)|*.exe"), CheckFileExists = true };
         if (dialog.ShowDialog() != true) return null;
         if (GameCatalog.RefuseReason(dialog.FileName) is not { } reason) return dialog.FileName;
         Shell.Notify(reason, ToastKind.Error);
@@ -207,11 +221,11 @@ public sealed partial class BoosterViewModel : ObservableObject
     [RelayCommand]
     private void AddGame()
     {
-        if (PickGame("Choisir l'exécutable du jeu") is not { } file) return;
-        if (Settings.BoosterGames.Contains(file, StringComparer.OrdinalIgnoreCase)) { Shell.Notify("Ce jeu est déjà dans votre liste."); return; }
+        if (PickGame(L.T("Choisir l'exécutable du jeu")) is not { } file) return;
+        if (Settings.BoosterGames.Contains(file, StringComparer.OrdinalIgnoreCase)) { Shell.Notify(L.T("Ce jeu est déjà dans votre liste.")); return; }
         Save(() => Settings.BoosterGames.Add(file));
         Added.Add(new(file));
-        Shell.Notify($"{Path.GetFileNameWithoutExtension(file)} est ajouté.", ToastKind.Success);
+        Shell.Notify(L.Tf($"{Path.GetFileNameWithoutExtension(file)} est ajouté."), ToastKind.Success);
     }
 
     [RelayCommand]
@@ -224,20 +238,20 @@ public sealed partial class BoosterViewModel : ObservableObject
     [RelayCommand]
     private async Task AddNvidiaAsync()
     {
-        if (PickGame("Choisir le jeu à régler") is not { } file) return;
+        if (PickGame(L.T("Choisir le jeu à régler")) is not { } file) return;
         var state = await Task.Run(() => _app.Nvidia.Find(file));
-        if (state is null) { Shell.Notify("Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le d'abord dans le Panneau de configuration NVIDIA.", ToastKind.Error); return; }
+        if (state is null) { Shell.Notify(L.T("Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le d'abord dans le Panneau de configuration NVIDIA."), ToastKind.Error); return; }
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = $"Alimentation maximale pour {state.Name}", ConfirmText = "Appliquer", RequireRestorePoint = true,
-            Message = "La carte graphique garde ses fréquences normales les plus élevées pendant ce jeu, sans surcadençage. Utile seulement si le jeu saccade en scène calme. Consommation et chaleur augmentent.",
-            Consent = "J'accepte de modifier ce réglage du pilote NVIDIA.",
-            Lines = [new("Mode de gestion de l'alimentation", state.PowerMode is null ? "Valeur NVIDIA" : $"Valeur {state.PowerMode}", "Performances maximales", state.Name)]
+            Title = L.Tf($"Alimentation maximale pour {state.Name}"), ConfirmText = L.T("Appliquer"), RequireRestorePoint = true,
+            Message = L.T("La carte graphique garde ses fréquences normales les plus élevées pendant ce jeu, sans surcadençage. Utile seulement si le jeu saccade en scène calme. Consommation et chaleur augmentent."),
+            Consent = L.T("J'accepte de modifier ce réglage du pilote NVIDIA."),
+            Lines = [new(L.T("Mode de gestion de l'alimentation"), state.PowerMode is null ? L.T("Valeur NVIDIA") : L.Tf($"Valeur {state.PowerMode}"), L.T("Performances maximales"), state.Name)]
         });
         if (!confirmed) return;
-        Shell.Notify(await Shell.TrackAsync("Réglage du pilote NVIDIA", () => _app.Coordinator.SetNvidiaPowerAsync(file, state.Name)));
+        Shell.Notify(await Shell.TrackAsync(L.T("Réglage du pilote NVIDIA"), () => _app.Coordinator.SetNvidiaPowerAsync(file, state.Name)));
         Shell.NotifySystemChanged();
     }
 
-    [RelayCommand] private Task RestoreNvidiaAsync(ChangeRecord record) => Shell.RestoreAsync([record], "Rétablir l'alimentation du GPU");
+    [RelayCommand] private Task RestoreNvidiaAsync(ChangeRecord record) => Shell.RestoreAsync([record], L.T("Rétablir l'alimentation du GPU"));
 }

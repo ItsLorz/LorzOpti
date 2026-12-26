@@ -11,20 +11,20 @@ public sealed record CpuProfile(CpuFamily Family, bool IsHybrid)
 
     public string Label => Family switch
     {
-        CpuFamily.IntelHybrid => "Intel hybride (cœurs P et E)",
+        CpuFamily.IntelHybrid => L.T("Intel hybride (cœurs P et E)"),
         CpuFamily.IntelClassic => "Intel",
-        CpuFamily.RyzenX3DDual => "AMD Ryzen X3D à deux blocs de cœurs",
+        CpuFamily.RyzenX3DDual => L.T("AMD Ryzen X3D à deux blocs de cœurs"),
         CpuFamily.RyzenX3D => "AMD Ryzen X3D",
-        CpuFamily.RyzenHybrid => "AMD Ryzen hybride",
+        CpuFamily.RyzenHybrid => L.T("AMD Ryzen hybride"),
         CpuFamily.Ryzen => "AMD Ryzen",
-        _ => "Processeur générique"
+        _ => L.T("Processeur générique")
     };
 
     public string Strategy => Family switch
     {
-        CpuFamily.IntelHybrid or CpuFamily.RyzenHybrid => "Réactivité maximale sur les deux types de cœurs. Windows garde la répartition des programmes.",
-        CpuFamily.RyzenX3DDual => "Réactivité maximale, sans toucher à la mise en sommeil des cœurs : Windows et AMD dirigent les jeux vers le bloc au grand cache.",
-        _ => "Cœurs éveillés et réactivité maximale sur secteur."
+        CpuFamily.IntelHybrid or CpuFamily.RyzenHybrid => L.T("Réactivité maximale sur les deux types de cœurs. Windows garde la répartition des programmes."),
+        CpuFamily.RyzenX3DDual => L.T("Réactivité maximale, sans toucher à la mise en sommeil des cœurs : Windows et AMD dirigent les jeux vers le bloc au grand cache."),
+        _ => L.T("Cœurs éveillés et réactivité maximale sur secteur.")
     };
 
     public static CpuProfile Detect(string manufacturer, string name, CpuTopology topology)

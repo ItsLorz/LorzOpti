@@ -13,7 +13,7 @@ public static class BrokerPolicy
         reason = "";
         if (write.Target.Root != RegistryRoot.LocalMachine)
         {
-            reason = "Seules les valeurs HKLM passent par le processus élevé.";
+            reason = L.T("Seules les valeurs HKLM passent par le processus élevé.");
             return false;
         }
 
@@ -22,7 +22,7 @@ public static class BrokerPolicy
         {
             if (write.Value is null) return true;
             if (write.Value.AsInt() is { } v && catalog.AdminAllowed?.Contains(v) == true) return true;
-            reason = $"Valeur refusée pour {write.Target.Display}.";
+            reason = L.Tf($"Valeur refusée pour {write.Target.Display}.");
             return false;
         }
 
@@ -30,15 +30,15 @@ public static class BrokerPolicy
         {
             if (!startupEntryExists(write.Target))
             {
-                reason = "Aucun programme de démarrage ne correspond à cette valeur.";
+                reason = L.T("Aucun programme de démarrage ne correspond à cette valeur.");
                 return false;
             }
             if (write.Value is null || write.Value.AsBytes() is { Length: 12 }) return true;
-            reason = "Format de valeur de démarrage invalide.";
+            reason = L.T("Format de valeur de démarrage invalide.");
             return false;
         }
 
-        reason = $"Emplacement non autorisé : {write.Target.Display}.";
+        reason = L.Tf($"Emplacement non autorisé : {write.Target.Display}.");
         return false;
     }
 

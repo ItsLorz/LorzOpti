@@ -14,9 +14,12 @@ namespace OptiLorz.Infrastructure;
 
 public sealed class AppPaths
 {
+    public const string SettingsName = "parametres.json";
+    public static string DefaultRoot => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OptiLorz");
+
     public AppPaths(string? root = null)
     {
-        Root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OptiLorz");
+        Root = root ?? DefaultRoot;
         Logs = Path.Combine(Root, "Logs");
         Backups = Path.Combine(Root, "Backups");
         Directory.CreateDirectory(Logs);
@@ -33,7 +36,7 @@ public sealed class AppPaths
     public string BoosterStateFile => Path.Combine(Root, "game_booster_state.json");
     public string LastGameFile => Path.Combine(Root, "derniere-partie.json");
     public string Updates => Path.Combine(Root, "Updates");
-    public string SettingsFile => Path.Combine(Root, "parametres.json");
+    public string SettingsFile => Path.Combine(Root, SettingsName);
 }
 
 public sealed class FileLog : IAppLog
@@ -158,14 +161,14 @@ public sealed class RegistryStore : IRegistryStore
             RegistryValueKind.String => RegistryValue.Text((string)value),
             RegistryValueKind.ExpandString => new(RegistryDataType.ExpandString, (string)value),
             RegistryValueKind.Binary => RegistryValue.Bytes((byte[])value),
-            var kind => throw new NotSupportedException($"Le type {kind} de {target.Display} ne peut pas être sauvegardé.")
+            var kind => throw new NotSupportedException(L.Tf($"Le type {kind} de {target.Display} ne peut pas être sauvegardé."))
         };
     }
 
     public void Write(RegistryTarget target, RegistryValue value)
     {
         using var root = Open(target.Root);
-        using var key = root.CreateSubKey(target.Path, writable: true) ?? throw new IOException($"Impossible d'ouvrir {target.Display}.");
+        using var key = root.CreateSubKey(target.Path, writable: true) ?? throw new IOException(L.Tf($"Impossible d'ouvrir {target.Display}."));
         switch (value.Type)
         {
             case RegistryDataType.DWord: key.SetValue(target.Name, int.Parse(value.Data, System.Globalization.CultureInfo.InvariantCulture), RegistryValueKind.DWord); break;

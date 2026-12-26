@@ -10,7 +10,7 @@ public sealed class PowerStartupService(IRegistryStore registry, JournalService 
     public const string Argument = "--mode-performance";
     public const string SourceId = "power-startup";
 
-    private readonly LogonEntry _entry = new(registry, journal, coordinator, log, "OptiLorz Performance", Argument, SourceId, "Mode performance au démarrage", "Alimentation");
+    private readonly LogonEntry _entry = new(registry, journal, coordinator, log, "OptiLorz Performance", Argument, SourceId, L.T("Mode performance au démarrage"), L.T("Alimentation"));
 
     public bool IsEnabled => _entry.IsEnabled;
     public Task<OperationResult> EnableAsync(string exe) => _entry.EnableAsync(exe);

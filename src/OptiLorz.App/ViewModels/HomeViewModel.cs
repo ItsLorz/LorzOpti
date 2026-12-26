@@ -15,7 +15,7 @@ public sealed partial class HomeViewModel : PageViewModel
     private DateTime _junkDate;
     private bool _isOpen;
 
-    public HomeViewModel(AppServices app) : base(app, "home", "Accueil", "\uE80F")
+    public HomeViewModel(AppServices app) : base(app, "home", L.T("Accueil"), "\uE80F")
     {
         Heat = new(app);
         Shell.SystemChanged += () => { if (_isOpen && !IsBusy) _ = CheckAsync(); };
@@ -27,15 +27,15 @@ public sealed partial class HomeViewModel : PageViewModel
     /// <summary>Nombre au centre de l'anneau. NaN tant que rien n'a été mesuré.</summary>
     [ObservableProperty] public partial double GaugeNumber { get; set; } = double.NaN;
     [ObservableProperty] public partial string GaugeCaption { get; set; } = "";
-    [ObservableProperty] public partial string Headline { get; set; } = "Vérification de votre PC";
-    [ObservableProperty] public partial string Detail { get; set; } = "Quelques secondes. Rien n'est modifié.";
+    [ObservableProperty] public partial string Headline { get; set; } = L.T("Vérification de votre PC");
+    [ObservableProperty] public partial string Detail { get; set; } = L.T("Quelques secondes. Rien n'est modifié.");
     /// <summary>Vrai si l'optimisation a quelque chose à appliquer.</summary>
     [ObservableProperty] public partial bool CanImprove { get; set; } = true;
     [ObservableProperty] public partial bool IsReady { get; set; }
     /// <summary>Point qu'OptiLorz ne règle pas lui-même, mais que l'utilisateur doit connaître.</summary>
     [ObservableProperty] public partial string? Alert { get; set; }
 
-    [ObservableProperty] public partial string JunkText { get; set; } = "Recherche en cours";
+    [ObservableProperty] public partial string JunkText { get; set; } = L.T("Recherche en cours");
     [ObservableProperty, NotifyCanExecuteChangedFor(nameof(CleanCommand))] public partial bool HasJunk { get; set; }
 
     public override async Task OnOpenedAsync()
@@ -60,7 +60,7 @@ public sealed partial class HomeViewModel : PageViewModel
     [RelayCommand]
     private Task CheckAsync() => RunAsync(async () =>
     {
-        (IsReady, Headline, Detail, GaugeCaption) = (false, "Vérification de votre PC", "Quelques secondes. Rien n'est modifié.", "");
+        (IsReady, Headline, Detail, GaugeCaption) = (false, L.T("Vérification de votre PC"), L.T("Quelques secondes. Rien n'est modifié."), "");
         GaugeNumber = double.NaN;
         var progress = new Progress<(double Percent, string Step)>(p => { if (!IsReady && IsBusy) Gauge = p.Percent; });
         var result = await App.Analysis.RunAsync(progress);
@@ -75,13 +75,13 @@ public sealed partial class HomeViewModel : PageViewModel
         IsReady = true; // les rapports de progression tardifs ne doivent plus écrire dans l'anneau
         Gauge = r.Score.Score ?? 0;
         GaugeNumber = r.Score.Score ?? double.NaN;
-        GaugeCaption = r.Score.Score is null ? "Score indisponible" : "sur 100";
+        GaugeCaption = r.Score.Score is null ? L.T("Score indisponible") : L.T("sur 100");
         var n = _plan.Items.Count(i => i.SelectedByDefault);
         CanImprove = n > 0;
-        Headline = n > 0 ? "Votre PC peut être plus rapide" : "Votre PC est optimisé";
-        Detail = n > 0 ? Format.Count(n, "amélioration sûre est prête.", "améliorations sûres sont prêtes.") : "Tout est déjà en place. Vous n'avez rien à faire.";
-        Alert = r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false) ? "Une protection de Windows est désactivée"
-            : r.System.Windows.RebootPending == true ? "Windows attend un redémarrage" : null;
+        Headline = n > 0 ? L.T("Votre PC peut être plus rapide") : L.T("Votre PC est optimisé");
+        Detail = n > 0 ? Format.Count(n, L.T("amélioration sûre est prête."), L.T("améliorations sûres sont prêtes.")) : L.T("Tout est déjà en place. Vous n'avez rien à faire.");
+        Alert = r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false) ? L.T("Une protection de Windows est désactivée")
+            : r.System.Windows.RebootPending == true ? L.T("Windows attend un redémarrage") : null;
     }
 
     // --- Optimisation
@@ -114,18 +114,18 @@ public sealed partial class HomeViewModel : PageViewModel
     {
         try
         {
-            JunkText = "Recherche en cours";
+            JunkText = L.T("Recherche en cours");
             // Seulement ce qui est sans conséquence : ni corbeille, ni navigateurs, ni jeux, ni dossiers de Windows.
             _junk = (await App.Cleanup.ScanAsync()).Where(c => c is { SelectedByDefault: true, RequiresAdmin: false, BlockedReason: null, NeedsElevatedScan: false, IsRecycleBin: false, ItemCount: > 0 }).ToList();
             _junkDate = DateTime.Now;
             var size = _junk.Sum(c => c.TotalBytes);
             HasJunk = size >= 1L << 20;
-            JunkText = HasJunk ? $"{Format.Bytes(size)} à libérer" : "Rien à nettoyer";
+            JunkText = HasJunk ? L.Tf($"{Format.Bytes(size)} à libérer") : L.T("Rien à nettoyer");
         }
         catch (Exception e)
         {
             App.Log.Error("Recherche des fichiers inutiles impossible", e);
-            (HasJunk, JunkText) = (false, "Recherche impossible");
+            (HasJunk, JunkText) = (false, L.T("Recherche impossible"));
         }
     }
 
@@ -136,22 +136,22 @@ public sealed partial class HomeViewModel : PageViewModel
         // Une suppression ne s'annule pas : c'est la seule action de l'accueil qui demande une confirmation.
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = $"Libérer {Format.Bytes(chosen.Sum(c => c.TotalBytes))} ?", ConfirmText = "Nettoyer", HideDetails = true,
-            Message = "Seuls des fichiers temporaires et des rapports d'erreurs seront supprimés, définitivement. Vos documents, photos, téléchargements et jeux ne sont pas concernés.",
+            Title = L.Tf($"Libérer {Format.Bytes(chosen.Sum(c => c.TotalBytes))} ?"), ConfirmText = L.T("Nettoyer"), HideDetails = true,
+            Message = L.T("Seuls des fichiers temporaires et des rapports d'erreurs seront supprimés, définitivement. Vos documents, photos, téléchargements et jeux ne sont pas concernés."),
             Files = chosen.SelectMany(c => c.Files).OrderByDescending(f => f.SizeBytes).ToList()
         });
         if (!confirmed) return;
         HasJunk = false;
-        Shell.Working = JunkText = "Nettoyage en cours";
+        Shell.Working = JunkText = L.T("Nettoyage en cours");
         CleanupResult done;
         try { done = await App.Cleanup.CleanAsync(chosen, new Progress<double>()); }
         finally { Shell.Working = null; }
         await ScanJunkAsync();
         if (done.Warning is { } warning) Shell.Notify(warning, ToastKind.Error);
-        if (done.Deleted == 0) { Shell.Notify("Ces fichiers sont utilisés en ce moment. Réessayez plus tard."); return; }
+        if (done.Deleted == 0) { Shell.Notify(L.T("Ces fichiers sont utilisés en ce moment. Réessayez plus tard.")); return; }
         HasJunk = false;
-        JunkText = $"{Format.Bytes(done.FreedBytes)} libérés";
-        Shell.Notify($"{Format.Bytes(done.FreedBytes)} libérés.", ToastKind.Success);
+        JunkText = L.Tf($"{Format.Bytes(done.FreedBytes)} libérés");
+        Shell.Notify(L.Tf($"{Format.Bytes(done.FreedBytes)} libérés."), ToastKind.Success);
         Sounds.Success();
     });
 }

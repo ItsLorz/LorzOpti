@@ -14,15 +14,27 @@ public sealed class SettingsService
         _path = paths.SettingsFile;
         _log = log;
         Current = JsonStore.Load<AppSettings>(_path, out var damaged) ?? new();
+        Current.Language ??= L.Language;
         if (damaged) log.Warn("Paramètres illisibles : valeurs par défaut utilisées.");
     }
 
     public AppSettings Current { get; }
 
+    /// <summary>
+    /// À appeler avant d'afficher le moindre texte. Une installation déjà en service reste en français, la seule langue des versions
+    /// précédentes ; une nouvelle suit la langue de Windows.
+    /// </summary>
+    public static void UseLanguage(string? file = null)
+    {
+        file ??= Path.Combine(AppPaths.DefaultRoot, AppPaths.SettingsName);
+        try { L.Start(File.Exists(file) ? JsonStore.Load<AppSettings>(file, out _)?.Language ?? L.French : null); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { L.Start(null); }
+    }
+
     public void Save()
     {
         try { JsonStore.Save(_path, Current); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _log.Error("Enregistrement des paramètres impossible", e); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { _log.Error(L.T("Enregistrement des paramètres impossible"), e); }
     }
 
     public bool HasRecentRestorePoint => Current.LastRestorePoint is { } d && DateTimeOffset.Now - d < TimeSpan.FromHours(24);
@@ -81,7 +93,7 @@ public sealed class JournalService
                 JsonStore.Save(_path, _records);
                 var check = JsonStore.Load<List<ChangeRecord>>(_path, out _);
                 if (check is null || !added.All(a => check.Any(c => c.Id == a.Id && c.Registry.SequenceEqual(a.Registry, SameItem) && c.Task == a.Task && c.Nvidia == a.Nvidia)))
-                    throw new IOException("La sauvegarde relue ne correspond pas aux valeurs enregistrées.");
+                    throw new IOException(L.T("La sauvegarde relue ne correspond pas aux valeurs enregistrées."));
             }
             catch
             {

@@ -97,10 +97,10 @@ public static class GameCatalog
     public static string? RefuseReason(string path)
     {
         var name = Path.GetFileName(path);
-        if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return "Choisissez le fichier .exe du jeu.";
-        if (NeverGames.Contains(name)) return "Ce programme n'est pas un jeu.";
+        if (!name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return L.T("Choisissez le fichier .exe du jeu.");
+        if (NeverGames.Contains(name)) return L.T("Ce programme n'est pas un jeu.");
         var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\";
-        return path.StartsWith(windows, StringComparison.OrdinalIgnoreCase) ? "Ce programme fait partie de Windows." : null;
+        return path.StartsWith(windows, StringComparison.OrdinalIgnoreCase) ? L.T("Ce programme fait partie de Windows.") : null;
     }
 
     /// <summary>Nom du jeu si cet exécutable doit être pris en charge, sinon null.</summary>

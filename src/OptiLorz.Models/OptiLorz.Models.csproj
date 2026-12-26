@@ -1,2 +1,5 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <EmbeddedResource Include="Langues\anglais.txt" LogicalName="anglais.txt" />
+  </ItemGroup>
 </Project>

@@ -18,13 +18,13 @@ public static class VolumeTools
     /// <summary>Exécuté par le processus administrateur, qui vérifie lui-même qu'il s'agit d'un SSD.</summary>
     public static OperationResult Trim(char letter)
     {
-        if (!char.IsAsciiLetter(letter)) return OperationResult.Fail("Volume invalide.");
-        if (KindOf(letter) is not (DiskKind.Ssd or DiskKind.Nvme)) return OperationResult.Fail("Ce volume n'est pas reconnu comme un SSD : aucune action.");
+        if (!char.IsAsciiLetter(letter)) return OperationResult.Fail(L.T("Volume invalide."));
+        if (KindOf(letter) is not (DiskKind.Ssd or DiskKind.Nvme)) return OperationResult.Fail(L.T("Ce volume n'est pas reconnu comme un SSD : aucune action."));
         // /L : optimisation TRIM uniquement.
         using var process = Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "defrag.exe"), $"{letter}: /L") { CreateNoWindow = true, UseShellExecute = false });
-        if (process is null) return OperationResult.Fail("L'outil de Windows n'a pas démarré.");
+        if (process is null) return OperationResult.Fail(L.T("L'outil de Windows n'a pas démarré."));
         // En cas de dépassement, Windows termine son travail seul : l'interrompre n'apporterait rien.
-        if (!process.WaitForExit(TimeSpan.FromMinutes(4))) return OperationResult.Ok($"Optimisation du SSD {letter}: en cours dans Windows.");
-        return process.ExitCode == 0 ? OperationResult.Ok($"SSD {letter}: optimisé.") : OperationResult.Fail($"Windows n'a pas pu optimiser ce SSD (code {process.ExitCode}).");
+        if (!process.WaitForExit(TimeSpan.FromMinutes(4))) return OperationResult.Ok(L.Tf($"Optimisation du SSD {letter}: en cours dans Windows."));
+        return process.ExitCode == 0 ? OperationResult.Ok(L.Tf($"SSD {letter}: optimisé.")) : OperationResult.Fail(L.Tf($"Windows n'a pas pu optimiser ce SSD (code {process.ExitCode})."));
     }
 }

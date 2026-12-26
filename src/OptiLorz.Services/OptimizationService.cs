@@ -17,16 +17,16 @@ public sealed class OptimizationService(DiagnosticsService diagnostics, IRegistr
     {
         try
         {
-            if (d.Unsupported(context, registry) is { } reason) return new(d, OptimizationState.Unsupported, false, "Non pris en charge", reason);
+            if (d.Unsupported(context, registry) is { } reason) return new(d, OptimizationState.Unsupported, false, L.T("Non pris en charge"), reason);
             var values = d.Writes.Select(w => (Write: w, Value: registry.Read(w.Target))).ToList();
             var applied = values.All(x => x.Write.IsSatisfied(x.Value));
-            var text = string.Join(", ", values.Select(x => $"{x.Write.Label} : {x.Write.Describe(x.Value)}"));
+            var text = string.Join(", ", values.Select(x => L.Tf($"{x.Write.Label} : {x.Write.Describe(x.Value)}")));
             return new(d, applied ? OptimizationState.Applied : OptimizationState.NotApplied, !applied && d.Recommended(context), text, null);
         }
         catch (Exception e)
         {
             log.Error($"État illisible : {d.Id}", e);
-            return new(d, OptimizationState.Unknown, false, "État illisible", "La valeur actuelle ne peut pas être sauvegardée : modification bloquée.");
+            return new(d, OptimizationState.Unknown, false, L.T("État illisible"), L.T("La valeur actuelle ne peut pas être sauvegardée : modification bloquée."));
         }
     }
 

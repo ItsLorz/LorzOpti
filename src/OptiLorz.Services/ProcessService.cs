@@ -11,28 +11,28 @@ public sealed class ProcessService(IAppLog log)
 {
     private static readonly Dictionary<string, (string Category, string? Advice)> Known = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["chrome"] = ("Navigateur", "Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire."),
-        ["msedge"] = ("Navigateur", "Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire."),
-        ["firefox"] = ("Navigateur", "Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire."),
-        ["opera"] = ("Navigateur", "Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire."),
-        ["brave"] = ("Navigateur", "Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire."),
-        ["discord"] = ("Communication", "Désactivez la superposition en jeu dans Discord si vous ne l'utilisez pas."),
-        ["teams"] = ("Communication", "À fermer pendant le jeu si vous n'attendez pas d'appel."),
-        ["ms-teams"] = ("Communication", "À fermer pendant le jeu si vous n'attendez pas d'appel."),
-        ["spotify"] = ("Multimédia", "Léger, sauf avec l'accélération matérielle sur un GPU déjà saturé."),
-        ["obs64"] = ("Capture", "L'enregistrement utilise l'encodeur vidéo. À fermer si vous ne filmez pas."),
-        ["steam"] = ("Lanceur de jeux", "Suspendez les téléchargements pendant une partie."),
-        ["steamwebhelper"] = ("Lanceur de jeux", "Interface de Steam. Le mode « petite fenêtre » la rend plus légère."),
-        ["epicgameslauncher"] = ("Lanceur de jeux", "Peut être fermé une fois le jeu lancé."),
-        ["wallpaper32"] = ("Personnalisation", "Réglez Wallpaper Engine sur « Pause » lorsqu'un jeu est en plein écran."),
-        ["wallpaper64"] = ("Personnalisation", "Réglez Wallpaper Engine sur « Pause » lorsqu'un jeu est en plein écran."),
-        ["onedrive"] = ("Synchronisation", "La synchronisation peut être suspendue depuis l'icône OneDrive."),
-        ["qbittorrent"] = ("Téléchargement", "Un téléchargement actif augmente la latence réseau."),
-        ["msmpeng"] = ("Sécurité", "Antivirus de Windows : à conserver. Une analyse en cours explique une charge passagère."),
-        ["searchindexer"] = ("Windows", "Indexation de la recherche : la charge retombe d'elle-même."),
-        ["tiworker"] = ("Windows", "Installation de mises à jour : laissez-la se terminer."),
-        ["dwm"] = ("Windows", "Affichage du bureau : indispensable."),
-        ["explorer"] = ("Windows", "Bureau et barre des tâches : indispensable.")
+        ["chrome"] = (L.T("Navigateur"), L.T("Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire.")),
+        ["msedge"] = (L.T("Navigateur"), L.T("Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire.")),
+        ["firefox"] = (L.T("Navigateur"), L.T("Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire.")),
+        ["opera"] = (L.T("Navigateur"), L.T("Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire.")),
+        ["brave"] = (L.T("Navigateur"), L.T("Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire.")),
+        ["discord"] = ("Communication", L.T("Désactivez la superposition en jeu dans Discord si vous ne l'utilisez pas.")),
+        ["teams"] = ("Communication", L.T("À fermer pendant le jeu si vous n'attendez pas d'appel.")),
+        ["ms-teams"] = ("Communication", L.T("À fermer pendant le jeu si vous n'attendez pas d'appel.")),
+        ["spotify"] = (L.T("Multimédia"), L.T("Léger, sauf avec l'accélération matérielle sur un GPU déjà saturé.")),
+        ["obs64"] = ("Capture", L.T("L'enregistrement utilise l'encodeur vidéo. À fermer si vous ne filmez pas.")),
+        ["steam"] = (L.T("Lanceur de jeux"), L.T("Suspendez les téléchargements pendant une partie.")),
+        ["steamwebhelper"] = (L.T("Lanceur de jeux"), L.T("Interface de Steam. Le mode « petite fenêtre » la rend plus légère.")),
+        ["epicgameslauncher"] = (L.T("Lanceur de jeux"), L.T("Peut être fermé une fois le jeu lancé.")),
+        ["wallpaper32"] = (L.T("Personnalisation"), L.T("Réglez Wallpaper Engine sur « Pause » lorsqu'un jeu est en plein écran.")),
+        ["wallpaper64"] = (L.T("Personnalisation"), L.T("Réglez Wallpaper Engine sur « Pause » lorsqu'un jeu est en plein écran.")),
+        ["onedrive"] = (L.T("Synchronisation"), L.T("La synchronisation peut être suspendue depuis l'icône OneDrive.")),
+        ["qbittorrent"] = (L.T("Téléchargement"), L.T("Un téléchargement actif augmente la latence réseau.")),
+        ["msmpeng"] = (L.T("Sécurité"), L.T("Antivirus de Windows : à conserver. Une analyse en cours explique une charge passagère.")),
+        ["searchindexer"] = ("Windows", L.T("Indexation de la recherche : la charge retombe d'elle-même.")),
+        ["tiworker"] = ("Windows", L.T("Installation de mises à jour : laissez-la se terminer.")),
+        ["dwm"] = ("Windows", L.T("Affichage du bureau : indispensable.")),
+        ["explorer"] = ("Windows", L.T("Bureau et barre des tâches : indispensable."))
     };
 
     private static readonly HashSet<string> NeverClose = new(StringComparer.OrdinalIgnoreCase)
@@ -77,7 +77,7 @@ public sealed class ProcessService(IAppLog log)
                     }
                 }
                 if (count == 0) continue;
-                var (category, advice) = Known.TryGetValue(group.Key, out var k) ? k : (NeverClose.Contains(group.Key) ? "Windows" : "Autre", null);
+                var (category, advice) = Known.TryGetValue(group.Key, out var k) ? k : (NeverClose.Contains(group.Key) ? "Windows" : L.T("Autre"), null);
                 rows.Add(new(group.Key, string.IsNullOrWhiteSpace(description) ? group.Key : description.Trim(), count, cpu is { } c ? Math.Min(c, 100) : null, memory, category, advice,
                     hasWindow && !NeverClose.Contains(group.Key)));
             }
@@ -90,7 +90,7 @@ public sealed class ProcessService(IAppLog log)
     /// <summary>Demande une fermeture normale, comme un clic sur la croix : le programme peut proposer d'enregistrer.</summary>
     public async Task<OperationResult> RequestCloseAsync(string name)
     {
-        if (NeverClose.Contains(name)) return OperationResult.Fail("Ce processus est nécessaire à Windows.");
+        if (NeverClose.Contains(name)) return OperationResult.Fail(L.T("Ce processus est nécessaire à Windows."));
         var asked = 0;
         foreach (var process in Process.GetProcessesByName(name))
         {
@@ -101,9 +101,9 @@ public sealed class ProcessService(IAppLog log)
             }
         }
         log.Info($"Fermeture demandée : {name} ({asked} fenêtre(s))");
-        if (asked == 0) return OperationResult.Fail("Ce programme n'a pas de fenêtre à fermer.");
+        if (asked == 0) return OperationResult.Fail(L.T("Ce programme n'a pas de fenêtre à fermer."));
         await Task.Delay(1500);
-        return OperationResult.Ok("Fermeture demandée. Le programme peut vous demander d'enregistrer votre travail.");
+        return OperationResult.Ok(L.T("Fermeture demandée. Le programme peut vous demander d'enregistrer votre travail."));
     }
 
     private static Dictionary<int, TimeSpan> ReadTimes()
@@ -150,13 +150,13 @@ public sealed class ProcessService(IAppLog log)
             {
                 var triggers = new List<string>();
                 foreach (dynamic trigger in task.Definition.Triggers)
-                    triggers.Add((int)trigger.Type switch { 1 => "À une date", 2 => "Chaque jour", 3 => "Chaque semaine", 4 or 5 => "Chaque mois", 6 => "PC inactif", 8 => "Au démarrage", 9 => "À l'ouverture de session", _ => "Sur événement" });
+                    triggers.Add((int)trigger.Type switch { 1 => L.T("À une date"), 2 => L.T("Chaque jour"), 3 => L.T("Chaque semaine"), 4 or 5 => L.T("Chaque mois"), 6 => L.T("PC inactif"), 8 => L.T("Au démarrage"), 9 => L.T("À l'ouverture de session"), _ => L.T("Sur événement") });
                 string action = "";
                 foreach (dynamic a in task.Definition.Actions)
                     if ((int)a.Type == 0) { action = (string)a.Path; break; }
                 string author = task.Definition.RegistrationInfo.Author ?? "";
                 result.Add(new((string)task.Name, (string)task.Path, author, (bool)task.Enabled,
-                    triggers.Count == 0 ? "Manuel" : string.Join(", ", triggers.Distinct()), action)
+                    triggers.Count == 0 ? L.T("Manuel") : string.Join(", ", triggers.Distinct()), action)
                 {
                     ProtectionReason = AppPolicy.GetTaskProtectionReason((string)task.Path, author, action)
                 });

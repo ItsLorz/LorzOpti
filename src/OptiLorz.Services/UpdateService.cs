@@ -40,15 +40,15 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
         {
             using var http = Client(current, TimeSpan.FromSeconds(15));
             using var response = await http.GetAsync($"https://api.github.com/repos/{Repository}/releases/latest");
-            if (response.StatusCode == HttpStatusCode.NotFound) return new("Aucune version n'est publiée pour le moment.");
-            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) return new("GitHub limite les vérifications pour le moment. Réessayez dans une heure.");
+            if (response.StatusCode == HttpStatusCode.NotFound) return new(L.T("Aucune version n'est publiée pour le moment."));
+            if (response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.TooManyRequests) return new(L.T("GitHub limite les vérifications pour le moment. Réessayez dans une heure."));
             response.EnsureSuccessStatusCode();
             return Read(await response.Content.ReadAsStringAsync(), current);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or KeyNotFoundException or InvalidOperationException)
         {
             log.Warn("Vérification des mises à jour impossible : " + e.Message);
-            return new("Vérification impossible. Contrôlez votre connexion, puis réessayez.");
+            return new(L.T("Vérification impossible. Contrôlez votre connexion, puis réessayez."));
         }
     }
 
@@ -57,18 +57,18 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
         var tag = root.GetProperty("tag_name").GetString() ?? "";
-        if (!Version.TryParse(tag.TrimStart('v', 'V'), out var latest)) return new($"Version publiée illisible : {tag}.");
+        if (!Version.TryParse(tag.TrimStart('v', 'V'), out var latest)) return new(L.Tf($"Version publiée illisible : {tag}."));
         // Comparaison sur trois nombres : l'application porte aussi un numéro de révision.
-        if (latest <= new Version(current.Major, current.Minor, Math.Max(0, current.Build))) return new("OptiLorz est à jour.");
+        if (latest <= new Version(current.Major, current.Minor, Math.Max(0, current.Build))) return new(L.T("OptiLorz est à jour."));
 
         var page = $"https://github.com/{Repository}/releases/tag/{Uri.EscapeDataString(tag)}";
         var assets = root.GetProperty("assets").EnumerateArray().ToList();
         JsonElement? Asset(string name) => assets.Where(a => a.GetProperty("name").GetString() == name).Select(a => (JsonElement?)a).FirstOrDefault();
         if (Asset(ExeName) is not { } exe || Asset(ChecksumName) is not { } checksum || Link(exe) is not { } exeUri || Link(checksum) is not { } checksumUri)
-            return new($"La version {latest} est disponible, mais sans empreinte de contrôle : téléchargez-la depuis GitHub.", PageUrl: page);
+            return new(L.Tf($"La version {latest} est disponible, mais sans empreinte de contrôle : téléchargez-la depuis GitHub."), PageUrl: page);
         var changelog = root.TryGetProperty("body", out var body) ? body.GetString() ?? "" : "";
         var digest = exe.TryGetProperty("digest", out var d) && d.GetString() is { } text && text.StartsWith("sha256:", StringComparison.Ordinal) ? text[7..] : null;
-        return new($"La version {latest} est disponible.", new(latest, changelog, page, exeUri, checksumUri, exe.GetProperty("size").GetInt64(), digest), page);
+        return new(L.Tf($"La version {latest} est disponible."), new(latest, changelog, page, exeUri, checksumUri, exe.GetProperty("size").GetInt64(), digest), page);
     }
 
     private static Uri? Link(JsonElement asset) =>
@@ -78,7 +78,7 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
     /// <summary>Télécharge et contrôle la nouvelle version. Le programme en place n'est pas encore touché.</summary>
     public async Task<(OperationResult Result, string? File)> DownloadAsync(UpdateRelease release, Version current, IProgress<double>? progress = null, CancellationToken ct = default)
     {
-        if (release.Size is <= 0 or > MaxBytes) return (OperationResult.Fail("Taille de fichier inattendue : mise à jour refusée."), null);
+        if (release.Size is <= 0 or > MaxBytes) return (OperationResult.Fail(L.T("Taille de fichier inattendue : mise à jour refusée.")), null);
         Directory.CreateDirectory(paths.Updates);
         var file = Path.Combine(paths.Updates, $"OptiLorz-{release.Version}.exe");
         var part = file + ".part";
@@ -87,7 +87,7 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
             using var http = Client(current, TimeSpan.FromMinutes(20));
             var expected = HashRegex().Match(await http.GetStringAsync(release.Checksum, ct)).Value.ToLowerInvariant();
             if (expected.Length != 64 || release.Digest is { } digest && !digest.Equals(expected, StringComparison.OrdinalIgnoreCase))
-                return (OperationResult.Fail("Les empreintes publiées ne concordent pas : mise à jour refusée."), null);
+                return (OperationResult.Fail(L.T("Les empreintes publiées ne concordent pas : mise à jour refusée.")), null);
 
             using (var response = await http.GetAsync(release.Executable, HttpCompletionOption.ResponseHeadersRead, ct))
             {
@@ -99,7 +99,7 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
                 for (int read; (read = await input.ReadAsync(buffer, ct)) > 0;)
                 {
                     total += read;
-                    if (total > release.Size) return (OperationResult.Fail("Le fichier reçu est plus grand que prévu : mise à jour refusée."), null);
+                    if (total > release.Size) return (OperationResult.Fail(L.T("Le fichier reçu est plus grand que prévu : mise à jour refusée.")), null);
                     await output.WriteAsync(buffer.AsMemory(0, read), ct);
                     progress?.Report(total * 100.0 / release.Size);
                 }
@@ -107,17 +107,17 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
             if (Hash(part) != expected)
             {
                 log.Error("Mise à jour refusée : empreinte SHA-256 différente.");
-                return (OperationResult.Fail("Le fichier téléchargé ne correspond pas à l'empreinte publiée : il a été supprimé."), null);
+                return (OperationResult.Fail(L.T("Le fichier téléchargé ne correspond pas à l'empreinte publiée : il a été supprimé.")), null);
             }
             File.Move(part, file, overwrite: true);
             log.Info($"Version {release.Version} téléchargée, empreinte vérifiée.");
-            return (OperationResult.Ok("Téléchargement vérifié."), file);
+            return (OperationResult.Ok(L.T("Téléchargement vérifié.")), file);
         }
-        catch (OperationCanceledException) { return (OperationResult.Fail(ct.IsCancellationRequested ? "Téléchargement annulé." : "Le téléchargement a pris trop de temps."), null); }
+        catch (OperationCanceledException) { return (OperationResult.Fail(ct.IsCancellationRequested ? L.T("Téléchargement annulé.") : L.T("Le téléchargement a pris trop de temps.")), null); }
         catch (Exception e) when (e is HttpRequestException or IOException or UnauthorizedAccessException)
         {
             log.Error("Téléchargement de la mise à jour impossible", e);
-            return (ProblemGuide.Fail("Téléchargement impossible", e), null);
+            return (ProblemGuide.Fail(L.T("Téléchargement impossible"), e), null);
         }
         finally
         {
@@ -144,9 +144,9 @@ public sealed partial class UpdateService(AppPaths paths, IAppLog log, HttpMessa
             var start = new ProcessStartInfo(file) { UseShellExecute = false };
             foreach (var a in new[] { UpdateInstaller.Argument, target, Environment.ProcessId.ToString() }) start.ArgumentList.Add(a);
             using var process = Process.Start(start);
-            return process is null ? OperationResult.Fail("La mise à jour n'a pas pu démarrer.") : OperationResult.Ok("OptiLorz va se fermer, puis se rouvrir à jour.");
+            return process is null ? OperationResult.Fail(L.T("La mise à jour n'a pas pu démarrer.")) : OperationResult.Ok(L.T("OptiLorz va se fermer, puis se rouvrir à jour."));
         }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return ProblemGuide.Fail("La mise à jour n'a pas pu démarrer", e); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { return ProblemGuide.Fail(L.T("La mise à jour n'a pas pu démarrer"), e); }
     }
 
     internal static string Hash(string file)
@@ -210,7 +210,7 @@ public static class UpdateInstaller
             Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
             File.Copy(target, backup, overwrite: true);
             File.Copy(source, fresh, overwrite: true);
-            if (UpdateService.Hash(source) != UpdateService.Hash(fresh)) throw new IOException("la copie est incomplète");
+            if (UpdateService.Hash(source) != UpdateService.Hash(fresh)) throw new IOException(L.T("la copie est incomplète"));
             for (var i = 1; ; i++)
             {
                 try
@@ -227,7 +227,7 @@ public static class UpdateInstaller
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             log.Error("Mise à jour non installée, l'ancienne version reste en place", e);
-            return ProblemGuide.Fail("Mise à jour non installée", e);
+            return ProblemGuide.Fail(L.T("Mise à jour non installée"), e);
         }
         finally
         {

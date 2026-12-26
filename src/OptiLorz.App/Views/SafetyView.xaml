@@ -12,12 +12,12 @@
                         <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="34" Foreground="{StaticResource Good}" HorizontalAlignment="Center" />
                     </Border>
                     <StackPanel Grid.Column="1">
-                        <TextBlock Style="{StaticResource H1}" FontSize="26" TextWrapping="Wrap" Text="Votre PC est en sécurité" />
+                        <TextBlock Style="{StaticResource H1}" FontSize="26" TextWrapping="Wrap" Text="{ui:Tr 'Votre PC est en sécurité'}" />
                         <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="23" Margin="0,8,0,0" Text="{Binding Restore.SimpleText}" AutomationProperties.AutomationId="RestoreState" />
                         <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding Restore.Warning}" Margin="0,8,0,0" Visibility="{Binding Restore.Warning, Converter={StaticResource Present}}" />
                         <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
-                            <Button Style="{StaticResource Hero}" Content="Tout remettre comme avant" Command="{Binding Restore.RestoreAllCommand}" />
-                            <Button Style="{StaticResource Link}" Margin="14,0,0,0" Content="Voir l'historique" Command="{Binding GoCommand}" CommandParameter="restore" />
+                            <Button Style="{StaticResource Hero}" Content="{ui:Tr 'Tout remettre comme avant'}" Command="{Binding Restore.RestoreAllCommand}" />
+                            <Button Style="{StaticResource Link}" Margin="14,0,0,0" Content="{ui:Tr 'Voir l\'historique'}" Command="{Binding GoCommand}" CommandParameter="restore" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -27,9 +27,9 @@
             <Border Style="{StaticResource Card}" Padding="32,26" Margin="0,16,0,0" ui:Motion.Reveal="1" DataContext="{Binding Settings}">
                 <StackPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="Vérifier les mises à jour" Command="{Binding CheckUpdatesCommand}" Margin="24,0,0,0" />
+                        <Button DockPanel.Dock="Right" VerticalAlignment="Center" Content="{ui:Tr 'Vérifier les mises à jour'}" Command="{Binding CheckUpdatesCommand}" Margin="24,0,0,0" />
                         <StackPanel VerticalAlignment="Center">
-                            <TextBlock Style="{StaticResource H2}" Text="Mises à jour" />
+                            <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Mises à jour'}" />
                             <TextBlock Style="{StaticResource Small}" Margin="0,3,0,0" Text="{Binding VersionText}" />
                         </StackPanel>
                     </DockPanel>
@@ -38,12 +38,12 @@
                         <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto" Focusable="False"><TextBlock Style="{StaticResource P}" Text="{Binding Changelog}" AutomationProperties.AutomationId="Changelog" /></ScrollViewer>
                     </Border>
                     <DockPanel Margin="0,14,0,0" Visibility="{Binding IsDownloading, Converter={StaticResource Show}}">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Annuler" Command="{Binding CancelDownloadCommand}" Margin="14,0,0,0" />
-                        <ProgressBar Value="{Binding DownloadPercent, Mode=OneWay}" VerticalAlignment="Center" AutomationProperties.Name="Téléchargement" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Annuler'}" Command="{Binding CancelDownloadCommand}" Margin="14,0,0,0" />
+                        <ProgressBar Value="{Binding DownloadPercent, Mode=OneWay}" VerticalAlignment="Center" AutomationProperties.Name="{ui:Tr 'Téléchargement'}" />
                     </DockPanel>
                     <WrapPanel Margin="0,14,0,0" Visibility="{Binding UpdateUrl, Converter={StaticResource Present}}">
                         <Button Style="{StaticResource Primary}" Content="{Binding InstallText}" Margin="0,0,10,0" Command="{Binding InstallUpdateCommand}" Visibility="{Binding InstallText, Converter={StaticResource Present}}" />
-                        <Button Style="{StaticResource Link}" Content="Voir sur GitHub" Command="{Binding OpenCommand}" CommandParameter="{Binding UpdateUrl}" />
+                        <Button Style="{StaticResource Link}" Content="{ui:Tr 'Voir sur GitHub'}" Command="{Binding OpenCommand}" CommandParameter="{Binding UpdateUrl}" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
@@ -51,14 +51,14 @@
             <!-- Réglages essentiels -->
             <Border x:Name="SettingsCard" Style="{StaticResource Card}" Padding="32,26" Margin="0,16,0,0" ui:Motion.Reveal="2" DataContext="{Binding Settings}">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="Réglages" Margin="0,0,0,8" />
+                    <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Réglages'}" Margin="0,0,0,8" />
                     <DockPanel Margin="0,12">
-                        <ListBox DockPanel.Dock="Right" Style="{StaticResource Segments}" ItemsSource="{Binding AccentThemes}" SelectedItem="{Binding Accent}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="Thème">
+                        <ListBox DockPanel.Dock="Right" Style="{StaticResource Segments}" ItemsSource="{Binding AccentThemes}" SelectedItem="{Binding Accent}" Background="Transparent" BorderThickness="0" AutomationProperties.Name="{ui:Tr 'Thème'}">
                             <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ListBox.ItemsPanel>
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
-                                    <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
-                                    <Setter Property="ToolTip" Value="{Binding Name}" />
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Name, Converter={StaticResource Translate}}" />
+                                    <Setter Property="ToolTip" Value="{Binding Name, Converter={StaticResource Translate}}" />
                                     <Setter Property="Cursor" Value="Hand" />
                                     <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
                                     <Setter Property="Template"><Setter.Value>
@@ -70,16 +70,20 @@
                                 </Style>
                             </ListBox.ItemContainerStyle>
                         </ListBox>
-                        <TextBlock FontSize="15" Text="Thème" VerticalAlignment="Center" />
+                        <TextBlock FontSize="15" Text="{ui:Tr 'Thème'}" VerticalAlignment="Center" />
                     </DockPanel>
-                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoStart}" AutomationProperties.Name="Lancer OptiLorz au démarrage" /><TextBlock FontSize="15" Text="Lancer OptiLorz au démarrage" VerticalAlignment="Center" /></DockPanel>
-                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DesktopIcon}" AutomationProperties.Name="Icône sur le Bureau" /><TextBlock FontSize="15" Text="Icône sur le Bureau" VerticalAlignment="Center" /></DockPanel>
-                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AnimationsOn}" AutomationProperties.Name="Animations" /><TextBlock FontSize="15" Text="Animations" VerticalAlignment="Center" /></DockPanel>
-                    <DockPanel Margin="0,12,0,0"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding PlaySounds}" AutomationProperties.Name="Sons" /><TextBlock FontSize="15" Text="Sons" VerticalAlignment="Center" /></DockPanel>
+                    <DockPanel Margin="0,12,-6,6">
+                        <ListBox DockPanel.Dock="Right" Style="{StaticResource Segments}" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{ui:Tr 'Langue'}" />
+                        <TextBlock FontSize="15" Text="{ui:Tr 'Langue'}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoStart}" AutomationProperties.Name="{ui:Tr 'Lancer OptiLorz au démarrage'}" /><TextBlock FontSize="15" Text="{ui:Tr 'Lancer OptiLorz au démarrage'}" VerticalAlignment="Center" /></DockPanel>
+                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DesktopIcon}" AutomationProperties.Name="{ui:Tr 'Icône sur le Bureau'}" /><TextBlock FontSize="15" Text="{ui:Tr 'Icône sur le Bureau'}" VerticalAlignment="Center" /></DockPanel>
+                    <DockPanel Margin="0,12"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AnimationsOn}" AutomationProperties.Name="{ui:Tr 'Animations'}" /><TextBlock FontSize="15" Text="{ui:Tr 'Animations'}" VerticalAlignment="Center" /></DockPanel>
+                    <DockPanel Margin="0,12,0,0"><CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding PlaySounds}" AutomationProperties.Name="{ui:Tr 'Sons'}" /><TextBlock FontSize="15" Text="{ui:Tr 'Sons'}" VerticalAlignment="Center" /></DockPanel>
                 </StackPanel>
             </Border>
 
-            <Button Style="{StaticResource Link}" Margin="0,24,0,0" Content="Mode avancé / Diagnostic complet" Command="{Binding GoCommand}" CommandParameter="diagnostic" />
+            <Button Style="{StaticResource Link}" Margin="0,24,0,0" Content="{ui:Tr 'Mode avancé / Diagnostic complet'}" Command="{Binding GoCommand}" CommandParameter="diagnostic" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

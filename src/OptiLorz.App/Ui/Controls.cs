@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
+using System.Windows.Input;
+using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -26,10 +28,53 @@ public static class Motion
             element.Loaded += (_, _) => Appear(element, 14, TimeSpan.FromMilliseconds(Math.Min((int)e.NewValue, 12) * 38));
     }
 
-    public static void Appear(FrameworkElement element, double offset, TimeSpan delay = default)
+    /// <summary>Panneau et dialogue : s'ouvre en grandissant légèrement.</summary>
+    public static readonly DependencyProperty PopProperty = DependencyProperty.RegisterAttached("Pop", typeof(bool), typeof(Motion), new PropertyMetadata(false, OnPop));
+    public static void SetPop(DependencyObject o, bool value) => o.SetValue(PopProperty, value);
+    public static bool GetPop(DependencyObject o) => (bool)o.GetValue(PopProperty);
+
+    private static void OnPop(DependencyObject o, DependencyPropertyChangedEventArgs e)
+    {
+        if (o is not FrameworkElement element || e.NewValue is not true) return;
+        element.RenderTransformOrigin = new(0.5, 0.5);
+        element.Loaded += (_, _) => Grow(element, 0.95, 240);
+    }
+
+    /// <summary>Ouverture de la fenêtre.</summary>
+    public static void Open(FrameworkElement root)
     {
         if (!IsActive) return;
-        var move = new TranslateTransform(0, offset);
+        root.RenderTransformOrigin = new(0.5, 0.5);
+        root.Opacity = 0;
+        root.Loaded += (_, _) => { root.Opacity = 1; Fade(root, 320); Grow(root, 0.985, 420); };
+    }
+
+    private static void Grow(FrameworkElement element, double from, int milliseconds)
+    {
+        if (!IsActive) return;
+        var scale = new ScaleTransform(from, from);
+        element.RenderTransform = scale;
+        var grow = new DoubleAnimation(from, 1, TimeSpan.FromMilliseconds(milliseconds)) { EasingFunction = Ease };
+        // Sans transformation une fois en place : le texte retrouve toute sa netteté.
+        grow.Completed += (_, _) => { if (element.RenderTransform == scale) element.RenderTransform = Transform.Identity; };
+        scale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        scale.BeginAnimation(ScaleTransform.ScaleYProperty, new DoubleAnimation(from, 1, TimeSpan.FromMilliseconds(milliseconds)) { EasingFunction = Ease });
+    }
+
+    private static void Fade(UIElement element, int milliseconds) =>
+        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(milliseconds)) { EasingFunction = Ease, FillBehavior = FillBehavior.Stop });
+
+    /// <summary>Notification : arrive depuis le bord droit.</summary>
+    public static readonly DependencyProperty SlideInProperty = DependencyProperty.RegisterAttached("SlideIn", typeof(bool), typeof(Motion),
+        new PropertyMetadata(false, (o, e) => { if (o is FrameworkElement element && e.NewValue is true) element.Loaded += (_, _) => Appear(element, 0, offsetX: 56); }));
+    public static void SetSlideIn(DependencyObject o, bool value) => o.SetValue(SlideInProperty, value);
+    public static bool GetSlideIn(DependencyObject o) => (bool)o.GetValue(SlideInProperty);
+
+    public static void Appear(FrameworkElement element, double offset, TimeSpan delay = default, double offsetX = 0)
+    {
+        if (!IsActive) return;
+        var move = new TranslateTransform(offsetX, offset);
+        if (offsetX != 0) move.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(offsetX, 0, TimeSpan.FromMilliseconds(380)) { BeginTime = delay, EasingFunction = Ease });
         element.RenderTransform = move;
         element.Opacity = 0;
         var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { BeginTime = delay, EasingFunction = Ease };
@@ -60,13 +105,84 @@ public static class Motion
     private static T Freeze<T>(T value) where T : Freezable { value.Freeze(); return value; }
 }
 
-/// <summary>Conteneur de page avec transition d'entrée.</summary>
+/// <summary>Page qui connaît sa place dans la navigation.</summary>
+public interface IRanked { int Rank { get; } }
+
+/// <summary>Conteneur de page : elle arrive du côté où se trouve son onglet.</summary>
 public sealed class PageHost : ContentControl
 {
     protected override void OnContentChanged(object oldContent, object newContent)
     {
         base.OnContentChanged(oldContent, newContent);
-        if (newContent is not null) Motion.Appear(this, 20);
+        if (newContent is not null) Motion.Appear(this, oldContent is IRanked old && newContent is IRanked page && page.Rank < old.Rank ? -26 : 26);
+    }
+}
+
+/// <summary>Calque posé sur la fenêtre. Il s'éclaire à l'ouverture et garde son contenu le temps de s'effacer.</summary>
+public sealed class Layer : ContentControl
+{
+    public static readonly DependencyProperty ItemProperty = DependencyProperty.Register(nameof(Item), typeof(object), typeof(Layer), new PropertyMetadata(null, (o, e) => ((Layer)o).Show(e.NewValue)));
+    public object? Item { get => GetValue(ItemProperty); set => SetValue(ItemProperty, value); }
+
+    public Layer()
+    {
+        (Focusable, Visibility) = (false, Visibility.Collapsed);
+        KeyboardNavigation.SetTabNavigation(this, KeyboardNavigationMode.Cycle);
+    }
+
+    private void Show(object? item)
+    {
+        if (item is not null)
+        {
+            var wasHidden = Visibility != Visibility.Visible;
+            Content = item;
+            (Visibility, IsHitTestVisible) = (Visibility.Visible, true);
+            if (wasHidden) Opacity = 0;
+            Motion.FadeTo(this, 1, 200);
+            return;
+        }
+        IsHitTestVisible = false;
+        if (!Motion.IsActive) { Hide(); return; }
+        var fade = new DoubleAnimation(0, TimeSpan.FromMilliseconds(150));
+        // Un autre contenu a pu s'ouvrir entre-temps : il reste affiché.
+        fade.Completed += (_, _) => { if (Item is null) Hide(); };
+        BeginAnimation(OpacityProperty, fade);
+    }
+
+    private void Hide()
+    {
+        BeginAnimation(OpacityProperty, null);
+        (Visibility, Content) = (Visibility.Collapsed, null);
+    }
+}
+
+/// <summary>Voyant d'état : trois battements quand il s'allume, puis plus aucune animation.</summary>
+public sealed class LiveDot : FrameworkElement
+{
+    public static readonly DependencyProperty IsOnProperty = DependencyProperty.Register(nameof(IsOn), typeof(bool), typeof(LiveDot),
+        new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.AffectsRender, (o, e) => { if (e.NewValue is true) ((LiveDot)o).Beat(); }));
+    private static readonly DependencyProperty WaveProperty = DependencyProperty.Register("Wave", typeof(double), typeof(LiveDot), new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.AffectsRender));
+    public bool IsOn { get => (bool)GetValue(IsOnProperty); set => SetValue(IsOnProperty, value); }
+
+    public LiveDot() => Width = Height = 12;
+
+    private void Beat()
+    {
+        if (Motion.IsActive) BeginAnimation(WaveProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(1.1)) { RepeatBehavior = new(3), FillBehavior = FillBehavior.Stop });
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        var center = new Point(ActualWidth / 2, ActualHeight / 2);
+        var fill = (Brush)FindResource(IsOn ? "Good" : "TextMute");
+        var wave = (double)GetValue(WaveProperty);
+        if (wave > 0)
+        {
+            dc.PushOpacity(0.5 * (1 - wave));
+            dc.DrawEllipse(fill, null, center, 4 + 10 * wave, 4 + 10 * wave);
+            dc.Pop();
+        }
+        dc.DrawEllipse(fill, null, center, 4, 4);
     }
 }
 
@@ -100,7 +216,9 @@ public sealed class ArcGauge : FrameworkElement
         {
             dc.DrawEllipse(null, track, center, radius, radius);
             // Un arc de 360 degrés aurait le même départ et la même arrivée : il ne serait pas dessiné.
-            if (shown > 0.002) dc.DrawGeometry(null, Round(Stroke), Arc(center, radius, -90, Math.Min(359.9, 360 * shown)));
+            if (shown <= 0.002) return;
+            dc.DrawGeometry(null, Round(Stroke), Arc(center, radius, -90, Math.Min(359.9, 360 * shown)));
+            Head(dc, At(center, radius, -90 + 360 * shown));
             return;
         }
 
@@ -114,6 +232,13 @@ public sealed class ArcGauge : FrameworkElement
         }
         dc.DrawGeometry(null, track, Arc(center, radius, 135, 270));
         if (shown > 0.002) dc.DrawGeometry(null, Round(Stroke), Arc(center, radius, 135, 270 * shown));
+    }
+
+    /// <summary>Point lumineux au bout de l'arc.</summary>
+    private void Head(DrawingContext dc, Point at)
+    {
+        dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(60, 255, 255, 255)), null, at, Thickness * 0.78, Thickness * 0.78);
+        dc.DrawEllipse(Brushes.White, null, at, Thickness * 0.3, Thickness * 0.3);
     }
 
     private Pen Round(Brush brush) => new(brush, Thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
@@ -252,18 +377,33 @@ public sealed class PercentWidthConverter : IMultiValueConverter
     public object[] ConvertBack(object value, Type[] t, object? p, CultureInfo c) => throw new NotSupportedException();
 }
 
+/// <summary>Texte fixe d'un écran, dans la langue choisie : <c>{ui:Tr 'Réglages'}</c>.</summary>
+[MarkupExtensionReturnType(typeof(string))]
+public sealed class TrExtension(string text) : MarkupExtension
+{
+    [ConstructorArgument("text")] public string Text { get; } = text;
+    public override object ProvideValue(IServiceProvider services) => L.T(Text);
+}
+
+/// <summary>Traduit une valeur fixe au moment de l'afficher : onglet, filtre, titre gardé dans l'historique.</summary>
+public sealed class TranslateConverter : IValueConverter
+{
+    public object Convert(object? value, Type t, object? p, CultureInfo c) => L.T(value?.ToString() ?? "");
+    public object ConvertBack(object value, Type t, object? p, CultureInfo c) => throw new NotSupportedException();
+}
+
 public static class Format
 {
-    public static readonly CultureInfo Fr = CultureInfo.GetCultureInfo("fr-FR");
-
     public static string Bytes(double bytes) => bytes switch
     {
-        >= 1024d * 1024 * 1024 * 1024 => string.Create(Fr, $"{bytes / (1024d * 1024 * 1024 * 1024):0.##} To"),
-        >= 1024d * 1024 * 1024 => string.Create(Fr, $"{bytes / (1024d * 1024 * 1024):0.#} Go"),
-        >= 1024d * 1024 => string.Create(Fr, $"{bytes / (1024d * 1024):0} Mo"),
-        >= 1024 => string.Create(Fr, $"{bytes / 1024:0} Ko"),
-        _ => string.Create(Fr, $"{bytes:0} octets")
+        >= 1024d * 1024 * 1024 * 1024 => L.Tf($"{bytes / (1024d * 1024 * 1024 * 1024):0.##} To"),
+        >= 1024d * 1024 * 1024 => L.Tf($"{bytes / (1024d * 1024 * 1024):0.#} Go"),
+        >= 1024d * 1024 => L.Tf($"{bytes / (1024d * 1024):0} Mo"),
+        >= 1024 => L.Tf($"{bytes / 1024:0} Ko"),
+        _ => L.Tf($"{bytes:0} octets")
     };
 
-    public static string Count(int n, string one, string many) => string.Create(Fr, $"{n:N0} {(Math.Abs(n) > 1 ? many : one)}");
+    /// <summary>En anglais, zéro prend le pluriel.</summary>
+    public static string Count(int n, string one, string many) =>
+        string.Create(L.Culture, $"{n:N0} {(Math.Abs(n) > 1 || (n == 0 && L.Language != L.French) ? many : one)}");
 }

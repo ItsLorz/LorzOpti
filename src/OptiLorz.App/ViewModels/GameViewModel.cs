@@ -18,7 +18,7 @@ public sealed partial class GameViewModel : PageViewModel
     private IReadOnlyList<GameTile> _installed = [];
     private bool _searched, _isOpen;
 
-    public GameViewModel(AppServices app, BoosterViewModel booster) : base(app, "game", "Mode Jeu", "\uE7FC")
+    public GameViewModel(AppServices app, BoosterViewModel booster) : base(app, "game", L.T("Mode Jeu"), "\uE7FC")
     {
         Booster = booster;
         booster.Added.CollectionChanged += (_, _) => Fill();
@@ -27,9 +27,18 @@ public sealed partial class GameViewModel : PageViewModel
 
     public BoosterViewModel Booster { get; }
     public ObservableCollection<GameTile> Games { get; } = [];
-    [ObservableProperty] public partial string GamesText { get; set; } = "Recherche de vos jeux";
+    [ObservableProperty] public partial string GamesText { get; set; } = L.T("Recherche de vos jeux");
     [ObservableProperty] public partial string OthersText { get; set; } = "";
     [ObservableProperty] public partial bool ShowOthers { get; set; }
+    /// <summary>Conseils pour ce jeu, à appliquer soi-même dans ses menus.</summary>
+    [RelayCommand]
+    private Task ShowTipsAsync(GameTile tile) => RunAsync(async () =>
+    {
+        var tips = new TipsViewModel(Shell, tile);
+        Shell.Panel = tips;
+        await tips.LoadAsync(App);
+    });
+
     [RelayCommand] private void ToggleOthers() => ShowOthers = !ShowOthers;
 
     public override async Task OnOpenedAsync()
@@ -59,8 +68,8 @@ public sealed partial class GameViewModel : PageViewModel
         Games.Clear();
         foreach (var g in Booster.Added) Games.Add(new(g.Name, new() { Id = g.Entry, Name = g.Name, IconSource = g.Entry }, null, g));
         foreach (var g in _installed) Games.Add(g);
-        GamesText = Games.Count == 0 ? "Aucun jeu trouvé pour l'instant" : Format.Count(Games.Count, "jeu prêt", "jeux prêts");
-        OthersText = $"{Booster.Known.Count} jeux reconnus d'office au lancement";
+        GamesText = Games.Count == 0 ? L.T("Aucun jeu trouvé pour l'instant") : Format.Count(Games.Count, L.T("jeu prêt"), L.T("jeux prêts"));
+        OthersText = L.Tf($"{Booster.Known.Count} jeux reconnus d'office au lancement");
     }
 }
 

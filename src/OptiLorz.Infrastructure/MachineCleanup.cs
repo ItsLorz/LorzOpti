@@ -30,12 +30,12 @@ public sealed class MachineCleanup
     private static CleanupCategory Create(string id) => new()
     {
         Id = id, RequiresAdmin = true, SelectedByDefault = true,
-        Name = id switch { WindowsTemp => "Fichiers temporaires de Windows", ErrorReports => "Rapports d'erreurs de Windows", _ => "Mises à jour gardées pour le partage" },
+        Name = id switch { WindowsTemp => L.T("Fichiers temporaires de Windows"), ErrorReports => L.T("Rapports d'erreurs de Windows"), _ => L.T("Mises à jour gardées pour le partage") },
         Description = id switch
         {
-            WindowsTemp => "Éléments du dossier Temp de Windows inchangés depuis plus de 24 heures.",
-            ErrorReports => "Rapports de plantage communs à tous les comptes du PC.",
-            _ => "Copies de mises à jour déjà téléchargées (optimisation de la distribution). Windows Update n'est pas modifié."
+            WindowsTemp => L.T("Éléments du dossier Temp de Windows inchangés depuis plus de 24 heures."),
+            ErrorReports => L.T("Rapports de plantage communs à tous les comptes du PC."),
+            _ => L.T("Copies de mises à jour déjà téléchargées (optimisation de la distribution). Windows Update n'est pas modifié.")
         }
     };
 

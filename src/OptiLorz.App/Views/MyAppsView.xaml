@@ -5,27 +5,28 @@
     <Grid Margin="40,16,28,20" MaxWidth="900">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <StackPanel Margin="0,0,12,14">
-            <TextBox Width="460" HorizontalAlignment="Center" FontSize="15" MinHeight="48" Tag="Rechercher une application" AutomationProperties.Name="Rechercher une application" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" />
+            <TextBox Width="460" HorizontalAlignment="Center" FontSize="15" MinHeight="48" Tag="{ui:Tr 'Rechercher une application'}" AutomationProperties.Name="{ui:Tr 'Rechercher une application'}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged, Delay=150}" />
             <DockPanel Margin="6,20,6,0">
-                <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Content="Trier et filtrer" Command="{Binding ToggleOptionsCommand}" Margin="0,0,-8,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Link}" Content="{ui:Tr 'Trier et filtrer'}" Command="{Binding ToggleOptionsCommand}" Margin="0,0,-8,0" />
                 <ui:Spinner DockPanel.Dock="Right" Width="18" Height="18" Margin="0,0,12,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Margin="0,0,14,0" Command="{Binding ShowUpdatesCommand}" Content="{ui:Tr 'Mettre à jour mes applications'}" />
                 <TextBlock Style="{StaticResource P}" Text="{Binding CountText}" VerticalAlignment="Center" />
             </DockPanel>
             <Border Style="{StaticResource Card}" Padding="18,16,12,10" Margin="0,10,0,0" Visibility="{Binding ShowOptions, Converter={StaticResource Show}}">
                 <StackPanel>
-                    <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" AutomationProperties.Name="Filtrer" />
+                    <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" AutomationProperties.Name="{ui:Tr 'Filtrer'}" />
                     <DockPanel Margin="0,8,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <TextBlock Style="{StaticResource Small}" Text="Trier par" VerticalAlignment="Center" Margin="0,0,10,6" />
-                            <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" AutomationProperties.Name="Trier par" />
+                            <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Trier par'}" VerticalAlignment="Center" Margin="0,0,10,6" />
+                            <ListBox Style="{StaticResource Segments}" ItemsSource="{Binding Sorts}" SelectedItem="{Binding Sort}" AutomationProperties.Name="{ui:Tr 'Trier par'}" />
                         </StackPanel>
-                        <CheckBox HorizontalAlignment="Left" Content="Afficher les composants protégés" ToolTip="{Binding HiddenText}" IsChecked="{Binding ShowProtected}" />
+                        <CheckBox HorizontalAlignment="Left" Content="{ui:Tr 'Afficher les composants protégés'}" ToolTip="{Binding HiddenText}" IsChecked="{Binding ShowProtected}" />
                     </DockPanel>
                 </StackPanel>
             </Border>
         </StackPanel>
 
-        <TextBlock Grid.Row="1" FontSize="15" Text="Aucune application trouvée." HorizontalAlignment="Center" Margin="0,60,0,0">
+        <TextBlock Grid.Row="1" FontSize="15" Text="{ui:Tr 'Aucune application trouvée.'}" HorizontalAlignment="Center" Margin="0,60,0,0">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource P}">
                     <Setter Property="Visibility" Value="Collapsed" />
@@ -33,7 +34,7 @@
                 </Style>
             </TextBlock.Style>
         </TextBlock>
-        <ListBox Grid.Row="1" ItemsSource="{Binding Items}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource PlainItem}" AutomationProperties.Name="Applications">
+        <ListBox Grid.Row="1" ItemsSource="{Binding Items}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource PlainItem}" AutomationProperties.Name="{ui:Tr 'Applications'}">
             <ListBox.ItemTemplate>
                 <DataTemplate>
                     <Grid Margin="0,2,12,2" Background="Transparent" x:Name="Row">
@@ -52,13 +53,13 @@
                                 <TextBlock Style="{StaticResource Strong}" FontSize="15" Text="{Binding App.Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding App.Name}" />
                                 <TextBlock x:Name="Note" Style="{StaticResource Small}" Text="{Binding Note}" Margin="0,2,0,0" Visibility="{Binding Note, Converter={StaticResource Present}}" />
                             </StackPanel>
-                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" ToolTip="{Binding DateText, StringFormat=Installée le {0}}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                            <TextBlock Grid.Column="2" Text="{Binding SizeText}" ToolTip="{Binding DateText, StringFormat={ui:Tr 'Installée le {0}'}}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" Margin="0,0,14,0" />
                             <StackPanel x:Name="Actions" Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right" Opacity="0.45">
-                                <Button Style="{StaticResource RoundIcon}" Content="&#xE838;" ToolTip="Ouvrir le dossier" AutomationProperties.Name="Ouvrir le dossier" CommandParameter="{Binding}" IsEnabled="{Binding HasFolder}"
+                                <Button Style="{StaticResource RoundIcon}" Content="&#xE838;" ToolTip="{ui:Tr 'Ouvrir le dossier'}" AutomationProperties.Name="{ui:Tr 'Ouvrir le dossier'}" CommandParameter="{Binding}" IsEnabled="{Binding HasFolder}"
                                         Command="{Binding DataContext.OpenFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                                <Button Style="{StaticResource RoundIcon}" Margin="8,0,0,0" Content="&#xE74D;" ToolTip="Désinstaller" AutomationProperties.Name="Désinstaller" CommandParameter="{Binding}" Visibility="{Binding CanUninstall, Converter={StaticResource Show}}"
+                                <Button Style="{StaticResource RoundIcon}" Margin="8,0,0,0" Content="&#xE74D;" ToolTip="{ui:Tr 'Désinstaller'}" AutomationProperties.Name="{ui:Tr 'Désinstaller'}" CommandParameter="{Binding}" Visibility="{Binding CanUninstall, Converter={StaticResource Show}}"
                                         Command="{Binding DataContext.UninstallCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                                <TextBlock Style="{StaticResource Icon}" Width="40" TextAlignment="Center" Margin="8,0,0,0" Text="&#xE72E;" Foreground="{StaticResource Good}" ToolTip="Protégée par OptiLorz" Visibility="{Binding CanUninstall, Converter={StaticResource Hide}}" />
+                                <TextBlock Style="{StaticResource Icon}" Width="40" TextAlignment="Center" Margin="8,0,0,0" Text="&#xE72E;" Foreground="{StaticResource Good}" ToolTip="{ui:Tr 'Protégée par OptiLorz'}" Visibility="{Binding CanUninstall, Converter={StaticResource Hide}}" />
                             </StackPanel>
                         </Grid>
                     </Grid>

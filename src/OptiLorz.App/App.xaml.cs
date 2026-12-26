@@ -19,6 +19,10 @@ public static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        SettingsService.UseLanguage();
+        // Réouverture après un changement de langue : l'ancienne fenêtre finit d'abord de se fermer.
+        if (args is [RestartArgument, var previous]) WaitForExit(previous);
+
         // Seconde instance élevée : elle exécute une opération de la liste blanche, répond, puis s'arrête. Aucune fenêtre.
         if (args.Length > 0 && args[0] == ElevationBroker.Argument) return BrokerHost.Run(args);
 
@@ -28,21 +32,45 @@ public static class Program
 
         if (args.Length > 0 && args[0] == UpdateInstaller.Argument) return RunBackground((paths, log) => UpdateInstaller.RunAsync(args, paths, log).GetAwaiter().GetResult());
 
+        return RunWindow();
+    }
+
+    /// <summary>À part : les modes sans fenêtre ne chargent ainsi aucune partie de WPF.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static int RunWindow()
+    {
         using var instance = new Mutex(true, InstanceName, out var isFirst);
         if (!isFirst)
         {
             WindowActivator.BringExistingToFront();
             return 0;
         }
-        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = Format.Fr;
-        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("fr-FR")));
-        FrameworkContentElement.LanguageProperty.OverrideMetadata(typeof(System.Windows.Documents.Run), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage("fr-FR")));
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = L.Culture;
+        FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(L.Culture.Name)));
+        FrameworkContentElement.LanguageProperty.OverrideMetadata(typeof(System.Windows.Documents.Run), new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(L.Culture.Name)));
         var app = new App();
         app.InitializeComponent();
         return app.Run();
     }
 
-    private const string InstanceName = @"Local\OptiLorz.Instance";
+    private const string InstanceName = @"Local\OptiLorz.Instance", RestartArgument = "--reopen";
+
+    /// <summary>Ferme la fenêtre et la rouvre, pour changer de langue.</summary>
+    public static void Restart()
+    {
+        using var next = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, $"{RestartArgument} {Environment.ProcessId}") { UseShellExecute = false });
+        Application.Current.Shutdown();
+    }
+
+    private static void WaitForExit(string id)
+    {
+        try
+        {
+            using var process = Process.GetProcessById(int.Parse(id, CultureInfo.InvariantCulture));
+            process.WaitForExit(TimeSpan.FromSeconds(10));
+        }
+        catch (Exception e) when (e is ArgumentException or FormatException or OverflowException or InvalidOperationException) { }
+    }
 
     /// <summary>Modes sans fenêtre : aucune partie de l'interface n'est chargée.</summary>
     private static int RunBackground(Func<AppPaths, FileLog, int> work)
@@ -90,7 +118,7 @@ public partial class App : Application
         try { _services = new AppServices(); }
         catch (Exception ex)
         {
-            var failure = ProblemGuide.Fail("OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\nRaison", ex);
+            var failure = ProblemGuide.Fail(L.T("OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\nRaison"), ex);
             var help = ProblemGuide.Explain(failure.Problem, failure.Code);
             MessageBox.Show($"{failure.Message}\n\n{help?.Why}\n\n{string.Join("\n", help?.Steps.Select((s, i) => $"{i + 1}. {s}") ?? [])}", "OptiLorz", MessageBoxButton.OK, MessageBoxImage.Error);
             Shutdown(1);
@@ -100,7 +128,7 @@ public partial class App : Application
         DispatcherUnhandledException += (_, args) =>
         {
             services.Log.Error("Erreur inattendue de l'interface", args.Exception);
-            services.Shell.Notify(ProblemGuide.Fail("Une erreur imprévue est survenue", args.Exception));
+            services.Shell.Notify(ProblemGuide.Fail(L.T("Une erreur imprévue est survenue"), args.Exception));
             args.Handled = true;
         };
         TaskScheduler.UnobservedTaskException += (_, args) =>
@@ -141,7 +169,7 @@ public partial class App : Application
             if (shortcut.Exists || shortcut.IsUseless(exe)) return;
             shortcut.Create(exe);
             services.Log.Info("Raccourci créé sur le Bureau.");
-            services.Shell.Notify("OptiLorz est maintenant sur votre Bureau.", ToastKind.Success, "Retirer l'icône", () => { services.Shortcut.Remove(); services.Shell.Notify("L'icône est retirée du Bureau.", ToastKind.Success); });
+            services.Shell.Notify(L.T("OptiLorz est maintenant sur votre Bureau."), ToastKind.Success, L.T("Retirer l'icône"), () => { services.Shortcut.Remove(); services.Shell.Notify(L.T("L'icône est retirée du Bureau."), ToastKind.Success); });
         }
         catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException) { services.Log.Warn("Raccourci du Bureau non créé : " + e.Message); }
     }

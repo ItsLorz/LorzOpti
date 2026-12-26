@@ -48,11 +48,11 @@ public sealed partial class HeatItem(HeatPart? part, string icon, string label) 
             if (celsius is { } c)
             {
                 (_min, _max) = (Math.Min(_min ?? c, c), Math.Max(_max ?? c, c));
-                Range = $"min. {_min:0} °C, max. {_max:0} °C";
+                Range = L.Tf($"min. {_min:0} °C, max. {_max:0} °C");
                 History = History.Append(c).TakeLast(Sparkline.Capacity).ToList();
             }
         }
-        Summary = part is null ? $"{Label} : {usage}" : IsReadable ? $"{Label} : {Value}, température {Verdict.ToLowerInvariant()}. {usage}" : $"{Label} : température non lisible. {usage}";
+        Summary = part is null ? L.Tf($"{Label} : {usage}") : IsReadable ? L.Tf($"{Label} : {Value}, température {Verdict.ToLowerInvariant()}. {usage}") : L.Tf($"{Label} : température non lisible. {usage}");
     }
 }
 
@@ -60,8 +60,8 @@ public sealed partial class HeatItem(HeatPart? part, string icon, string label) 
 public sealed partial class HeatViewModel : ObservableObject
 {
     private readonly AppServices _app;
-    private readonly HeatItem _cpu = new(HeatPart.Cpu, "\uE950", "Processeur"), _gpu = new(HeatPart.Gpu, "\uE7F4", "Carte graphique"),
-        _ram = new(null, "\uE9D9", "Mémoire"), _disk = new(HeatPart.Disk, "\uEDA2", "Disque");
+    private readonly HeatItem _cpu = new(HeatPart.Cpu, "\uE950", L.T("Processeur")), _gpu = new(HeatPart.Gpu, "\uE7F4", L.T("Carte graphique")),
+        _ram = new(null, "\uE9D9", L.T("Mémoire")), _disk = new(HeatPart.Disk, "\uEDA2", L.T("Disque"));
     private SystemSnapshot? _system;
 
     public HeatViewModel(AppServices app)
@@ -85,41 +85,41 @@ public sealed partial class HeatViewModel : ObservableObject
     {
         _system ??= await _app.Diagnostics.GetSnapshotAsync();
         _cpu.Name = _system.Cpu.Name;
-        _gpu.Name = _system.MainGpu?.Name ?? "Non détectée";
+        _gpu.Name = _system.MainGpu?.Name ?? L.T("Non détectée");
     }
 
     public void Show(LiveMetrics m)
     {
-        _cpu.Show(m.CpuTemperature, m.CpuPercent, $"{m.CpuPercent:0} %", approximate: m.CpuTemperatureSource is not ("Core Temp" or "MSI Afterburner"));
-        _gpu.Show(m.GpuTemperature, m.GpuPercent, m.GpuPercent is { } g ? $"{g:0} %" : "");
-        _ram.Show(null, m.MemoryPercent, $"{m.MemoryPercent:0} %");
+        _cpu.Show(m.CpuTemperature, m.CpuPercent, L.Tf($"{m.CpuPercent:0} %"), approximate: m.CpuTemperatureSource is not ("Core Temp" or "MSI Afterburner"));
+        _gpu.Show(m.GpuTemperature, m.GpuPercent, m.GpuPercent is { } g ? L.Tf($"{g:0} %") : "");
+        _ram.Show(null, m.MemoryPercent, L.Tf($"{m.MemoryPercent:0} %"));
         var volume = _system?.SystemVolume;
         // Le disque de Windows d'abord ; à défaut, le premier qui répond.
         var disk = m.Disks.Count > 0 ? m.Disks[0] : null;
-        _disk.Name = disk?.Name ?? "Température non communiquée par ce disque";
-        _disk.Show(disk?.Celsius, volume?.UsedPercent, volume is null ? "" : $"{volume.UsedPercent:0} % plein", disk?.Warning);
+        _disk.Name = disk?.Name ?? L.T("Température non communiquée par ce disque");
+        _disk.Show(disk?.Celsius, volume?.UsedPercent, volume is null ? "" : L.Tf($"{volume.UsedPercent:0} % plein"), disk?.Warning);
         CpuIsMissing = !_cpu.IsReadable;
-        CpuSource = m.CpuTemperatureSource is { } source ? $"Lue grâce à : {source}." : "";
-        Alert = Parts.FirstOrDefault(p => p.IsAlarming) is { } hot ? $"{hot.Label} trop chaud{(hot == _gpu ? "e" : "")} : {hot.Value}. Que faire ?" : null;
+        CpuSource = m.CpuTemperatureSource is { } source ? L.Tf($"Lue grâce à : {source}.") : "";
+        Alert = Parts.FirstOrDefault(p => p.IsAlarming) is { } hot ? hot == _gpu ? L.Tf($"{hot.Label} trop chaude : {hot.Value}. Que faire ?") : L.Tf($"{hot.Label} trop chaud : {hot.Value}. Que faire ?") : null;
     }
 
     public async Task LoadLastGameAsync()
     {
         var file = _app.Paths.LastGameFile;
         var last = await Task.Run(() => LastGameStore.Read(file));
-        LastGameTitle = last is null ? null : $"Dernière partie : {last.Name}";
+        LastGameTitle = last is null ? null : L.Tf($"Dernière partie : {last.Name}");
         LastGameText = last is null ? null : Describe(last);
     }
 
     private static string Describe(LastGame g)
     {
-        var length = g.Length.TotalHours >= 1 ? $"{(int)g.Length.TotalHours} h {g.Length.Minutes:00}" : $"{g.Length.TotalMinutes:0} min";
-        var parts = new List<string> { $"{g.Start.LocalDateTime:d MMMM à HH:mm}, {length}." };
-        if (g.GpuMax is { } gpu) parts.Add($"Carte graphique : {gpu:0} °C au plus{(g.GpuAverage is { } average ? $", {average:0} °C en moyenne" : "")}. {Heat.Advice(HeatPart.Gpu, Heat.Judge(HeatPart.Gpu, gpu))}");
-        if (g.CpuMax is { } cpu) parts.Add($"Processeur : {cpu:0} °C au plus.");
+        var length = g.Length.TotalHours >= 1 ? $"{(int)g.Length.TotalHours} h {g.Length.Minutes:00}" : L.Tf($"{g.Length.TotalMinutes:0} min");
+        var parts = new List<string> { $"{g.Start.LocalDateTime.ToString(L.T("d MMMM 'à' HH:mm"), L.Culture)}, {length}." };
+        if (g.GpuMax is { } gpu) parts.Add(L.Tf($"Carte graphique : {gpu:0} °C au plus{(g.GpuAverage is { } average ? L.Tf($", {average:0} °C en moyenne") : "")}. {Heat.Advice(HeatPart.Gpu, Heat.Judge(HeatPart.Gpu, gpu))}"));
+        if (g.CpuMax is { } cpu) parts.Add(L.Tf($"Processeur : {cpu:0} °C au plus."));
         return string.Join(" ", parts);
     }
 
-    [RelayCommand] private void Open() => _app.Shell.Heat = this;
-    [RelayCommand] private void Close() => _app.Shell.Heat = null;
+    [RelayCommand] private void Open() => _app.Shell.Panel = this;
+    [RelayCommand] private void Close() => _app.Shell.Panel = null;
 }

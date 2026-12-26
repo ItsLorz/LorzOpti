@@ -5,7 +5,7 @@ using OptiLorz.Infrastructure;
 namespace OptiLorz.App.ViewModels;
 
 /// <summary>Mode avancé : toutes les pages détaillées, à l'écart du mode simple.</summary>
-public sealed partial class ExpertViewModel(AppServices app, IReadOnlyList<PageViewModel> sections) : PageViewModel(app, "expert", "Mode avancé", "\uE9D9")
+public sealed partial class ExpertViewModel(AppServices app, IReadOnlyList<PageViewModel> sections) : PageViewModel(app, "expert", L.T("Mode avancé"), "\uE9D9")
 {
     private readonly bool _isElevated = ElevationBroker.IsProcessElevated();
     private bool _isOpen;
@@ -13,10 +13,10 @@ public sealed partial class ExpertViewModel(AppServices app, IReadOnlyList<PageV
     public IReadOnlyList<PageViewModel> Sections { get; } = sections;
     [ObservableProperty] public partial PageViewModel Section { get; set; } = sections[0];
 
-    public string RightsText => _isElevated ? "Mode administrateur" : "Mode standard";
+    public string RightsText => _isElevated ? L.T("Mode administrateur") : L.T("Mode standard");
     public string RightsHint => _isElevated
-        ? "OptiLorz a été lancé en administrateur. Ce n'est pas nécessaire : relancez-le normalement pour réduire ses droits."
-        : "OptiLorz tourne sans droits administrateur. Windows vous les demandera uniquement pour une opération qui l'exige.";
+        ? L.T("OptiLorz a été lancé en administrateur. Ce n'est pas nécessaire : relancez-le normalement pour réduire ses droits.")
+        : L.T("OptiLorz tourne sans droits administrateur. Windows vous les demandera uniquement pour une opération qui l'exige.");
 
     public bool Select(string id)
     {
@@ -51,7 +51,7 @@ public sealed partial class ExpertViewModel(AppServices app, IReadOnlyList<PageV
         catch (Exception e)
         {
             App.Log.Error($"Ouverture de {section.Title}", e);
-            Shell.Notify("Cette page n'a pas pu se charger entièrement.", ToastKind.Error);
+            Shell.Notify(L.T("Cette page n'a pas pu se charger entièrement."), ToastKind.Error);
         }
     }
 

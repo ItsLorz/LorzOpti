@@ -14,7 +14,7 @@
                         <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5" /></Ellipse.CacheMode>
                     </Ellipse>
                     <Ellipse Margin="16" Fill="#D90C0D14" />
-                    <ui:ArcGauge IsRing="True" Value="{Binding Gauge}" Stroke="{DynamicResource AccentGradient}" Thickness="11" AutomationProperties.Name="Score de votre PC" />
+                    <ui:ArcGauge IsRing="True" Value="{Binding Gauge}" Stroke="{DynamicResource AccentGradient}" Thickness="11" AutomationProperties.Name="{ui:Tr 'Score de votre PC'}" />
                     <ui:Spinner Width="42" Height="42" Visibility="{Binding IsReady, Converter={StaticResource Hide}}" />
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding IsReady, Converter={StaticResource Show}}">
                         <ui:CounterText Value="{Binding GaugeNumber}" Milliseconds="900" FontFamily="{StaticResource Display}" FontSize="76" FontWeight="SemiBold" HorizontalAlignment="Center" LineHeight="80" LineStackingStrategy="BlockLineHeight" AutomationProperties.AutomationId="Score" />
@@ -29,32 +29,32 @@
 
                 <!-- Action principale -->
                 <Grid Margin="0,24,0,0" Visibility="{Binding CanImprove, Converter={StaticResource Show}}">
-                    <Button Style="{StaticResource Magic}" FontSize="19" Padding="48,20" MinWidth="330" HorizontalAlignment="Center" Command="{Binding OptimizeCommand}" IsEnabled="{Binding IsReady}" Content="Optimiser mon PC" />
+                    <Button Style="{StaticResource Magic}" FontSize="19" Padding="48,20" MinWidth="330" HorizontalAlignment="Center" Command="{Binding OptimizeCommand}" IsEnabled="{Binding IsReady}" Content="{ui:Tr 'Optimiser mon PC'}" />
                 </Grid>
-                <Button Style="{StaticResource Hero}" MinWidth="330" HorizontalAlignment="Center" Margin="0,24,0,0" Background="{StaticResource Field}" BorderBrush="{StaticResource Stroke}" Content="Vérifier à nouveau" Command="{Binding CheckCommand}" Visibility="{Binding CanImprove, Converter={StaticResource Hide}}" />
+                <Button Style="{StaticResource Hero}" MinWidth="330" HorizontalAlignment="Center" Margin="0,24,0,0" Background="{StaticResource Field}" BorderBrush="{StaticResource Stroke}" Content="{ui:Tr 'Vérifier à nouveau'}" Command="{Binding CheckCommand}" Visibility="{Binding CanImprove, Converter={StaticResource Hide}}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
                     <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="14" Foreground="{StaticResource Good}" />
-                    <TextBlock Text="Sauvegarde automatique, annulable en 1 clic" Margin="9,0,0,0" Foreground="{StaticResource TextDim}" />
+                    <TextBlock Text="{ui:Tr 'Sauvegarde automatique, annulable en 1 clic'}" Margin="9,0,0,0" Foreground="{StaticResource TextDim}" />
                 </StackPanel>
 
                 <!-- Action secondaire -->
-                <Button Margin="0,26,0,0" Width="440" HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" Padding="20,15" Background="{StaticResource Glass}" Command="{Binding CleanCommand}" AutomationProperties.Name="Nettoyer les fichiers inutiles">
+                <Button Margin="0,26,0,0" Width="440" HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" Padding="20,15" Background="{StaticResource Glass}" Command="{Binding CleanCommand}" AutomationProperties.Name="{ui:Tr 'Nettoyer les fichiers inutiles'}">
                     <DockPanel>
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" Foreground="{StaticResource TextDim}" Margin="0,0,14,0" />
                         <TextBlock DockPanel.Dock="Right" Text="{Binding JunkText}" Foreground="{DynamicResource Accent}" AutomationProperties.AutomationId="Junk" AutomationProperties.LiveSetting="Polite" />
-                        <TextBlock Text="Nettoyer les fichiers inutiles" />
+                        <TextBlock Text="{ui:Tr 'Nettoyer les fichiers inutiles'}" />
                     </DockPanel>
                 </Button>
-                <Button Style="{StaticResource Link}" Content="Voir les détails techniques" Command="{Binding ShowDetailsCommand}" IsEnabled="{Binding IsReady}" Margin="0,12,0,0" />
+                <Button Style="{StaticResource Link}" Content="{ui:Tr 'Voir les détails techniques'}" Command="{Binding ShowDetailsCommand}" IsEnabled="{Binding IsReady}" Margin="0,12,0,0" />
             </StackPanel>
         </Viewbox>
 
         <!-- Températures et mesures en direct -->
-        <ItemsControl Grid.Row="1" ItemsSource="{Binding Heat.Tiles}" MaxWidth="900" Margin="-5,14,-5,0" Focusable="False" AutomationProperties.Name="Températures et mesures en direct" AutomationProperties.AutomationId="Live">
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Heat.Tiles}" MaxWidth="900" Margin="-5,14,-5,0" Focusable="False" AutomationProperties.Name="{ui:Tr 'Températures et mesures en direct'}" AutomationProperties.AutomationId="Live">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Button Margin="5,0" Padding="15,11" Background="{StaticResource Glass}" HorizontalContentAlignment="Stretch" ToolTip="Voir les températures en détail" AutomationProperties.Name="{Binding Summary}"
+                    <Button Margin="5,0" Padding="15,11" Background="{StaticResource Glass}" HorizontalContentAlignment="Stretch" ToolTip="{ui:Tr 'Voir les températures en détail'}" AutomationProperties.Name="{Binding Summary}"
                             Command="{Binding DataContext.Heat.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">

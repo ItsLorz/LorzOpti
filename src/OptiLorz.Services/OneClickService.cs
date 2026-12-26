@@ -41,14 +41,14 @@ public sealed class OneClickService(
         IReadOnlyList<StartupEntry> startup = disableStartup is null ? []
             : analysis.Startup.Where(e => e is { IsEnabled: true, IsProtected: false } && AppPolicy.CanSkipAtStartup(e.Name, e.Command)).ToList();
         if (startup.Count > 0)
-            items.Insert(0, new(StartupItem, "Alléger le démarrage de Windows", $"Ces programmes ne se lancent plus tout seuls : {Names(startup)}. Ils s'ouvrent normalement quand vous en avez besoin.",
-                "Leurs notifications et leurs mises à jour attendent que vous les ouvriez.", true, OneClickArea.Startup));
+            items.Insert(0, new(StartupItem, L.T("Alléger le démarrage de Windows"), L.Tf($"Ces programmes ne se lancent plus tout seuls : {Names(startup)}. Ils s'ouvrent normalement quand vous en avez besoin."),
+                L.T("Leurs notifications et leurs mises à jour attendent que vous les ouvriez."), true, OneClickArea.Startup));
         var profile = cpu();
         if (!await power.IsActiveAsync())
         {
             // Sur un portable, le choix reste à l'utilisateur : le profil augmente la consommation sur secteur.
-            items.Insert(0, new(PowerItem, "Profil " + PowerPlanBlueprint.Name, $"{profile.Label} : {profile.Strategy}",
-                "Consommation et chaleur un peu plus élevées sur secteur. Vos autres profils ne sont pas modifiés.", !analysis.System.HasBattery, OneClickArea.Power));
+            items.Insert(0, new(PowerItem, L.T("Profil ") + PowerPlanBlueprint.Name, L.Tf($"{profile.Label} : {profile.Strategy}"),
+                L.T("Consommation et chaleur un peu plus élevées sur secteur. Vos autres profils ne sont pas modifiés."), !analysis.System.HasBattery, OneClickArea.Power));
         }
         var advanced = analysis.Optimizations.Where(o => o is { State: OptimizationState.NotApplied, IsRecommended: true } && o.Definition.Risk == RiskLevel.Advanced).Select(o => o.Definition.Name).ToList();
         return new(profile, analysis.Score.Score, items, advanced) { Startup = startup };
@@ -60,10 +60,10 @@ public sealed class OneClickService(
     public static IReadOnlyList<string> LeftToUser(AnalysisResult r)
     {
         var tips = new List<string>();
-        if (r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false)) tips.Add("Une protection de Windows est désactivée : réactivez-la dans Sécurité Windows.");
-        if (r.System.SystemVolume is { FreePercent: < 10 } v) tips.Add($"Il ne reste que {v.FreePercent:0} % d'espace sur le disque de Windows : libérez de la place.");
-        if (r.System.Displays.FirstOrDefault(d => d.IsPrimary) is { } d && d.CurrentHz < d.MaxHz - 1) tips.Add($"Votre écran tourne à {d.CurrentHz} Hz au lieu de {d.MaxHz} Hz : changez-le dans Paramètres, Affichage.");
-        if (r.System.Windows.RebootPending == true) tips.Add("Windows attend un redémarrage pour terminer ses mises à jour.");
+        if (r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false)) tips.Add(L.T("Une protection de Windows est désactivée : réactivez-la dans Sécurité Windows."));
+        if (r.System.SystemVolume is { FreePercent: < 10 } v) tips.Add(L.Tf($"Il ne reste que {v.FreePercent:0} % d'espace sur le disque de Windows : libérez de la place."));
+        if (r.System.Displays.FirstOrDefault(d => d.IsPrimary) is { } d && d.CurrentHz < d.MaxHz - 1) tips.Add(L.Tf($"Votre écran tourne à {d.CurrentHz} Hz au lieu de {d.MaxHz} Hz : changez-le dans Paramètres, Affichage."));
+        if (r.System.Windows.RebootPending == true) tips.Add(L.T("Windows attend un redémarrage pour terminer ses mises à jour."));
         return tips;
     }
 
@@ -74,21 +74,21 @@ public sealed class OneClickService(
     {
         // Seuls les éléments réellement affichés peuvent être appliqués.
         var chosen = plan.Items.Where(i => selected.Contains(i.Id)).ToList();
-        if (chosen.Count == 0) return new(false, "Aucun réglage sélectionné.", 0, [], plan.ScoreBefore, null);
+        if (chosen.Count == 0) return new(false, L.T("Aucun réglage sélectionné."), 0, [], plan.ScoreBefore, null);
 
         // Les programmes installés pour tous les comptes demandent l'accord de Windows : il sert aussi au point de restauration.
         string? machineError = null;
         var startup = chosen.Any(i => i.Id == StartupItem) && disableStartup is not null ? plan.Startup : [];
         if (startup.Any(e => e.RequiresAdmin))
         {
-            progress.Report((5, "Création du point de restauration"));
+            progress.Report((5, L.T("Création du point de restauration")));
             var machine = await coordinator.ApplyAsync(startup.Where(e => e.RequiresAdmin).Select(disableStartup!).ToList(), createRestorePoint);
             if (!machine.Success) machineError = machine.Message;
             if (createRestorePoint && !coordinator.HasRecentRestorePoint) return new(false, machine.Message, 0, [], plan.ScoreBefore, null) { Cause = machine };
         }
         else if (createRestorePoint)
         {
-            progress.Report((5, "Création du point de restauration"));
+            progress.Report((5, L.T("Création du point de restauration")));
             var point = await coordinator.EnsureRestorePointAsync();
             if (!point.Success) return new(false, point.Message, 0, [], plan.ScoreBefore, null) { Cause = point };
         }
@@ -102,14 +102,14 @@ public sealed class OneClickService(
             // Un échec n'empêche pas les réglages suivants : chacun a sa propre sauvegarde.
             var result = item.Id == StartupItem ? await LightenStartupAsync(startup, machineError) : await ApplyOneAsync(item);
             if (result.Success) applied++;
-            else failures.Add($"{item.Title} : {result.Message}");
+            else failures.Add(L.Tf($"{item.Title} : {result.Message}"));
         }
 
         AnalysisResult? after = null;
         try { after = await analyze(new Progress<(double Percent, string Step)>(p => progress.Report((70 + p.Percent * 0.3, p.Step)))); }
         catch (Exception e) { log.Error("Nouvelle analyse impossible après l'optimisation", e); }
         log.Info($"Optimisation en un clic : {applied} réglages appliqués, {failures.Count} échecs.");
-        var message = failures.Count == 0 ? $"{applied} réglage(s) appliqué(s)." : $"{applied} réglage(s) appliqué(s), {failures.Count} refusé(s).";
+        var message = failures.Count == 0 ? L.Tf($"{applied} réglage(s) appliqué(s).") : L.Tf($"{applied} réglage(s) appliqué(s), {failures.Count} refusé(s).");
         return new(failures.Count == 0, message, applied, failures, plan.ScoreBefore, after);
     }
 
@@ -125,11 +125,11 @@ public sealed class OneClickService(
         if (item.Id == PowerItem) return await power.ActivateAsync();
         try
         {
-            if (OptimizationCatalog.Find(item.Id) is not { Risk: RiskLevel.Safe } definition) return OperationResult.Fail("Réglage non autorisé en un clic.");
-            return optimizations.Plan(definition, definition.IsGaming ? "Gaming" : "Windows") is { } change
+            if (OptimizationCatalog.Find(item.Id) is not { Risk: RiskLevel.Safe } definition) return OperationResult.Fail(L.T("Réglage non autorisé en un clic."));
+            return optimizations.Plan(definition, definition.IsGaming ? L.T("Gaming") : "Windows") is { } change
                 ? await coordinator.ApplyAsync([change], createRestorePoint: false) : OperationResult.Ok();
         }
-        catch (Exception e) when (e is NotSupportedException or IOException or UnauthorizedAccessException or System.Security.SecurityException) { return ProblemGuide.Fail("Réglage impossible", e); }
+        catch (Exception e) when (e is NotSupportedException or IOException or UnauthorizedAccessException or System.Security.SecurityException) { return ProblemGuide.Fail(L.T("Réglage impossible"), e); }
     }
 }
 

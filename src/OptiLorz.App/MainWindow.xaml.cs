@@ -33,10 +33,15 @@ public partial class MainWindow : Window
         StateChanged += (_, _) =>
         {
             services.IsWindowVisible = WindowState != WindowState.Minimized;
+            // Réduite, la fenêtre rend sa mémoire à Windows. Elle la reprend d'elle-même en revenant.
+            if (!services.IsWindowVisible) RestSoon();
             // Windows place une fenêtre agrandie légèrement hors de l'écran : la marge compense.
             Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : default;
             MaximizeButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
         };
+        Activated += (_, _) => services.IsWindowActive = true;
+        Deactivated += (_, _) => services.IsWindowActive = false;
+        Motion.Open(Root);
         // Garde la fenêtre entière sur les petits écrans.
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 24);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 24);
@@ -81,7 +86,7 @@ public partial class MainWindow : Window
         base.OnClosing(e);
         if (_services.Shell.Working is null && _services.Shell.Optimize is not { IsRunning: true }) return;
         e.Cancel = true;
-        _services.Shell.Notify("Une modification est en cours. OptiLorz pourra se fermer dès qu'elle sera terminée.", ToastKind.Error);
+        _services.Shell.Notify(L.T("Une modification est en cours. OptiLorz pourra se fermer dès qu'elle sera terminée."), ToastKind.Error);
     }
 
     private void ApplyBackdrop()
@@ -92,16 +97,34 @@ public partial class MainWindow : Window
 
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is not (nameof(Shell.Dialog) or nameof(Shell.Optimize) or nameof(Shell.Heat) or nameof(Shell.Problem))) return;
+        if (e.PropertyName is not (nameof(Shell.Dialog) or nameof(Shell.Optimize) or nameof(Shell.Panel) or nameof(Shell.Problem))) return;
         // Pendant un dialogue, rien derrière lui ne doit être activable, au clavier non plus.
         var shell = _services.Shell;
-        var layer = shell.Problem is not null ? ProblemLayer : shell.Dialog is not null ? DialogLayer : shell.Optimize is not null ? OptimizeLayer : shell.Heat is not null ? HeatLayer : null;
+        var layer = shell.Problem is not null ? ProblemLayer : shell.Dialog is not null ? DialogLayer : shell.Optimize is not null ? OptimizeLayer : shell.Panel is not null ? PanelLayer : null;
         // Un seul calque répond au clavier : celui du dessus.
-        foreach (var other in new[] { HeatLayer, OptimizeLayer, DialogLayer, ProblemLayer }) other.IsEnabled = other == layer;
+        foreach (var other in new Layer[] { PanelLayer, OptimizeLayer, DialogLayer, ProblemLayer }) other.IsEnabled = other == layer;
         Spotlight.Clear();
         Main.IsEnabled = layer is null;
         if (layer is null) Nav.Focus();
         else Dispatcher.BeginInvoke(() => layer.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)), System.Windows.Threading.DispatcherPriority.Loaded);
+    }
+
+    /// <summary>Laisse passer une réduction par erreur, et n'interrompt jamais une opération.</summary>
+    private async void RestSoon()
+    {
+        await Task.Delay(3000);
+        if (!_services.IsWindowVisible && _services.Shell.Working is null) await Task.Run(Infrastructure.BackgroundMode.Rest);
+    }
+
+    /// <summary>Ctrl + 1 à 4 : changer d'onglet. Sans effet derrière un dialogue.</summary>
+    protected override void OnPreviewKeyDown(KeyEventArgs e)
+    {
+        base.OnPreviewKeyDown(e);
+        if (e.Handled || _main is null || !Main.IsEnabled || Keyboard.Modifiers != ModifierKeys.Control) return;
+        var index = e.Key is >= Key.D1 and <= Key.D9 ? e.Key - Key.D1 : e.Key is >= Key.NumPad1 and <= Key.NumPad9 ? e.Key - Key.NumPad1 : -1;
+        if (index < 0 || index >= _main.Tabs.Count) return;
+        _main.Tab = _main.Tabs[index];
+        e.Handled = true;
     }
 
     private void OnMinimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

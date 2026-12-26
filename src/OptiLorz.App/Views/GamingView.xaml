@@ -6,7 +6,7 @@
         <StackPanel MaxWidth="1380" Margin="32,8,30,32">
             <DockPanel Margin="0,0,0,20">
                 <ui:Spinner DockPanel.Dock="Right" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" />
-                <TextBlock Style="{StaticResource H1}" Text="Réglages de jeu" />
+                <TextBlock Style="{StaticResource H1}" Text="{ui:Tr 'Réglages de jeu'}" />
             </DockPanel>
 
             <Border Style="{StaticResource Card}" Padding="28,26" ui:Motion.Reveal="0">
@@ -17,8 +17,8 @@
                         <TextBlock Style="{StaticResource P}" Text="{Binding Summary}" Margin="0,6,0,0" MaxWidth="620" HorizontalAlignment="Left" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <Button Style="{StaticResource Hero}" Content="Appliquer les réglages de jeu" Command="{Binding ActivateCommand}" />
-                        <Button Style="{StaticResource Compact}" Content="Tout restaurer" Margin="0,10,0,0" HorizontalAlignment="Center" Command="{Binding RestoreCommand}" Visibility="{Binding CanRestore, Converter={StaticResource Show}}" />
+                        <Button Style="{StaticResource Hero}" Content="{ui:Tr 'Appliquer les réglages de jeu'}" Command="{Binding ActivateCommand}" />
+                        <Button Style="{StaticResource Compact}" Content="{ui:Tr 'Tout restaurer'}" Margin="0,10,0,0" HorizontalAlignment="Center" Command="{Binding RestoreCommand}" Visibility="{Binding CanRestore, Converter={StaticResource Show}}" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -31,7 +31,7 @@
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE7FC;" FontSize="26" Foreground="{DynamicResource Accent}" Margin="0,0,18,0" />
                         <StackPanel Margin="0,0,24,0">
                             <TextBlock Style="{StaticResource H2}" FontSize="19" Text="Game Booster" />
-                            <TextBlock Style="{StaticResource P}" Text="Reconnaît vos jeux dès leur lancement, leur donne la priorité, puis remet tout en place à la fermeture." Margin="0,2,0,0" />
+                            <TextBlock Style="{StaticResource P}" Text="{ui:Tr 'Reconnaît vos jeux dès leur lancement, leur donne la priorité, puis remet tout en place à la fermeture.'}" Margin="0,2,0,0" />
                             <TextBlock Style="{StaticResource Small}" Text="{Binding StateText}" Foreground="{DynamicResource Accent}" Margin="0,4,0,0" AutomationProperties.AutomationId="BoosterState" />
                         </StackPanel>
                     </DockPanel>
@@ -39,9 +39,9 @@
                         <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding ConflictText}" />
                     </Border>
                     <WrapPanel Margin="0,16,0,0">
-                        <CheckBox Content="Priorité Haute pour le jeu" IsChecked="{Binding RaisePriority}" Margin="0,0,30,8" ToolTip="Une seule tentative par jeu : si un anti-triche refuse, OptiLorz n'insiste pas." />
-                        <CheckBox Content="Activer le profil OPTILORZ ULTRA PERFORMANCE" IsChecked="{Binding SwitchPower}" Margin="0,0,30,8" />
-                        <CheckBox Content="Freiner les programmes gourmands" IsChecked="{Binding CalmBackground}" Margin="0,0,0,8" ToolTip="Au-delà de 5 % du processeur, un programme passe en priorité inférieure à la normale pendant la partie. Jamais Windows, un anti-triche, une application vocale ou un logiciel d'enregistrement." />
+                        <CheckBox Content="{ui:Tr 'Priorité Haute pour le jeu'}" IsChecked="{Binding RaisePriority}" Margin="0,0,30,8" ToolTip="{ui:Tr 'Une seule tentative par jeu : si un anti-triche refuse, OptiLorz n\'insiste pas.'}" />
+                        <CheckBox Content="{ui:Tr 'Activer le profil OPTILORZ ULTRA PERFORMANCE'}" IsChecked="{Binding SwitchPower}" Margin="0,0,30,8" />
+                        <CheckBox Content="{ui:Tr 'Freiner les programmes gourmands'}" IsChecked="{Binding CalmBackground}" Margin="0,0,0,8" ToolTip="{ui:Tr 'Au-delà de 5 % du processeur, un programme passe en priorité inférieure à la normale pendant la partie. Jamais Windows, un anti-triche, une application vocale ou un logiciel d\'enregistrement.'}" />
                     </WrapPanel>
                     <TextBlock Style="{StaticResource Small}" Text="{Binding ProfileText}" Visibility="{Binding ProfileText, Converter={StaticResource Present}}" />
                 </StackPanel>
@@ -51,10 +51,10 @@
             <Border Style="{StaticResource Card}" Margin="0,12,0,0" ui:Motion.Reveal="1">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Nettoyer les shaders" Command="{Binding GoCommand}" CommandParameter="cleanup" ToolTip="À réserver aux problèmes d'affichage" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Nettoyer les shaders'}" Command="{Binding GoCommand}" CommandParameter="cleanup" ToolTip="{ui:Tr 'À réserver aux problèmes d\'affichage'}" />
                         <StackPanel>
-                            <TextBlock Style="{StaticResource H2}" Text="Carte graphique en direct" />
-                            <TextBlock Style="{StaticResource Small}" Margin="0,3,0,0"><Run Text="{Binding GpuName, Mode=OneWay}" /><Run Text=". Lecture seule : OptiLorz ne touche ni aux tensions, ni aux fréquences." /></TextBlock>
+                            <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Carte graphique en direct'}" />
+                            <TextBlock Style="{StaticResource Small}" Margin="0,3,0,0"><Run Text="{Binding GpuName, Mode=OneWay}" /><Run Text="{ui:Tr '. Lecture seule : OptiLorz ne touche ni aux tensions, ni aux fréquences.'}" /></TextBlock>
                         </StackPanel>
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding Metrics}" Margin="-5,0">
@@ -81,7 +81,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="1.35*" /></Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="Votre configuration" Margin="0,0,0,8" />
+                        <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Votre configuration'}" Margin="0,0,0,8" />
                         <ItemsControl ItemsSource="{Binding Configuration}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -93,7 +93,7 @@
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="Vérifications" Margin="0,0,0,4" />
+                        <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Vérifications'}" Margin="0,0,0,4" />
                         <ItemsControl ItemsSource="{Binding Checks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -116,27 +116,27 @@
                 </Border>
             </Grid>
 
-            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Réglages de jeu" Margin="4,14,0,12" />
+            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="{ui:Tr 'Réglages de jeu'}" Margin="4,14,0,12" />
             <ItemsControl ItemsSource="{Binding Items}" AlternationCount="20" ItemTemplate="{StaticResource OptimizationCard}" />
 
             <!-- Alimentation NVIDIA par jeu -->
             <Border Style="{StaticResource Card}" Margin="0,0,0,12" DataContext="{Binding Booster}" Visibility="{Binding HasNvidia, Converter={StaticResource Show}}">
                 <StackPanel>
                     <DockPanel>
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Choisir un jeu" Command="{Binding AddNvidiaCommand}" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Choisir un jeu'}" Command="{Binding AddNvidiaCommand}" />
                         <StackPanel Margin="0,0,20,0">
                             <WrapPanel>
-                                <TextBlock Style="{StaticResource Strong}" FontSize="15.5" Text="Alimentation GPU maximale (NVIDIA)" Margin="0,0,12,4" />
-                                <Border Style="{StaticResource Chip}" Background="{StaticResource WarnSoft}" Margin="0,0,0,4"><TextBlock Text="Avancé" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Warn}" /></Border>
+                                <TextBlock Style="{StaticResource Strong}" FontSize="15.5" Text="{ui:Tr 'Alimentation GPU maximale (NVIDIA)'}" Margin="0,0,12,4" />
+                                <Border Style="{StaticResource Chip}" Background="{StaticResource WarnSoft}" Margin="0,0,0,4"><TextBlock Text="{ui:Tr 'Avancé'}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Warn}" /></Border>
                             </WrapPanel>
-                            <TextBlock Style="{StaticResource P}" Text="« Performances maximales » pour un jeu précis, comme dans le Panneau de configuration NVIDIA. À essayer seulement si ce jeu saccade." />
+                            <TextBlock Style="{StaticResource P}" Text="{ui:Tr '« Performances maximales » pour un jeu précis, comme dans le Panneau de configuration NVIDIA. À essayer seulement si ce jeu saccade.'}" />
                         </StackPanel>
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding NvidiaGames}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Margin="0,10,0,0">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Rétablir" CommandParameter="{Binding}" Command="{Binding DataContext.RestoreNvidiaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Rétablir'}" CommandParameter="{Binding}" Command="{Binding DataContext.RestoreNvidiaCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                                     <TextBlock Text="{Binding Nvidia.ProfileName}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 </DockPanel>
                             </DataTemplate>
@@ -149,7 +149,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="12" /><ColumnDefinition Width="1.35*" /></Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="Conseils pour votre matériel" Margin="0,0,0,6" />
+                        <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Conseils pour votre matériel'}" Margin="0,0,0,6" />
                         <ItemsControl ItemsSource="{Binding Advice}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -161,7 +161,7 @@
                 </Border>
                 <Border Grid.Column="2" Style="{StaticResource Card}">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="Programmes gourmands en arrière-plan" Margin="0,0,0,12" />
+                        <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Programmes gourmands en arrière-plan'}" Margin="0,0,0,12" />
                         <ItemsControl ItemsSource="{Binding Processes}" ItemTemplate="{StaticResource ProcessRow}" />
                     </StackPanel>
                 </Border>

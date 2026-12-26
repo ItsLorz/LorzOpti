@@ -69,8 +69,8 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
     private OperationResult Create(IReadOnlyList<PowerSchemeInfo> schemes, string group, out PowerSchemeInfo own)
     {
         own = new(Guid.NewGuid(), PowerPlanBlueprint.Name, false);
-        if (schemes.All(s => s.Id != PowerPlanBlueprint.Balanced)) return OperationResult.Fail("Le profil équilibré de Windows est absent : création impossible sur ce PC.");
-        var creation = Record(ChangeKind.PowerSchemeCreation, "Création du profil OPTILORZ ULTRA PERFORMANCE", own, schemes.First(s => s.IsActive), group);
+        if (schemes.All(s => s.Id != PowerPlanBlueprint.Balanced)) return OperationResult.Fail(L.T("Le profil équilibré de Windows est absent : création impossible sur ce PC."));
+        var creation = Record(ChangeKind.PowerSchemeCreation, L.T("Création du profil OPTILORZ ULTRA PERFORMANCE"), own, schemes.First(s => s.IsActive), group);
         settings.Current.OptiLorzSchemeId = own.Id;
         settings.Save();
         journal.Add([creation]);
@@ -80,7 +80,7 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
             PowerSchemes.Rename(own.Id, PowerPlanBlueprint.Name, PowerPlanBlueprint.Description);
             var applied = Configure(own.Id);
             creation.Status = RecordStatus.Applied;
-            creation.Note = $"{applied} réglages pris en charge par ce PC.";
+            creation.Note = L.Tf($"{applied} réglages pris en charge par ce PC.");
             journal.Update();
             log.Info($"Profil d'alimentation créé : {own.Id}, {applied} réglages.");
             return OperationResult.Ok();
@@ -105,16 +105,16 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         var previous = schemes.First(s => s.IsActive);
         var own = FindOwn(schemes);
         if (own is not null) FollowWindows(own.Id);
-        if (own is { IsActive: true }) return OperationResult.Ok("Le profil est déjà actif.");
+        if (own is { IsActive: true }) return OperationResult.Ok(L.T("Le profil est déjà actif."));
 
-        if (own is null && Create(schemes, "Alimentation", out own) is { Success: false } failure) return failure;
+        if (own is null && Create(schemes, L.T("Alimentation"), out own) is { Success: false } failure) return failure;
 
-        var activation = Record(ChangeKind.PowerActivation, "Activation du profil OPTILORZ ULTRA PERFORMANCE", own, previous);
+        var activation = Record(ChangeKind.PowerActivation, L.T("Activation du profil OPTILORZ ULTRA PERFORMANCE"), own, previous);
         journal.Add([activation]);
         try
         {
             PowerSchemes.SetActive(own.Id);
-            if (PowerSchemes.GetActive() != own.Id) throw new IOException("Windows n'a pas conservé le profil demandé.");
+            if (PowerSchemes.GetActive() != own.Id) throw new IOException(L.T("Windows n'a pas conservé le profil demandé."));
             activation.Status = RecordStatus.Applied;
         }
         catch (Exception e)
@@ -126,7 +126,7 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         }
         journal.Update();
         log.Info($"Profil actif : {own.Name} (précédent : {previous.Name})");
-        return OperationResult.Ok("OPTILORZ ULTRA PERFORMANCE est actif.");
+        return OperationResult.Ok(L.T("OPTILORZ ULTRA PERFORMANCE est actif."));
     });
 
     /// <summary>Dernier profil utilisé avant celui d'OptiLorz, y compris si celui-ci a été réactivé au démarrage du PC.</summary>
@@ -141,7 +141,7 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         {
             var target = PowerSchemes.List().FirstOrDefault(s => s.Id == Previous?.PreviousSchemeId)?.Id ?? PowerPlanBlueprint.Balanced;
             PowerSchemes.SetActive(target);
-            return OperationResult.Ok($"{PowerSchemes.ReadName(target)} est actif.");
+            return OperationResult.Ok(L.Tf($"{PowerSchemes.ReadName(target)} est actif."));
         });
     }
 
@@ -188,7 +188,7 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         catch (Exception e)
         {
             log.Error("Opération d'alimentation impossible", e);
-            return ProblemGuide.Fail("Windows a refusé l'opération", e);
+            return ProblemGuide.Fail(L.T("Windows a refusé l'opération"), e);
         }
         finally { _gate.Release(); }
     }

@@ -4,31 +4,31 @@
              xmlns:ui="clr-namespace:OptiLorz.App.Ui">
     <ScrollViewer Style="{StaticResource Page}">
         <StackPanel MaxWidth="1380" Margin="32,8,30,32">
-            <TextBlock Style="{StaticResource H1}" Text="Nettoyage détaillé" Margin="0,0,0,20" />
+            <TextBlock Style="{StaticResource H1}" Text="{ui:Tr 'Nettoyage détaillé'}" Margin="0,0,0,20" />
             <Grid ui:Motion.Reveal="0">
             <Border Style="{StaticResource Card}" Padding="28">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-                        <TextBlock Style="{StaticResource Small}" FontSize="13" Text="Espace récupérable sélectionné" />
+                        <TextBlock Style="{StaticResource Small}" FontSize="13" Text="{ui:Tr 'Espace récupérable sélectionné'}" />
                         <TextBlock Text="{Binding TotalText}" FontFamily="{StaticResource Display}" FontSize="46" FontWeight="SemiBold" />
                         <TextBlock Style="{StaticResource P}" Text="{Binding Status}" />
                         <ProgressBar Value="{Binding Progress, Mode=OneWay}" Margin="0,14,0,0" MaxWidth="460" HorizontalAlignment="Stretch" Visibility="{Binding IsCleaning, Converter={StaticResource Show}}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <Button Command="{Binding ScanCommand}" Style="{StaticResource Magic}" AutomationProperties.Name="Chercher les fichiers" Visibility="{Binding HasScanned, Converter={StaticResource Hide}}" ToolTip="Affiche d'abord les catégories et leur taille">
+                        <Button Command="{Binding ScanCommand}" Style="{StaticResource Magic}" AutomationProperties.Name="{ui:Tr 'Chercher les fichiers'}" Visibility="{Binding HasScanned, Converter={StaticResource Hide}}" ToolTip="{ui:Tr 'Affiche d\'abord les catégories et leur taille'}">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                <ui:Spinner Width="16" Height="16" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" /><TextBlock Text="Chercher les fichiers" />
+                                <ui:Spinner Width="16" Height="16" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" /><TextBlock Text="{ui:Tr 'Chercher les fichiers'}" />
                             </StackPanel>
                         </Button>
                         <StackPanel Visibility="{Binding HasScanned, Converter={StaticResource Show}}">
                             <Button Content="{Binding CleanText}" Command="{Binding CleanCommand}" Style="{StaticResource Hero}" MinWidth="230" />
-                            <Button Command="{Binding ScanCommand}" Margin="0,10,0,0" AutomationProperties.Name="Analyser à nouveau">
+                            <Button Command="{Binding ScanCommand}" Margin="0,10,0,0" AutomationProperties.Name="{ui:Tr 'Analyser à nouveau'}">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <ui:Spinner Width="16" Height="16" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" /><TextBlock Text="Analyser à nouveau" />
+                                    <ui:Spinner Width="16" Height="16" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" /><TextBlock Text="{ui:Tr 'Analyser à nouveau'}" />
                                 </StackPanel>
                             </Button>
-                            <Button Content="Afficher les tailles masquées" Command="{Binding RevealCommand}" Margin="0,10,0,0" ToolTip="Lecture seule. Windows demandera une autorisation administrateur." Visibility="{Binding HasHidden, Converter={StaticResource Show}}" />
+                            <Button Content="{ui:Tr 'Afficher les tailles masquées'}" Command="{Binding RevealCommand}" Margin="0,10,0,0" ToolTip="{ui:Tr 'Lecture seule. Windows demandera une autorisation administrateur.'}" Visibility="{Binding HasHidden, Converter={StaticResource Show}}" />
                         </StackPanel>
                     </StackPanel>
                 </Grid>
@@ -61,17 +61,17 @@
 
             <Border Style="{StaticResource Card}" Margin="0,0,0,12" ui:Motion.Reveal="1">
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" Text="Outils de Windows" />
+                    <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Outils de Windows'}" />
                     <DockPanel Margin="0,14,0,0">
-                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Ouvrir" AutomationProperties.Name="Ouvrir le Nettoyage de disque" Command="{Binding OpenDiskCleanupCommand}" />
-                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="Nettoyage de disque" /><TextBlock Style="{StaticResource Small}" Text="L'outil officiel de Microsoft. Vous y choisissez vous-même quoi supprimer." /></StackPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Ouvrir'}" AutomationProperties.Name="{ui:Tr 'Ouvrir le Nettoyage de disque'}" Command="{Binding OpenDiskCleanupCommand}" />
+                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Nettoyage de disque'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'L\'outil officiel de Microsoft. Vous y choisissez vous-même quoi supprimer.'}" /></StackPanel>
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding SolidDisks}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <DockPanel Margin="0,14,0,0">
-                                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Lancer le TRIM" CommandParameter="{Binding}" Command="{Binding DataContext.TrimCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
-                                    <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}"><Run Text="SSD " /><Run Text="{Binding Letter, Mode=OneWay}" /></TextBlock><TextBlock Style="{StaticResource Small}" Text="Signale au SSD l'espace libéré. Ce n'est pas une défragmentation, jamais utilisée sur un SSD." /></StackPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Lancer le TRIM'}" CommandParameter="{Binding}" Command="{Binding DataContext.TrimCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                    <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}"><Run Text="{ui:Tr 'SSD '}" /><Run Text="{Binding Letter, Mode=OneWay}" /></TextBlock><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Signale au SSD l\'espace libéré. Ce n\'est pas une défragmentation, jamais utilisée sur un SSD.'}" /></StackPanel>
                                 </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
@@ -83,8 +83,8 @@
                 <DockPanel>
                     <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" Foreground="{StaticResource Good}" FontSize="20" VerticalAlignment="Top" Margin="0,2,16,0" />
                     <StackPanel>
-                        <TextBlock Style="{StaticResource Strong}" Text="Ce qui n'est jamais touché" />
-                        <TextBlock Style="{StaticResource P}" Margin="0,4,0,0" Text="Vos documents, photos, vidéos, téléchargements, sauvegardes de jeux et jeux installés. Les fichiers de Windows et le registre ne sont pas nettoyés non plus." />
+                        <TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Ce qui n\'est jamais touché'}" />
+                        <TextBlock Style="{StaticResource P}" Margin="0,4,0,0" Text="{ui:Tr 'Vos documents, photos, vidéos, téléchargements, sauvegardes de jeux et jeux installés. Les fichiers de Windows et le registre ne sont pas nettoyés non plus.'}" />
                     </StackPanel>
                 </DockPanel>
             </Border>

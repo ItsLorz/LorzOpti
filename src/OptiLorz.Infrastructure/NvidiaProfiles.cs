@@ -36,7 +36,7 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
     public NvidiaProfileState? Find(string executable) => InSession<NvidiaProfileState?>(executable, (api, session, profile) =>
     {
         var info = new Profile { Version = VersionOf<Profile>() };
-        Check(((delegate* unmanaged[Cdecl]<nint, nint, Profile*, int>)api.Get(0x61CD6FD6))(session, profile, &info), "Lecture du profil");
+        Check(((delegate* unmanaged[Cdecl]<nint, nint, Profile*, int>)api.Get(0x61CD6FD6))(session, profile, &info), L.T("Lecture du profil"));
         return new(new string(info.Name), Read(api, session, profile) is { Location: 0, IsCurrentPredefined: 0 } s ? s.Current : null);
     }, null);
 
@@ -46,16 +46,16 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
         if (value is { } wanted)
         {
             var setting = new Setting { Version = VersionOf<Setting>(), Id = PreferredPowerState, Type = 0, Current = wanted };
-            Check(((delegate* unmanaged[Cdecl]<nint, nint, Setting*, int>)api.Get(0x577DD202))(session, profile, &setting), "Écriture du réglage");
+            Check(((delegate* unmanaged[Cdecl]<nint, nint, Setting*, int>)api.Get(0x577DD202))(session, profile, &setting), L.T("Écriture du réglage"));
         }
         else if (Read(api, session, profile) is { Location: 0 } current)
         {
             var code = current.IsPredefinedValid != 0
                 ? ((delegate* unmanaged[Cdecl]<nint, nint, uint, int>)api.Get(0x53F0381E))(session, profile, PreferredPowerState)
                 : ((delegate* unmanaged[Cdecl]<nint, nint, uint, int>)api.Get(0xE4A26362))(session, profile, PreferredPowerState);
-            Check(code, "Retour à la valeur NVIDIA");
+            Check(code, L.T("Retour à la valeur NVIDIA"));
         }
-        Check(((delegate* unmanaged[Cdecl]<nint, int>)api.Get(0xFCBC7E14))(session), "Enregistrement");
+        Check(((delegate* unmanaged[Cdecl]<nint, int>)api.Get(0xFCBC7E14))(session), L.T("Enregistrement"));
         return true;
     }, false);
 
@@ -64,7 +64,7 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
         var setting = new Setting { Version = VersionOf<Setting>() };
         var code = ((delegate* unmanaged[Cdecl]<nint, nint, uint, Setting*, int>)api.Get(0x73BF8338))(session, profile, PreferredPowerState, &setting);
         if (code == SettingNotFound) return null;
-        Check(code, "Lecture du réglage");
+        Check(code, L.T("Lecture du réglage"));
         return setting;
     }
 
@@ -72,17 +72,17 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
     {
         if (Load() is not { } api) return missing;
         nint session = 0, profile = 0;
-        Check(((delegate* unmanaged[Cdecl]<nint*, int>)api.Get(0x0694D52E))(&session), "Ouverture des profils");
+        Check(((delegate* unmanaged[Cdecl]<nint*, int>)api.Get(0x0694D52E))(&session), L.T("Ouverture des profils"));
         try
         {
-            Check(((delegate* unmanaged[Cdecl]<nint, int>)api.Get(0x375DBD6B))(session), "Chargement des profils");
+            Check(((delegate* unmanaged[Cdecl]<nint, int>)api.Get(0x375DBD6B))(session), L.T("Chargement des profils"));
             var name = stackalloc char[Chars];
             new Span<char>(name, Chars).Clear();
             Path.GetFileName(executable).ToLowerInvariant().AsSpan(0, Math.Min(Path.GetFileName(executable).Length, Chars - 1)).CopyTo(new Span<char>(name, Chars));
             var application = new Application { Version = VersionOf<Application>() };
             var code = ((delegate* unmanaged[Cdecl]<nint, char*, nint*, Application*, int>)api.Get(0xEEE566B2))(session, name, &profile, &application);
             if (code == ExecutableNotFound) return missing;
-            Check(code, "Recherche du jeu");
+            Check(code, L.T("Recherche du jeu"));
             return use(api, session, profile);
         }
         finally { _ = ((delegate* unmanaged[Cdecl]<nint, int>)api.Get(0xDAD9CFF8))(session); }
@@ -90,7 +90,7 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
 
     private static void Check(int code, string operation)
     {
-        if (code != Ok) throw new IOException($"{operation} : le pilote NVIDIA a répondu {code}{(code == -137 ? " (droits administrateur requis)" : "")}.");
+        if (code != Ok) throw new IOException(L.Tf($"{operation} : le pilote NVIDIA a répondu {code}{(code == -137 ? L.T(" (droits administrateur requis)") : "")}."));
     }
 
     private sealed class Api(nint query)
@@ -98,7 +98,7 @@ public sealed unsafe class NvidiaProfiles : INvidiaProfiles
         public nint Get(uint id)
         {
             var address = ((delegate* unmanaged[Cdecl]<uint, nint>)query)(id);
-            return address != 0 ? address : throw new IOException("Cette version du pilote NVIDIA ne propose pas ce réglage.");
+            return address != 0 ? address : throw new IOException(L.T("Cette version du pilote NVIDIA ne propose pas ce réglage."));
         }
     }
 

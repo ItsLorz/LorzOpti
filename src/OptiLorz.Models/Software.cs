@@ -88,7 +88,9 @@ public sealed record PowerSettingDifference(string Name, string Explanation, str
 
 public sealed class AppSettings
 {
-    public string Accent { get; set; } = "Violet";
+    /// <summary>« fr » ou « en ». null : pas encore choisie.</summary>
+    public string? Language { get; set; }
+    public string Accent { get; set; } = L.T("Violet");
     public bool Animations { get; set; } = true;
     public bool Notifications { get; set; } = true;
     public bool Sounds { get; set; } = true;

@@ -4,25 +4,25 @@
              xmlns:ui="clr-namespace:OptiLorz.App.Ui">
     <ScrollViewer Style="{StaticResource Page}">
         <StackPanel MaxWidth="1380" Margin="32,8,30,32">
-            <TextBlock Style="{StaticResource H1}" Text="Historique" Margin="0,0,0,20" />
+            <TextBlock Style="{StaticResource H1}" Text="{ui:Tr 'Historique'}" Margin="0,0,0,20" />
             <Border Style="{StaticResource Card}" Padding="28" ui:Motion.Reveal="0">
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
                         <TextBlock Style="{StaticResource H2}" FontSize="20" Text="{Binding Summary}" />
-                        <TextBlock Style="{StaticResource P}" Margin="0,6,0,0" Text="Chaque retour en arrière remet exactement la valeur enregistrée avant la modification. Windows n'est jamais réinitialisé." />
+                        <TextBlock Style="{StaticResource P}" Margin="0,6,0,0" Text="{ui:Tr 'Chaque retour en arrière remet exactement la valeur enregistrée avant la modification. Windows n\'est jamais réinitialisé.'}" />
                         <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding Warning}" Margin="0,8,0,0" Visibility="{Binding Warning, Converter={StaticResource Present}}" />
                         <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
-                            <Button Style="{StaticResource Compact}" Content="Points de restauration Windows" Command="{Binding OpenWindowsRestoreCommand}" />
-                            <Button Style="{StaticResource Compact}" Content="Protection du système" Margin="8,0,0,0" Command="{Binding OpenProtectionCommand}" />
+                            <Button Style="{StaticResource Compact}" Content="{ui:Tr 'Points de restauration Windows'}" Command="{Binding OpenWindowsRestoreCommand}" />
+                            <Button Style="{StaticResource Compact}" Content="{ui:Tr 'Protection du système'}" Margin="8,0,0,0" Command="{Binding OpenProtectionCommand}" />
                         </StackPanel>
                     </StackPanel>
-                    <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Hero}" Content="Tout remettre comme avant" Command="{Binding RestoreAllCommand}" />
+                    <Button Grid.Column="1" VerticalAlignment="Center" Style="{StaticResource Hero}" Content="{ui:Tr 'Tout remettre comme avant'}" Command="{Binding RestoreAllCommand}" />
                 </Grid>
             </Border>
 
-            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Vos modifications" Margin="4,24,0,12" />
-            <TextBlock Style="{StaticResource P}" Margin="4,0" Text="Vos optimisations apparaîtront ici, avec les valeurs d'origine." Visibility="{Binding Items.Count, Converter={StaticResource Present}, ConverterParameter=not}" />
+            <TextBlock Style="{StaticResource H2}" FontSize="20" Text="{ui:Tr 'Vos modifications'}" Margin="4,24,0,12" />
+            <TextBlock Style="{StaticResource P}" Margin="4,0" Text="{ui:Tr 'Vos optimisations apparaîtront ici, avec les valeurs d\'origine.'}" Visibility="{Binding Items.Count, Converter={StaticResource Present}, ConverterParameter=not}" />
             <ItemsControl ItemsSource="{Binding Items}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -31,20 +31,20 @@
                                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                                 <StackPanel Margin="0,0,20,0">
                                     <WrapPanel>
-                                        <TextBlock Style="{StaticResource Strong}" FontSize="15" Text="{Binding Record.Title}" Margin="0,0,12,0" />
+                                        <TextBlock Style="{StaticResource Strong}" FontSize="15" Text="{Binding Record.Title, Converter={StaticResource Translate}}" Margin="0,0,12,0" />
                                         <Border x:Name="Box" Style="{StaticResource Chip}"><TextBlock x:Name="State" Text="{Binding StateText}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextDim}" /></Border>
                                     </WrapPanel>
                                     <TextBlock Style="{StaticResource Small}" Text="{Binding DateText}" Margin="0,3,0,0" />
-                                    <TextBlock Style="{StaticResource Small}" Text="{Binding Record.Note}" Margin="0,3,0,0" Visibility="{Binding Record.Note, Converter={StaticResource Present}}" />
+                                    <TextBlock Style="{StaticResource Small}" Text="{Binding Record.Note, Converter={StaticResource Translate}}" Margin="0,3,0,0" Visibility="{Binding Record.Note, Converter={StaticResource Present}}" />
                                     <ItemsControl ItemsSource="{Binding Values}" Margin="0,6,0,0">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <TextBlock Margin="0,3" FontSize="12.5" TextWrapping="Wrap" ToolTip="{Binding Detail}"><Run Text="{Binding Title, Mode=OneWay}" Foreground="{StaticResource TextDim}" /><Run Text="   Initiale : " Foreground="{StaticResource TextMute}" /><Run Text="{Binding Before, Mode=OneWay}" /><Run Text="   Actuelle : " Foreground="{StaticResource TextMute}" /><Run Text="{Binding After, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Margin="0,3" FontSize="12.5" TextWrapping="Wrap" ToolTip="{Binding Detail}"><Run Text="{Binding Title, Mode=OneWay}" Foreground="{StaticResource TextDim}" /><Run Text="{ui:Tr '   Initiale : '}" Foreground="{StaticResource TextMute}" /><Run Text="{Binding Before, Mode=OneWay}" /><Run Text="{ui:Tr '   Actuelle : '}" Foreground="{StaticResource TextMute}" /><Run Text="{Binding After, Mode=OneWay}" /></TextBlock>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
                                 </StackPanel>
-                                <Button Grid.Column="1" Style="{StaticResource Compact}" Content="Restaurer" CommandParameter="{Binding}" Visibility="{Binding CanRestore, Converter={StaticResource Show}}" Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                                <Button Grid.Column="1" Style="{StaticResource Compact}" Content="{ui:Tr 'Restaurer'}" CommandParameter="{Binding}" Visibility="{Binding CanRestore, Converter={StaticResource Show}}" Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                             </Grid>
                         </Border>
                         <DataTemplate.Triggers><DataTrigger Binding="{Binding IsActive}" Value="True"><Setter TargetName="Box" Property="Background" Value="{DynamicResource AccentSoft}" /><Setter TargetName="State" Property="Foreground" Value="{DynamicResource Accent}" /></DataTrigger></DataTemplate.Triggers>

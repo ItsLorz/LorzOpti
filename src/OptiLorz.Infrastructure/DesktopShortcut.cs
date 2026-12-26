@@ -19,18 +19,18 @@ public sealed class DesktopShortcut(string? folder = null)
 
     public void Create(string exe)
     {
-        if (_folder.Length == 0 || !Directory.Exists(_folder)) throw new IOException("Le dossier du Bureau est introuvable.");
-        if (System.IO.File.Exists(File) && !Exists) throw new IOException("Un autre fichier « OptiLorz » se trouve déjà sur le Bureau.");
+        if (_folder.Length == 0 || !Directory.Exists(_folder)) throw new IOException(L.T("Le dossier du Bureau est introuvable."));
+        if (System.IO.File.Exists(File) && !Exists) throw new IOException(L.T("Un autre fichier « OptiLorz » se trouve déjà sur le Bureau."));
         var link = (IShellLink)new ShellLink();
         try
         {
             link.SetPath(exe);
             link.SetWorkingDirectory(Path.GetDirectoryName(exe)!);
             link.SetIconLocation(exe, 0);
-            link.SetDescription("Optimiser et surveiller votre PC de jeu");
+            link.SetDescription(L.T("Optimiser et surveiller votre PC de jeu"));
             ((IPersistFile)link).Save(File, true);
         }
-        catch (COMException e) { throw new IOException(string.IsNullOrWhiteSpace(e.Message) ? "Windows a refusé le raccourci." : e.Message, e.HResult); }
+        catch (COMException e) { throw new IOException(string.IsNullOrWhiteSpace(e.Message) ? L.T("Windows a refusé le raccourci.") : e.Message, e.HResult); }
         finally { Marshal.FinalReleaseComObject(link); }
         Changed?.Invoke();
     }

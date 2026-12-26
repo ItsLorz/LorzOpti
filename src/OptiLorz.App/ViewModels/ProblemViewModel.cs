@@ -17,17 +17,17 @@ public sealed partial class ProblemViewModel(Shell shell, OperationResult result
     public string Title => problem.Title;
     public string Why => problem.Why;
     public IReadOnlyList<ProblemStep> Steps { get; } = problem.Steps
-        .Select((s, i) => new ProblemStep(i + 1, canRetry ? s : s.Replace("Cliquez sur « Réessayer »", "Recommencez").Replace("cliquez sur « Réessayer »", "recommencez"))).ToList();
+        .Select((s, i) => new ProblemStep(i + 1, canRetry ? s : s.Replace(L.T("Cliquez sur « Réessayer »"), L.T("Recommencez")).Replace(L.T("cliquez sur « Réessayer »"), L.T("recommencez")))).ToList();
     public string? ActionText => problem.Action == ProblemAction.None ? null : problem.ActionText;
-    public string Technical => result.Message + (result.Code is { Length: > 0 } code && !result.Message.Contains(code) ? $" Code : {code}." : "");
+    public string Technical => result.Message + (result.Code is { Length: > 0 } code && !result.Message.Contains(code) ? L.Tf($" Code : {code}.") : "");
     public bool CanRetry => canRetry;
     public bool CanContinue => canContinue;
     public Task<ProblemChoice> Choice => _choice.Task;
 
-    [ObservableProperty] public partial string CopyText { get; set; } = "Copier le rapport";
+    [ObservableProperty] public partial string CopyText { get; set; } = L.T("Copier le rapport");
 
     [RelayCommand] private void Act() => shell.OpenProblemTool(problem.Action);
-    [RelayCommand] private void Copy() { if (shell.CopyReport(result)) CopyText = "Rapport copié"; }
+    [RelayCommand] private void Copy() { if (shell.CopyReport(result)) CopyText = L.T("Rapport copié"); }
     [RelayCommand] private void Discord() => shell.Open(Shell.DiscordUrl);
     [RelayCommand] private void Retry() => _choice.TrySetResult(ProblemChoice.Retry);
     [RelayCommand] private void Continue() => _choice.TrySetResult(ProblemChoice.Continue);

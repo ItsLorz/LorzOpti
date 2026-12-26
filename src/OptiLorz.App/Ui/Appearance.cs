@@ -25,10 +25,10 @@ public static class Accents
 {
     public static IReadOnlyList<AccentTheme> All { get; } =
     [
-        new("Violet", Rgb(0x7C3AED), Rgb(0x6366F1), Rgb(0xB9A5FF)),
-        new("Bleu électrique", Rgb(0x2F6BFF), Rgb(0x0A3FD9), Rgb(0x86AEFF)),
-        new("Cyan", Rgb(0x0E9FC4), Rgb(0x2F5BFF), Rgb(0x5FE0F7)),
-        new("Monochrome", Rgb(0x6B7080), Rgb(0x3D404C), Rgb(0xE4E6EE))
+        new(L.T("Violet"), Rgb(0x7C3AED), Rgb(0x6366F1), Rgb(0xB9A5FF)),
+        new(L.T("Bleu électrique"), Rgb(0x2F6BFF), Rgb(0x0A3FD9), Rgb(0x86AEFF)),
+        new(L.T("Cyan"), Rgb(0x0E9FC4), Rgb(0x2F5BFF), Rgb(0x5FE0F7)),
+        new(L.T("Monochrome"), Rgb(0x6B7080), Rgb(0x3D404C), Rgb(0xE4E6EE))
     ];
 
     public static void Apply(string name)

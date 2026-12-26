@@ -21,21 +21,24 @@ public sealed partial class AppRow(InstalledApp app) : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(SizeText))] public partial InstalledApp App { get; set; } = app;
     public bool HasFolder => App.InstallLocation is not null;
     public string Initial => App.Name[..1].ToUpperInvariant();
-    public string TypeText => App.Kind == AppKind.Classic ? "Logiciel installé" : App.IsWindowsApp ? "Application Windows" : "Microsoft Store";
+    public string TypeText => App.Kind == AppKind.Classic ? L.T("Logiciel installé") : App.IsWindowsApp ? L.T("Application Windows") : "Microsoft Store";
     public string SizeText => App.SizeBytes is { } s ? Format.Bytes(s) : "–";
-    public string DateText => App.InstallDate?.ToString("dd/MM/yyyy") ?? "–";
+    public string DateText => App.InstallDate?.ToString("dd/MM/yyyy", L.Culture) ?? "–";
     public string Subtitle => App.Publisher.Length > 0 ? $"{App.Publisher}, {Labels.LowerFirst(TypeText)}" : TypeText;
     public bool CanUninstall => !App.IsProtected;
     public string? Note => App.UselessReason ?? App.ProtectionReason;
     public bool IsSuggestion => App.UselessReason is not null;
 }
 
-public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, "apps", "Mes Apps", "\uE71D")
+public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, "apps", L.T("Mes Apps"), "\uE71D")
 {
     private const string All = "Toutes", Windows = "Windows", Classic = "Installées", Startup = "Au démarrage", Useless = "Peut-être inutiles";
     private const string ByName = "Nom", BySize = "Taille", ByDate = "Date";
     private IReadOnlyList<AppRow> _all = [];
     private CancellationTokenSource? _measuring;
+
+    /// <summary>Panneau des mises à jour. Un nouveau à chaque ouverture : la recherche ne part que sur ce clic.</summary>
+    [RelayCommand] private void ShowUpdates() => new UpdatesViewModel(App, () => _ = LoadAsync()).OpenCommand.Execute(null);
 
     public IReadOnlyList<string> Filters { get; } = [All, Windows, Classic, Startup, Useless];
     [ObservableProperty] public partial string Filter { get; set; } = All;
@@ -98,8 +101,8 @@ public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, 
             .Where(r => Search.Length == 0 || r.App.Name.Contains(Search, StringComparison.CurrentCultureIgnoreCase) || r.App.Publisher.Contains(Search, StringComparison.CurrentCultureIgnoreCase)).ToDictionary<AppRow, object>(r => r.App, ReferenceEqualityComparer.Instance);
         Items = AppFolders.Sort(shown.Values.Select(r => r.App), Sort switch { BySize => AppSort.Size, ByDate => AppSort.Date, _ => AppSort.Name }).Select(a => shown[a]).ToList();
         var hidden = ShowProtected ? 0 : _all.Count(r => r.App.IsProtected);
-        HiddenText = hidden > 0 ? $"{Format.Count(hidden, "composant protégé de Windows masqué", "composants protégés de Windows masqués")}" : null;
-        CountText = Format.Count(Items.Count, "application", "applications");
+        HiddenText = hidden > 0 ? $"{Format.Count(hidden, L.T("composant protégé de Windows masqué"), L.T("composants protégés de Windows masqués"))}" : null;
+        CountText = Format.Count(Items.Count, L.T("application"), L.T("applications"));
     }
 
     [RelayCommand]
@@ -114,16 +117,16 @@ public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, 
         var store = row.App.Kind == AppKind.Store;
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = $"Désinstaller {row.App.Name}", IsDanger = true, ConfirmText = "Désinstaller",
+            Title = L.Tf($"Désinstaller {row.App.Name}"), IsDanger = true, ConfirmText = L.T("Désinstaller"),
             Message = (row.App.UselessReason is { } why ? why + " " : "") + (store
-                ? "L'application sera retirée de votre compte avec ses réglages. Vous pourrez la réinstaller depuis le Microsoft Store."
-                : "Le désinstalleur officiel de l'éditeur va s'ouvrir. OptiLorz ne peut pas annuler une désinstallation : il faudra réinstaller le logiciel."),
-            Consent = "Je veux désinstaller cette application."
+                ? L.T("L'application sera retirée de votre compte avec ses réglages. Vous pourrez la réinstaller depuis le Microsoft Store.")
+                : L.T("Le désinstalleur officiel de l'éditeur va s'ouvrir. OptiLorz ne peut pas annuler une désinstallation : il faudra réinstaller le logiciel.")),
+            Consent = L.T("Je veux désinstaller cette application.")
         });
         if (!confirmed) return;
         await RunAsync(async () =>
         {
-            Shell.Notify($"Désinstallation de {row.App.Name} en cours.");
+            Shell.Notify(L.Tf($"Désinstallation de {row.App.Name} en cours."));
             Shell.Notify(await App.Apps.UninstallAsync(row.App));
         });
         await LoadAsync();
@@ -134,7 +137,7 @@ public sealed partial class AppsViewModel(AppServices app) : PageViewModel(app, 
 
 public sealed partial class PowerViewModel : PageViewModel
 {
-    public PowerViewModel(AppServices app) : base(app, "power", "Alimentation", "\uE945") => Shell.SystemChanged += () => { if (ActiveName.Length > 0) _ = LoadAsync(); };
+    public PowerViewModel(AppServices app) : base(app, "power", L.T("Alimentation"), "\uE945") => Shell.SystemChanged += () => { if (ActiveName.Length > 0) _ = LoadAsync(); };
 
     public ObservableCollection<PowerSettingDifference> Differences { get; } = [];
     [ObservableProperty] public partial string ActiveName { get; set; } = "";
@@ -157,11 +160,11 @@ public sealed partial class PowerViewModel : PageViewModel
         IsActive = s.OptiLorz is { IsActive: true };
         Exists = s.OptiLorz is not null;
         BaseName = s.Base?.Name ?? "Windows";
-        StateText = s.Base is null ? "Le profil équilibré de Windows est absent : création impossible sur ce PC."
-            : IsActive ? "Le profil OptiLorz est actif." : Exists ? "Le profil est créé, mais pas actif." : "Le profil n'est pas encore créé. Vos profils existants ne seront pas modifiés.";
+        StateText = s.Base is null ? L.T("Le profil équilibré de Windows est absent : création impossible sur ce PC.")
+            : IsActive ? L.T("Le profil OptiLorz est actif.") : Exists ? L.T("Le profil est créé, mais pas actif.") : L.T("Le profil n'est pas encore créé. Vos profils existants ne seront pas modifiés.");
         RunsAtStartup = App.PowerStartup.IsEnabled;
         var previous = App.Power.Previous?.PreviousSchemeName;
-        PreviousText = IsActive && previous is not null ? $"Profil précédent : {previous}" : null;
+        PreviousText = IsActive && previous is not null ? L.Tf($"Profil précédent : {previous}") : null;
         Differences.Clear();
         foreach (var d in s.Differences) Differences.Add(d);
     });
@@ -171,9 +174,9 @@ public sealed partial class PowerViewModel : PageViewModel
     {
         var (confirmed, point) = await Shell.AskAsync(new()
         {
-            Title = Exists ? "Activer le profil OptiLorz" : "Créer et activer le profil OptiLorz", ConfirmText = "Activer", OfferRestorePoint = true,
-            Message = HasBattery ? "Le profil augmente la consommation sur secteur. Sur batterie, les réglages d'origine restent presque inchangés." : "Le profil augmente légèrement la consommation électrique. Le processeur pourra toujours ralentir au repos.",
-            Lines = [new("Profil d'alimentation actif", ActiveName, PowerPlanBlueprint.Name)]
+            Title = Exists ? L.T("Activer le profil OptiLorz") : L.T("Créer et activer le profil OptiLorz"), ConfirmText = L.T("Activer"), OfferRestorePoint = true,
+            Message = HasBattery ? L.T("Le profil augmente la consommation sur secteur. Sur batterie, les réglages d'origine restent presque inchangés.") : L.T("Le profil augmente légèrement la consommation électrique. Le processeur pourra toujours ralentir au repos."),
+            Lines = [new(L.T("Profil d'alimentation actif"), ActiveName, PowerPlanBlueprint.Name)]
         });
         if (!confirmed) return;
         await RunAsync(async () =>
@@ -193,12 +196,12 @@ public sealed partial class PowerViewModel : PageViewModel
             Shell.NotifySystemChanged();
             return;
         }
-        var lines = new List<DialogLine> { new("Mode performance à l'ouverture de session", "Désactivé", "Activé") };
-        if (!IsActive) lines.Insert(0, new("Profil d'alimentation actif", ActiveName, PowerPlanBlueprint.Name));
+        var lines = new List<DialogLine> { new(L.T("Mode performance à l'ouverture de session"), L.T("Désactivé"), L.T("Activé")) };
+        if (!IsActive) lines.Insert(0, new(L.T("Profil d'alimentation actif"), ActiveName, PowerPlanBlueprint.Name));
         var (confirmed, point) = await Shell.AskAsync(new()
         {
-            Title = "Activer au démarrage", ConfirmText = "Activer", OfferRestorePoint = true, Lines = lines,
-            Message = "À chaque ouverture de session, OptiLorz active son profil sans afficher de fenêtre, puis se ferme en moins de deux minutes. Gardez OptiLorz.exe sur ce PC."
+            Title = L.T("Activer au démarrage"), ConfirmText = L.T("Activer"), OfferRestorePoint = true, Lines = lines,
+            Message = L.T("À chaque ouverture de session, OptiLorz active son profil sans afficher de fenêtre, puis se ferme en moins de deux minutes. Gardez OptiLorz.exe sur ce PC.")
         });
         if (!confirmed) return;
         await RunAsync(async () =>
@@ -206,7 +209,7 @@ public sealed partial class PowerViewModel : PageViewModel
             if (point && !await Shell.PreparePointAsync()) return;
             if (!IsActive && await App.Power.ActivateAsync() is { Success: false } refused) { Shell.Notify(refused); return; }
             var result = await App.PowerStartup.EnableAsync(Environment.ProcessPath!);
-            Shell.Notify(result.Success ? OperationResult.Ok("Le mode performance s'activera à chaque démarrage.") : result);
+            Shell.Notify(result.Success ? OperationResult.Ok(L.T("Le mode performance s'activera à chaque démarrage.")) : result);
         });
         Shell.NotifySystemChanged();
     }
@@ -223,8 +226,8 @@ public sealed partial class PowerViewModel : PageViewModel
     {
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = "Supprimer le profil OptiLorz", ConfirmText = "Supprimer", IsDanger = true,
-            Message = "Seul le profil créé par OptiLorz sera supprimé. S'il est actif, votre profil précédent reprend sa place. Vous pourrez le recréer à tout moment."
+            Title = L.T("Supprimer le profil OptiLorz"), ConfirmText = L.T("Supprimer"), IsDanger = true,
+            Message = L.T("Seul le profil créé par OptiLorz sera supprimé. S'il est actif, votre profil précédent reprend sa place. Vous pourrez le recréer à tout moment.")
         });
         if (!confirmed) return;
         await RunAsync(async () =>
@@ -244,18 +247,18 @@ public sealed partial class CleanupItem(CleanupCategory category) : ObservableOb
 {
     public CleanupCategory Category { get; } = category;
     public bool IsAvailable => Category.BlockedReason is null && !Category.NeedsElevatedScan;
-    public string? Notice => Category.BlockedReason ?? (Category.NeedsElevatedScan ? "Taille masquée par Windows. Utilisez « Afficher les tailles masquées » pour la lire." : null);
-    public string CountText => Category.NeedsElevatedScan ? "" : Format.Count(Category.ItemCount, "élément", "éléments");
+    public string? Notice => Category.BlockedReason ?? (Category.NeedsElevatedScan ? L.T("Taille masquée par Windows. Utilisez « Afficher les tailles masquées » pour la lire.") : null);
+    public string CountText => Category.NeedsElevatedScan ? "" : Format.Count(Category.ItemCount, L.T("élément"), L.T("éléments"));
     public string SizeText => Category.NeedsElevatedScan ? "?" : Format.Bytes(Category.TotalBytes);
     [ObservableProperty] public partial bool IsSelected { get; set; } = category is { SelectedByDefault: true, BlockedReason: null, NeedsElevatedScan: false };
 }
 
-public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(app, "cleanup", "Nettoyage", "\uE74D")
+public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(app, "cleanup", L.T("Nettoyage"), "\uE74D")
 {
     public ObservableCollection<VolumeInfo> SolidDisks { get; } = [];
     /// <summary>Un dossier de Windows ne peut pas être mesuré sans autorisation.</summary>
     [ObservableProperty] public partial bool HasHidden { get; set; }
-    [ObservableProperty] public partial string CleanText { get; set; } = "Nettoyer la sélection";
+    [ObservableProperty] public partial string CleanText { get; set; } = L.T("Nettoyer la sélection");
     [ObservableProperty] public partial bool IsCelebrating { get; set; }
 
     public override async Task OnOpenedAsync()
@@ -269,18 +272,18 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
     public ObservableCollection<CleanupItem> Items { get; } = [];
     [ObservableProperty] public partial bool HasScanned { get; set; }
     [ObservableProperty] public partial string TotalText { get; set; } = "–";
-    [ObservableProperty] public partial string Status { get; set; } = "OptiLorz cherche d'abord, puis vous montre chaque catégorie et sa taille. Rien n'est supprimé sans votre accord.";
+    [ObservableProperty] public partial string Status { get; set; } = L.T("OptiLorz cherche d'abord, puis vous montre chaque catégorie et sa taille. Rien n'est supprimé sans votre accord.");
     [ObservableProperty] public partial double Progress { get; set; }
     [ObservableProperty] public partial bool IsCleaning { get; set; }
 
     [RelayCommand]
     private Task ScanAsync() => RunAsync(async () =>
     {
-        Status = "Analyse en cours";
+        Status = L.T("Analyse en cours");
         IsCelebrating = false;
         Show(await App.Cleanup.ScanAsync());
         HasScanned = true;
-        Status = Items.Count == 0 ? "Aucun fichier à nettoyer." : "Choisissez les catégories à nettoyer. La liste des fichiers s'affiche avant la suppression.";
+        Status = Items.Count == 0 ? L.T("Aucun fichier à nettoyer.") : L.T("Choisissez les catégories à nettoyer. La liste des fichiers s'affiche avant la suppression.");
         Count();
     });
 
@@ -301,7 +304,7 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
     private Task RevealAsync() => RunAsync(async () =>
     {
         IReadOnlyList<CleanupCategory> machine = [];
-        var result = await Shell.TrackAsync("Lecture des dossiers de Windows", async () =>
+        var result = await Shell.TrackAsync(L.T("Lecture des dossiers de Windows"), async () =>
         {
             var (r, categories) = await App.Cleanup.ScanMachineAsync();
             machine = categories;
@@ -320,17 +323,17 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
     {
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = $"Optimiser le SSD {volume.Letter}", ConfirmText = "Lancer le TRIM",
-            Message = "Windows indique au SSD les blocs devenus libres, comme il le fait déjà de lui-même chaque semaine. Aucun fichier n'est déplacé ni supprimé, et le disque n'est pas défragmenté. Windows demandera une autorisation administrateur."
+            Title = L.Tf($"Optimiser le SSD {volume.Letter}"), ConfirmText = L.T("Lancer le TRIM"),
+            Message = L.T("Windows indique au SSD les blocs devenus libres, comme il le fait déjà de lui-même chaque semaine. Aucun fichier n'est déplacé ni supprimé, et le disque n'est pas défragmenté. Windows demandera une autorisation administrateur.")
         });
         if (!confirmed) return;
-        Shell.Notify(await Shell.TrackAsync($"TRIM du SSD {volume.Letter}", () => App.Cleanup.TrimAsync(volume)));
+        Shell.Notify(await Shell.TrackAsync(L.Tf($"TRIM du SSD {volume.Letter}"), () => App.Cleanup.TrimAsync(volume)));
     }
 
     private void Count()
     {
         TotalText = Format.Bytes(Items.Where(i => i.IsSelected && i.IsAvailable).Sum(i => i.Category.TotalBytes));
-        CleanText = $"Nettoyer {TotalText}";
+        CleanText = L.Tf($"Nettoyer {TotalText}");
         CleanCommand.NotifyCanExecuteChanged();
     }
 
@@ -342,25 +345,25 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
         var selected = Items.Where(i => i.IsSelected && i.IsAvailable).Select(i => i.Category).ToList();
         var files = selected.SelectMany(c => c.Files).OrderByDescending(f => f.SizeBytes).ToList();
         var warnings = string.Join(" ", selected.Select(c => c.Warning).OfType<string>().Distinct());
-        if (selected.Any(c => c.RequiresAdmin)) warnings += " Windows demandera une autorisation administrateur pour ses propres dossiers temporaires.";
+        if (selected.Any(c => c.RequiresAdmin)) warnings += L.T(" Windows demandera une autorisation administrateur pour ses propres dossiers temporaires.");
         var summary = string.Join(", ", selected.Select(c => $"{c.Name} ({Format.Bytes(c.TotalBytes)})"));
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = $"Supprimer définitivement {Format.Bytes(selected.Sum(c => c.TotalBytes))}", IsDanger = true, ConfirmText = "Supprimer", Files = files,
-            Message = $"{summary}. Cette suppression ne peut pas être annulée. {warnings.Trim()}".Trim(),
-            Consent = "J'ai vérifié les éléments à supprimer."
+            Title = L.Tf($"Supprimer définitivement {Format.Bytes(selected.Sum(c => c.TotalBytes))}"), IsDanger = true, ConfirmText = L.T("Supprimer"), Files = files,
+            Message = L.Tf($"{summary}. Cette suppression ne peut pas être annulée. {warnings.Trim()}").Trim(),
+            Consent = L.T("J'ai vérifié les éléments à supprimer.")
         });
         if (!confirmed) return;
         CleanupResult? done = null;
         await RunAsync(async () =>
         {
             IsCleaning = true;
-            Shell.Working = "Nettoyage en cours";
+            Shell.Working = L.T("Nettoyage en cours");
             Progress = 0;
             try
             {
                 var r = done = await App.Cleanup.CleanAsync(selected, new Progress<double>(p => Progress = p));
-                Shell.Notify($"{Format.Bytes(r.FreedBytes)} libérés, {Format.Count(r.Deleted, "élément supprimé", "éléments supprimés")}{(r.Skipped > 0 ? $", {Format.Count(r.Skipped, "ignoré car utilisé", "ignorés car utilisés")}" : "")}.", ToastKind.Success);
+                Shell.Notify(L.Tf($"{Format.Bytes(r.FreedBytes)} libérés, {Format.Count(r.Deleted, L.T("élément supprimé"), L.T("éléments supprimés"))}{(r.Skipped > 0 ? $", {Format.Count(r.Skipped, L.T("ignoré car utilisé"), L.T("ignorés car utilisés"))}" : "")}."), ToastKind.Success);
                 if (r.Warning is { } warning) Shell.Notify(warning, ToastKind.Error);
             }
             finally { IsCleaning = false; Shell.Working = null; }
@@ -368,7 +371,7 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
         await ScanAsync();
         if (done is not { Deleted: > 0 }) return;
         Shell.CleanedAt = DateTime.Now;
-        Status = $"{Format.Bytes(done.FreedBytes)} libérés. Voici ce qui reste.";
+        Status = L.Tf($"{Format.Bytes(done.FreedBytes)} libérés. Voici ce qui reste.");
         IsCelebrating = true;
         Sounds.Success();
     }
@@ -378,24 +381,24 @@ public sealed partial class CleanupViewModel(AppServices app) : PageViewModel(ap
 
 public sealed record HistoryItem(ChangeRecord Record, IReadOnlyList<DialogLine> Values)
 {
-    public string DateText => Record.Date.LocalDateTime.ToString("d MMMM yyyy 'à' HH:mm", Format.Fr);
+    public string DateText => Record.Date.LocalDateTime.ToString(L.T("d MMMM yyyy 'à' HH:mm"), L.Culture);
     public bool CanRestore => Record.IsReversible && Record.Status is RecordStatus.Applied or RecordStatus.Pending;
     public bool IsActive => CanRestore;
     public string StateText => Record.Status switch
     {
-        RecordStatus.Restored => "Restauré",
-        RecordStatus.Failed => "Non appliqué",
-        RecordStatus.Pending => "Interrompu, à restaurer",
-        _ => Record.IsReversible ? "Actif" : "Non réversible"
+        RecordStatus.Restored => L.T("Restauré"),
+        RecordStatus.Failed => L.T("Non appliqué"),
+        RecordStatus.Pending => L.T("Interrompu, à restaurer"),
+        _ => Record.IsReversible ? L.T("Actif") : L.T("Non réversible")
     };
 }
 
 public sealed partial class RestoreViewModel : PageViewModel
 {
-    public RestoreViewModel(AppServices app) : base(app, "restore", "Historique", "\uE81C")
+    public RestoreViewModel(AppServices app) : base(app, "restore", L.T("Historique"), "\uE81C")
     {
         Shell.SystemChanged += Load;
-        if (app.Journal.WasDamaged) Warning = "Le journal précédent était illisible. Une copie a été conservée dans le dossier de sauvegarde.";
+        if (app.Journal.WasDamaged) Warning = L.T("Le journal précédent était illisible. Une copie a été conservée dans le dossier de sauvegarde.");
     }
 
     [ObservableProperty] public partial IReadOnlyList<HistoryItem> Items { get; set; } = [];
@@ -414,38 +417,44 @@ public sealed partial class RestoreViewModel : PageViewModel
     private void Load()
     {
         var schemes = App.Journal.All.Any(r => r.Power is not null) ? PowerSchemes.List() : [];
-        var activeScheme = schemes.FirstOrDefault(s => s.IsActive)?.Name ?? "inconnu";
+        var activeScheme = schemes.FirstOrDefault(s => s.IsActive)?.Name ?? L.T("inconnu");
         Items = App.Journal.All.Select(r => new HistoryItem(r, r.Power is { } p
             ? [r.Kind == ChangeKind.PowerSchemeCreation
-                ? new("Profil OptiLorz", "absent", schemes.Any(s => s.Id == p.SchemeId) ? "présent" : "absent")
-                : new("Profil d'alimentation", p.PreviousSchemeName, activeScheme)]
-            : r.Task is { } t ? [new("Tâche planifiée", t.WasEnabled ? "activée" : "désactivée", t.Enabled ? "activée" : "désactivée", t.Path)]
-            : r.Nvidia is { } n ? [new("Alimentation GPU", n.Previous is null ? "valeur NVIDIA" : n.Previous.ToString()!, "performances maximales", n.ProfileName)]
-            : r.Registry.Select(i => new DialogLine(i.Label, i.Before?.ToString() ?? "absente", App.Coordinator.DescribeCurrent(i), i.Target.Display)).ToList())).ToList();
+                ? new(L.T("Profil OptiLorz"), L.T("absent"), schemes.Any(s => s.Id == p.SchemeId) ? L.T("présent") : L.T("absent"))
+                : new(L.T("Profil d'alimentation"), p.PreviousSchemeName, activeScheme)]
+            : r.Task is { } t ? [new(L.T("Tâche planifiée"), t.WasEnabled ? L.T("activée") : L.T("désactivée"), t.Enabled ? L.T("activée") : L.T("désactivée"), t.Path)]
+            : r.Nvidia is { } n ? [new(L.T("Alimentation GPU"), n.Previous is null ? L.T("valeur NVIDIA") : n.Previous.ToString()!, L.T("performances maximales"), n.ProfileName)]
+            : r.Registry.Select(i => new DialogLine(i.Label, i.Before?.ToString() ?? L.T("absente"), App.Coordinator.DescribeCurrent(i), i.Target.Display)).ToList())).ToList();
         var n = App.Journal.Active.Count;
         HasActive = n > 0;
-        Summary = n == 0 ? "Aucune modification OptiLorz n'est active sur ce PC." : Format.Count(n, "modification active, annulable", "modifications actives, annulables");
-        SimpleText = n == 0 ? "OptiLorz n'a rien changé sur ce PC. Il n'y a rien à annuler."
-            : $"{Format.Count(n, "changement est actif", "changements sont actifs")}. Vos réglages d'origine sont sauvegardés, prêts à revenir.";
+        Summary = n == 0 ? L.T("Aucune modification OptiLorz n'est active sur ce PC.") : Format.Count(n, L.T("modification active, annulable"), L.T("modifications actives, annulables"));
+        SimpleText = n == 0 ? L.T("OptiLorz n'a rien changé sur ce PC. Il n'y a rien à annuler.")
+            : L.Tf($"{Format.Count(n, L.T("changement est actif"), L.T("changements sont actifs"))}. Vos réglages d'origine sont sauvegardés, prêts à revenir.");
     }
 
-    [RelayCommand] private Task RestoreAsync(HistoryItem item) => Shell.RestoreAsync([item.Record], "Annuler cette modification");
-    [RelayCommand(CanExecute = nameof(HasActive))] private Task RestoreAllAsync() => Shell.RestoreAsync(App.Journal.Active, "Tout remettre comme avant ?");
+    [RelayCommand] private Task RestoreAsync(HistoryItem item) => Shell.RestoreAsync([item.Record], L.T("Annuler cette modification"));
+    [RelayCommand(CanExecute = nameof(HasActive))] private Task RestoreAllAsync() => Shell.RestoreAsync(App.Journal.Active, L.T("Tout remettre comme avant ?"));
     [RelayCommand] private void OpenWindowsRestore() => Shell.OpenSystemTool("rstrui.exe");
     [RelayCommand] private void OpenProtection() => Shell.OpenSystemTool("SystemPropertiesProtection.exe");
 }
 
 // --- Paramètres ----------------------------------------------------------------------------
 
+public sealed record LanguageChoice(string Code, string Name)
+{
+    public override string ToString() => Name;
+}
+
 public sealed partial class SettingsViewModel : PageViewModel
 {
     private readonly AppSettings _settings;
     private readonly bool _ready;
 
-    public SettingsViewModel(AppServices app) : base(app, "preferences", "Préférences", "\uE713")
+    public SettingsViewModel(AppServices app) : base(app, "preferences", L.T("Préférences"), "\uE713")
     {
         _settings = app.Settings.Current;
         Accent = Accents.All.FirstOrDefault(a => a.Name == _settings.Accent) ?? Accents.All[0];
+        Language = Languages.First(l => l.Code == (_settings.Language ?? L.Language));
         AnimationsOn = _settings.Animations;
         PlaySounds = _settings.Sounds;
         HasCustomBackground = _settings.CustomBackground is not null;
@@ -456,6 +465,25 @@ public sealed partial class SettingsViewModel : PageViewModel
         // Le raccourci peut aussi être retiré depuis la notification du premier lancement.
         app.Shortcut.Changed += () => DesktopIcon = app.Shortcut.Exists;
         _ready = true;
+    }
+
+    public IReadOnlyList<LanguageChoice> Languages { get; } = [new(L.French, "Français"), new(L.English, "English")];
+    [ObservableProperty] public partial LanguageChoice Language { get; set; }
+
+    /// <summary>Tous les textes sont lus à l'ouverture : l'application propose de se rouvrir tout de suite.</summary>
+    async partial void OnLanguageChanged(LanguageChoice value)
+    {
+        if (!_ready || value.Code == _settings.Language) return;
+        Save(() => _settings.Language = value.Code);
+        if (value.Code == L.Language) return;
+        // La question est posée dans la langue choisie.
+        var english = value.Code == L.English;
+        var (confirmed, _) = await Shell.AskAsync(new()
+        {
+            Title = english ? "Switch to English?" : "Passer en français ?", ConfirmText = english ? "Reopen now" : "Rouvrir maintenant", CancelText = english ? "Later" : "Plus tard",
+            Message = english ? "OptiLorz closes and reopens in English. Otherwise, the change is made the next time it starts." : "OptiLorz se ferme et se rouvre en français. Sinon, le changement se fait à son prochain lancement."
+        });
+        if (confirmed) Program.Restart();
     }
 
     public IReadOnlyList<AccentTheme> AccentThemes => Accents.All;
@@ -471,7 +499,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     [ObservableProperty] public partial bool HasCustomBackground { get; set; }
     [ObservableProperty] public partial bool Notifications { get; set; }
     [ObservableProperty] public partial double BackgroundDim { get; set; }
-    [ObservableProperty] public partial string UpdateMessage { get; set; } = "La vérification n'a lieu que lorsque vous la demandez.";
+    [ObservableProperty] public partial string UpdateMessage { get; set; } = L.T("La vérification n'a lieu que lorsque vous la demandez.");
     [ObservableProperty] public partial string? UpdateUrl { get; set; }
     [ObservableProperty] public partial string? Changelog { get; set; }
     [ObservableProperty] public partial string? InstallText { get; set; }
@@ -486,9 +514,9 @@ public sealed partial class SettingsViewModel : PageViewModel
         try
         {
             App.AutoStart.Set(value);
-            Shell.Notify(value ? "OptiLorz s'ouvrira avec Windows." : "OptiLorz ne s'ouvrira plus avec Windows.", ToastKind.Success);
+            Shell.Notify(value ? L.T("OptiLorz s'ouvrira avec Windows.") : L.T("OptiLorz ne s'ouvrira plus avec Windows."), ToastKind.Success);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Shell.Notify(ProblemGuide.Fail("Windows a refusé ce réglage", e)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Shell.Notify(ProblemGuide.Fail(L.T("Windows a refusé ce réglage"), e)); }
     }
 
     partial void OnDesktopIconChanged(bool value)
@@ -499,11 +527,11 @@ public sealed partial class SettingsViewModel : PageViewModel
             if (value) App.Shortcut.Create(Environment.ProcessPath!);
             else App.Shortcut.Remove();
             Save(() => _settings.ShortcutOffered = true);
-            Shell.Notify(value ? "OptiLorz est sur votre Bureau." : "Le raccourci est retiré du Bureau.", ToastKind.Success);
+            Shell.Notify(value ? L.T("OptiLorz est sur votre Bureau.") : L.T("Le raccourci est retiré du Bureau."), ToastKind.Success);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            Shell.Notify(ProblemGuide.Fail("Raccourci impossible", e));
+            Shell.Notify(ProblemGuide.Fail(L.T("Raccourci impossible"), e));
             // Une fois ce clic terminé, l'interrupteur montre l'état réel.
             System.Windows.Application.Current.Dispatcher.BeginInvoke(() => DesktopIcon = App.Shortcut.Exists);
         }
@@ -526,12 +554,12 @@ public sealed partial class SettingsViewModel : PageViewModel
     private Task CheckUpdatesAsync() => RunAsync(async () =>
     {
         (UpdateUrl, Changelog, InstallText, _release) = (null, null, null, null);
-        UpdateMessage = "Vérification en cours";
+        UpdateMessage = L.T("Vérification en cours");
         var check = await App.Updates.CheckAsync(Version);
         (UpdateMessage, UpdateUrl, _release) = (check.Message, check.PageUrl, check.Release);
         if (check.Release is not { } release) return;
         Changelog = PlainText(release.Changelog);
-        InstallText = $"Installer la version {release.Version} ({Format.Bytes(release.Size)})";
+        InstallText = L.Tf($"Installer la version {release.Version} ({Format.Bytes(release.Size)})");
     });
 
     /// <summary>Le texte vient de GitHub : il est affiché tel quel, sans lien ni mise en forme active.</summary>
@@ -539,7 +567,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         var lines = markdown.ReplaceLineEndings("\n").Split('\n').Select(l => l.TrimEnd().TrimStart('#').Replace("**", "").Replace("`", "")).Select(l => l.StartsWith("- ", StringComparison.Ordinal) ? "•  " + l[2..] : l.TrimStart());
         var text = string.Join(Environment.NewLine, lines).Trim();
-        return text.Length == 0 ? "Aucune note pour cette version." : text;
+        return text.Length == 0 ? L.T("Aucune note pour cette version.") : text;
     }
 
     [RelayCommand]
@@ -548,14 +576,14 @@ public sealed partial class SettingsViewModel : PageViewModel
         if (_release is not { } release || Environment.ProcessPath is not { } exe) return;
         if (!UpdateService.CanReplace(exe))
         {
-            Shell.Notify("OptiLorz n'a pas le droit d'écrire dans son dossier. Déplacez OptiLorz.exe, par exemple sur le Bureau, puis réessayez.", ToastKind.Error);
+            Shell.Notify(L.T("OptiLorz n'a pas le droit d'écrire dans son dossier. Déplacez OptiLorz.exe, par exemple sur le Bureau, puis réessayez."), ToastKind.Error);
             return;
         }
         var (confirmed, _) = await Shell.AskAsync(new()
         {
-            Title = $"Installer OptiLorz {release.Version}", ConfirmText = "Télécharger et installer",
-            Message = "Le fichier vient de la page officielle du projet et son empreinte SHA-256 est contrôlée. OptiLorz se ferme ensuite, puis se rouvre à jour. Vos réglages et sauvegardes sont conservés, et l'ancienne version est gardée en secours.",
-            Lines = [new("Version d'OptiLorz", Version.ToString(3), release.Version.ToString(), exe)]
+            Title = L.Tf($"Installer OptiLorz {release.Version}"), ConfirmText = L.T("Télécharger et installer"),
+            Message = L.T("Le fichier vient de la page officielle du projet et son empreinte SHA-256 est contrôlée. OptiLorz se ferme ensuite, puis se rouvre à jour. Vos réglages et sauvegardes sont conservés, et l'ancienne version est gardée en secours."),
+            Lines = [new(L.T("Version d'OptiLorz"), Version.ToString(3), release.Version.ToString(), exe)]
         });
         if (!confirmed) return;
         await RunAsync(async () =>
@@ -579,9 +607,9 @@ public sealed partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private void ChooseBackground()
     {
-        var dialog = new OpenFileDialog { Title = "Choisir une image de fond", Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.webp", CheckFileExists = true };
+        var dialog = new OpenFileDialog { Title = L.T("Choisir une image de fond"), Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.webp", CheckFileExists = true };
         if (dialog.ShowDialog() != true) return;
-        if (BackgroundImage.LoadCustom(dialog.FileName) is null) { Shell.Notify("Cette image est illisible. Essayez un fichier PNG ou JPEG.", ToastKind.Error); return; }
+        if (BackgroundImage.LoadCustom(dialog.FileName) is null) { Shell.Notify(L.T("Cette image est illisible. Essayez un fichier PNG ou JPEG."), ToastKind.Error); return; }
         try
         {
             // Une copie : le fond reste en place même si l'image d'origine est déplacée. L'original n'est jamais modifié.
@@ -594,7 +622,7 @@ public sealed partial class SettingsViewModel : PageViewModel
             HasCustomBackground = true;
             App.NotifyBackgroundImageChanged();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify(ProblemGuide.Fail("Cette image n'a pas pu être copiée", e)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify(ProblemGuide.Fail(L.T("Cette image n'a pas pu être copiée"), e)); }
     }
 
     [RelayCommand]
@@ -611,35 +639,35 @@ public sealed partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private void ExportLog()
     {
-        var dialog = new SaveFileDialog { FileName = $"OptiLorz-journal-{DateTime.Now:yyyy-MM-dd}", Filter = "Texte (*.txt)|*.txt|Données JSON (*.json)|*.json", Title = "Exporter le journal des opérations" };
+        var dialog = new SaveFileDialog { FileName = L.Tf($"OptiLorz-journal-{DateTime.Now:yyyy-MM-dd}"), Filter = L.T("Texte (*.txt)|*.txt|Données JSON (*.json)|*.json"), Title = L.T("Exporter le journal des opérations") };
         if (dialog.ShowDialog() != true) return;
         try
         {
             var content = dialog.FilterIndex == 2 ? JsonSerializer.Serialize(App.Journal.All, JsonStore.Options) : BuildText();
             File.WriteAllText(dialog.FileName, content, Encoding.UTF8);
-            Shell.Notify("Journal exporté.", ToastKind.Success);
+            Shell.Notify(L.T("Journal exporté."), ToastKind.Success);
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify(ProblemGuide.Fail("Export impossible", e)); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Shell.Notify(ProblemGuide.Fail(L.T("Export impossible"), e)); }
     }
 
     private string BuildText()
     {
-        var sb = new StringBuilder("JOURNAL OPTILORZ").AppendLine().AppendLine();
+        var sb = new StringBuilder(L.T("JOURNAL OPTILORZ")).AppendLine().AppendLine();
         foreach (var r in App.Journal.All)
         {
             sb.AppendLine($"{r.Date.LocalDateTime:dd/MM/yyyy HH:mm:ss}  {r.Title}  [{r.Status}] {r.Note}");
-            foreach (var i in r.Registry) sb.AppendLine($"    {i.Target.Display} : {i.Before?.ToString() ?? "absente"} -> {i.After}");
+            foreach (var i in r.Registry) sb.AppendLine($"    {i.Target.Display} : {i.Before?.ToString() ?? L.T("absente")} -> {i.After}");
             if (r.Power is { } p) sb.AppendLine($"    {p.PreviousSchemeName} -> {p.SchemeName}");
-            if (r.Task is { } t) sb.AppendLine($"    {t.Path} : {(t.WasEnabled ? "activée" : "désactivée")} -> {(t.Enabled ? "activée" : "désactivée")}");
-            if (r.Nvidia is { } n) sb.AppendLine($"    {n.ProfileName} : {n.Previous?.ToString() ?? "valeur NVIDIA"} -> {n.Value}");
+            if (r.Task is { } t) sb.AppendLine($"    {t.Path} : {(t.WasEnabled ? L.T("activée") : L.T("désactivée"))} -> {(t.Enabled ? L.T("activée") : L.T("désactivée"))}");
+            if (r.Nvidia is { } n) sb.AppendLine($"    {n.ProfileName} : {n.Previous?.ToString() ?? L.T("valeur NVIDIA")} -> {n.Value}");
         }
-        return sb.AppendLine().AppendLine("JOURNAL TECHNIQUE").AppendLine().Append(App.Log.ReadAll()).ToString();
+        return sb.AppendLine().AppendLine(L.T("JOURNAL TECHNIQUE")).AppendLine().Append(App.Log.ReadAll()).ToString();
     }
 
     [RelayCommand]
     private void OpenDataFolder()
     {
         try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("explorer.exe", $"\"{App.Paths.Root}\"") { UseShellExecute = true })?.Dispose(); }
-        catch (System.ComponentModel.Win32Exception e) { Shell.Notify(ProblemGuide.Fail("Dossier non ouvert", e)); }
+        catch (System.ComponentModel.Win32Exception e) { Shell.Notify(ProblemGuide.Fail(L.T("Dossier non ouvert"), e)); }
     }
 }

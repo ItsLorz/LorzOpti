@@ -8,6 +8,8 @@ namespace OptiLorz.App.Views;
 public partial class HomeView : UserControl { public HomeView() => InitializeComponent(); }
 public partial class OptimizeView : UserControl { public OptimizeView() => InitializeComponent(); }
 public partial class HeatView : UserControl { public HeatView() => InitializeComponent(); }
+public partial class TipsView : UserControl { public TipsView() => InitializeComponent(); }
+public partial class UpdatesView : UserControl { public UpdatesView() => InitializeComponent(); }
 public partial class ProblemView : UserControl { public ProblemView() => InitializeComponent(); }
 public partial class GameView : UserControl { public GameView() => InitializeComponent(); }
 public partial class MyAppsView : UserControl { public MyAppsView() => InitializeComponent(); }

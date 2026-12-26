@@ -27,11 +27,11 @@
             <Border Style="{StaticResource Card}" ui:Motion.Reveal="0">
                 <DockPanel>
                     <Grid DockPanel.Dock="Left" Width="150" Height="150" Margin="0,0,26,0">
-                        <ui:ArcGauge Value="{Binding Gauge}" Stroke="{DynamicResource AccentGradient}" Thickness="9" AutomationProperties.Name="Score de configuration" />
+                        <ui:ArcGauge Value="{Binding Gauge}" Stroke="{DynamicResource AccentGradient}" Thickness="9" AutomationProperties.Name="{ui:Tr 'Score de configuration'}" />
                         <ui:CounterText Value="{Binding GaugeNumber}" Milliseconds="900" FontFamily="{StaticResource Display}" FontSize="46" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Grid>
-                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding AnalyzeCommand}" AutomationProperties.Name="Refaire l'analyse" ToolTip="Lecture seule : rien n'est modifié">
-                        <StackPanel Orientation="Horizontal"><ui:Spinner Width="16" Height="16" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" /><TextBlock Text="Refaire l'analyse" /></StackPanel>
+                    <Button DockPanel.Dock="Right" VerticalAlignment="Center" Command="{Binding AnalyzeCommand}" AutomationProperties.Name="{ui:Tr 'Refaire l\'analyse'}" ToolTip="{ui:Tr 'Lecture seule : rien n\'est modifié'}">
+                        <StackPanel Orientation="Horizontal"><ui:Spinner Width="16" Height="16" Margin="0,0,10,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" /><TextBlock Text="{ui:Tr 'Refaire l\'analyse'}" /></StackPanel>
                     </Button>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,20,0">
                         <TextBlock Style="{StaticResource H1}" FontSize="26" Text="{Binding Headline}" TextWrapping="Wrap" />
@@ -47,8 +47,8 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.25*" /><ColumnDefinition Width="14" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                 <Border Style="{StaticResource Card}" VerticalAlignment="Top">
                     <StackPanel>
-                        <TextBlock Style="{StaticResource H2}" Text="D'où vient ce score" />
-                        <TextBlock Style="{StaticResource Small}" Margin="0,4,0,12" Text="Il note la configuration de Windows sur des mesures vérifiables. Il ne prédit pas vos FPS." />
+                        <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'D\'où vient ce score'}" />
+                        <TextBlock Style="{StaticResource Small}" Margin="0,4,0,12" Text="{ui:Tr 'Il note la configuration de Windows sur des mesures vérifiables. Il ne prédit pas vos FPS.'}" />
                         <ItemsControl ItemsSource="{Binding Criteria}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -69,20 +69,20 @@
                     <Border Style="{StaticResource Card}">
                         <Grid>
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                            <StackPanel ToolTip="Part des réglages utiles à ce PC déjà en place.">
+                            <StackPanel ToolTip="{ui:Tr 'Part des réglages utiles à ce PC déjà en place.'}">
                                 <TextBlock Text="{Binding LevelText}" FontFamily="{StaticResource Display}" FontSize="30" FontWeight="SemiBold" />
-                                <TextBlock Style="{StaticResource Small}" Text="Niveau d'optimisation" />
+                                <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Niveau d\'optimisation'}" />
                             </StackPanel>
                             <StackPanel Grid.Column="1">
                                 <TextBlock Text="{Binding RecommendationText}" FontFamily="{StaticResource Display}" FontSize="30" FontWeight="SemiBold" />
-                                <TextBlock Style="{StaticResource Small}" Text="Optimisations recommandées" />
+                                <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Optimisations recommandées'}" />
                             </StackPanel>
                         </Grid>
                     </Border>
                     <Border Style="{StaticResource Card}" Margin="0,12,0,0">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource H2}" Text="À examiner" />
-                            <TextBlock Style="{StaticResource P}" Margin="0,8,0,0" Text="Aucun point à corriger. Votre configuration est déjà bien réglée." Visibility="{Binding Recommendations.Count, Converter={StaticResource Present}, ConverterParameter=not}" />
+                            <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'À examiner'}" />
+                            <TextBlock Style="{StaticResource P}" Margin="0,8,0,0" Text="{ui:Tr 'Aucun point à corriger. Votre configuration est déjà bien réglée.'}" Visibility="{Binding Recommendations.Count, Converter={StaticResource Present}, ConverterParameter=not}" />
                             <ItemsControl ItemsSource="{Binding Recommendations}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>

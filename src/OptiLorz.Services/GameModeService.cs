@@ -50,8 +50,8 @@ public sealed class GameModeService(Func<Task<IReadOnlyList<OptimizationStatus>>
             return started;
         }
         foreach (var w in warnings) log.Warn("Mode Jeu : " + w.Message);
-        return warnings.Count == 0 ? OperationResult.Ok("Vos jeux seront boostés automatiquement.") 
-            : OperationResult.Fail("Mode Jeu actif, mais incomplet. " + string.Join(" ", warnings.Select(w => w.Message)), warnings[0].Problem, warnings[0].Code);
+        return warnings.Count == 0 ? OperationResult.Ok(L.T("Vos jeux seront boostés automatiquement.")) 
+            : OperationResult.Fail(L.T("Mode Jeu actif, mais incomplet. ") + string.Join(" ", warnings.Select(w => w.Message)), warnings[0].Problem, warnings[0].Code);
     }
 
     public async Task<OperationResult> DisableAsync()
@@ -59,7 +59,7 @@ public sealed class GameModeService(Func<Task<IReadOnlyList<OptimizationStatus>>
         var stopped = await booster.DisableAsync();
         if (booster.IsEnabled) return stopped;
         var undone = await UndoAsync();
-        return !stopped.Success ? stopped : undone.Success ? OperationResult.Ok("Vos jeux ne sont plus boostés. Vos réglages d'avant sont revenus.") : undone;
+        return !stopped.Success ? stopped : undone.Success ? OperationResult.Ok(L.T("Vos jeux ne sont plus boostés. Vos réglages d'avant sont revenus.")) : undone;
     }
 
     private Task<OperationResult> UndoAsync()

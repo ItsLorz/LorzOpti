@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:OptiLorz.App.Ui"
         xmlns:v="clr-namespace:OptiLorz.App.Views"
+        xmlns:vm="clr-namespace:OptiLorz.App.ViewModels"
         Title="OptiLorz" Width="1200" Height="800" MinWidth="1040" MinHeight="660"
         WindowStartupLocation="CenterScreen" Background="#08090D" Foreground="{StaticResource Text}"
         FontFamily="{StaticResource Body}" FontSize="13.5" UseLayoutRounding="True"
@@ -40,11 +41,11 @@
                     </Grid>
 
                     <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center">
-                        <Button Style="{StaticResource RoundIcon}" Background="#5865F2" Command="{Binding Shell.OpenDiscordCommand}" ToolTip="Notre Discord" AutomationProperties.Name="Notre Discord">
+                        <Button Style="{StaticResource RoundIcon}" Background="#5865F2" Command="{Binding Shell.OpenDiscordCommand}" ToolTip="{ui:Tr 'Notre Discord'}" AutomationProperties.Name="{ui:Tr 'Notre Discord'}">
                             <!-- Logo officiel de Discord, dans son bleu d'origine -->
                             <Button.Tag><Geometry>M20.317 4.3698a19.7913 19.7913 0 0 0-4.8851-1.5152.0741.0741 0 0 0-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 0 0-.0785-.037 19.7363 19.7363 0 0 0-4.8852 1.515.0699.0699 0 0 0-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 0 0 .0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 0 0 .0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 0 0-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 0 1-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 0 1 .0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 0 1 .0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 0 1-.0066.1276 12.2986 12.2986 0 0 1-1.873.8914.0766.0766 0 0 0-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 0 0 .0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 0 0 .0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 0 0-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z</Geometry></Button.Tag>
                         </Button>
-                        <Button Style="{StaticResource RoundIcon}" Content="&#xE713;" Margin="10,0,0,0" Command="{Binding Shell.GoCommand}" CommandParameter="settings" ToolTip="Réglages" AutomationProperties.Name="Réglages" />
+                        <Button Style="{StaticResource RoundIcon}" Content="&#xE713;" Margin="10,0,0,0" Command="{Binding Shell.GoCommand}" CommandParameter="settings" ToolTip="{ui:Tr 'Réglages'}" AutomationProperties.Name="{ui:Tr 'Réglages'}" />
                     </StackPanel>
 
                     <Grid>
@@ -54,7 +55,7 @@
                             <Border Width="3" Height="20" CornerRadius="1.5" HorizontalAlignment="Left" Background="{DynamicResource AccentGradient}" />
                         </Border>
                         <ListBox x:Name="Nav" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource NavItem}" SelectionChanged="OnNavChanged"
-                                 Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Navigation" />
+                                 Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="{ui:Tr 'Navigation'}" />
                     </Grid>
                 </DockPanel>
             </Border>
@@ -79,10 +80,10 @@
         <ItemsControl ItemsSource="{Binding Shell.Toasts}" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="24" MaxWidth="440" AutomationProperties.LiveSetting="Polite">
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Border ui:Motion.Reveal="0" Background="#F51B1D29" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="13" Padding="16,13" Margin="0,8,0,0">
+                    <Border ui:Motion.SlideIn="True" Background="#F51B1D29" BorderBrush="{StaticResource Stroke}" BorderThickness="1" CornerRadius="13" Padding="16,13" Margin="0,8,0,0">
                         <DockPanel>
                             <TextBlock x:Name="Glyph" Style="{StaticResource Icon}" Text="&#xE946;" Foreground="{StaticResource Cyan}" VerticalAlignment="Top" Margin="0,2,12,0" />
-                            <Button DockPanel.Dock="Right" Style="{StaticResource Caption}" Width="26" Height="22" Content="&#xE711;" Margin="10,0,-6,0" VerticalAlignment="Top" AutomationProperties.Name="Fermer la notification"
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Caption}" Width="26" Height="22" Content="&#xE711;" Margin="10,0,-6,0" VerticalAlignment="Top" AutomationProperties.Name="{ui:Tr 'Fermer la notification'}"
                                     Command="{Binding DataContext.Shell.DismissCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                             <StackPanel>
                                 <TextBlock Text="{Binding Text}" TextWrapping="Wrap" LineHeight="19" />
@@ -99,24 +100,25 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <!-- Températures -->
-        <Grid x:Name="HeatLayer" Background="#C2050609" Visibility="{Binding Shell.Heat, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
-            <ContentControl Content="{Binding Shell.Heat}" Focusable="False">
-                <ContentControl.ContentTemplate><DataTemplate><v:HeatView /></DataTemplate></ContentControl.ContentTemplate>
-            </ContentControl>
-        </Grid>
+        <!-- Températures, conseils d'un jeu, mises à jour -->
+        <ui:Layer x:Name="PanelLayer" Background="#C2050609" Item="{Binding Shell.Panel}">
+            <ui:Layer.Resources>
+                <DataTemplate DataType="{x:Type vm:HeatViewModel}"><v:HeatView /></DataTemplate>
+                <DataTemplate DataType="{x:Type vm:TipsViewModel}"><v:TipsView /></DataTemplate>
+                <DataTemplate DataType="{x:Type vm:UpdatesViewModel}"><v:UpdatesView /></DataTemplate>
+            </ui:Layer.Resources>
+        </ui:Layer>
 
         <!-- Optimisation en un clic -->
-        <Grid x:Name="OptimizeLayer" Background="#D6050609" Visibility="{Binding Shell.Optimize, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
-            <v:OptimizeView DataContext="{Binding Shell.Optimize}" />
-        </Grid>
+        <ui:Layer x:Name="OptimizeLayer" Background="#D6050609" Item="{Binding Shell.Optimize}">
+            <ui:Layer.ContentTemplate><DataTemplate><v:OptimizeView /></DataTemplate></ui:Layer.ContentTemplate>
+        </ui:Layer>
 
         <!-- Dialogue -->
-        <Grid x:Name="DialogLayer" Background="#C2050609" Visibility="{Binding Shell.Dialog, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
-            <ContentControl Content="{Binding Shell.Dialog}" Focusable="False" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,48">
-                <ContentControl.ContentTemplate>
+        <ui:Layer x:Name="DialogLayer" Background="#C2050609" Item="{Binding Shell.Dialog}">
+                <ui:Layer.ContentTemplate>
                     <DataTemplate>
-                        <Border ui:Motion.Reveal="0" Width="560" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="20">
+                        <Border Style="{StaticResource Panel}" Width="560">
                             <Border.Effect><DropShadowEffect BlurRadius="60" ShadowDepth="18" Opacity="0.55" Direction="270" /></Border.Effect>
                             <DockPanel Margin="28,26">
                                 <StackPanel DockPanel.Dock="Top">
@@ -126,7 +128,7 @@
                                 <StackPanel DockPanel.Dock="Bottom">
                                     <Border Margin="0,16,0,0" Background="{StaticResource Field}" CornerRadius="12" Padding="14,12" Visibility="{Binding RestorePointNote, Converter={StaticResource Present}}">
                                         <StackPanel>
-                                            <CheckBox Content="Créer un point de restauration Windows" IsChecked="{Binding CreateRestorePoint}" IsEnabled="{Binding CanToggleRestorePoint}" Visibility="{Binding ShowRestorePoint, Converter={StaticResource Show}}" Margin="0,0,0,7" />
+                                            <CheckBox Content="{ui:Tr 'Créer un point de restauration Windows'}" IsChecked="{Binding CreateRestorePoint}" IsEnabled="{Binding CanToggleRestorePoint}" Visibility="{Binding ShowRestorePoint, Converter={StaticResource Show}}" Margin="0,0,0,7" />
                                             <TextBlock Style="{StaticResource Small}" Text="{Binding RestorePointNote}" />
                                         </StackPanel>
                                     </Border>
@@ -134,13 +136,13 @@
                                         <TextBlock Text="{Binding Request.Consent}" TextWrapping="Wrap" />
                                     </CheckBox>
                                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
-                                        <Button Content="Annuler" Command="{Binding CancelCommand}" IsCancel="True" />
+                                        <Button Content="{Binding Request.CancelText}" Command="{Binding CancelCommand}" IsCancel="True" />
                                         <Button x:Name="Confirm" Content="{Binding Request.ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource Primary}" Margin="10,0,0,0" />
                                         <Button x:Name="ConfirmDanger" Content="{Binding Request.ConfirmText}" Command="{Binding ConfirmCommand}" Style="{StaticResource Danger}" Margin="10,0,0,0" Visibility="Collapsed" />
                                     </StackPanel>
                                 </StackPanel>
                                 <StackPanel Margin="0,12,0,0">
-                                <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-8,0,0,0" Content="Voir les détails techniques" Command="{Binding ToggleDetailsCommand}" Visibility="{Binding CanShowDetails, Converter={StaticResource Show}}" />
+                                <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-8,0,0,0" Content="{ui:Tr 'Voir les détails techniques'}" Command="{Binding ToggleDetailsCommand}" Visibility="{Binding CanShowDetails, Converter={StaticResource Show}}" />
                                 <Grid Margin="0,4,0,0" Visibility="{Binding ShowDetails, Converter={StaticResource Show}}">
                                     <ScrollViewer MaxHeight="290" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding Request.Lines, Converter={StaticResource Present}}">
                                         <ItemsControl ItemsSource="{Binding Request.Lines}">
@@ -161,7 +163,7 @@
                                             </ItemsControl.ItemTemplate>
                                         </ItemsControl>
                                     </ScrollViewer>
-                                    <ListBox Height="240" ItemsSource="{Binding Request.Files}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource PlainItem}" Visibility="{Binding Request.Files, Converter={StaticResource Present}}" AutomationProperties.Name="Fichiers à supprimer">
+                                    <ListBox Height="240" ItemsSource="{Binding Request.Files}" Style="{StaticResource PlainList}" ItemContainerStyle="{StaticResource PlainItem}" Visibility="{Binding Request.Files, Converter={StaticResource Present}}" AutomationProperties.Name="{ui:Tr 'Fichiers à supprimer'}">
                                         <ListBox.ItemTemplate>
                                             <DataTemplate>
                                                 <DockPanel Margin="0,3,8,3">
@@ -182,22 +184,19 @@
                             </DataTrigger>
                         </DataTemplate.Triggers>
                     </DataTemplate>
-                </ContentControl.ContentTemplate>
-            </ContentControl>
-        </Grid>
+                </ui:Layer.ContentTemplate>
+        </ui:Layer>
 
         <!-- Problème expliqué -->
-        <Grid x:Name="ProblemLayer" Background="#D6050609" Visibility="{Binding Shell.Problem, Converter={StaticResource Present}}" KeyboardNavigation.TabNavigation="Cycle">
-            <ContentControl Content="{Binding Shell.Problem}" Focusable="False">
-                <ContentControl.ContentTemplate><DataTemplate><v:ProblemView /></DataTemplate></ContentControl.ContentTemplate>
-            </ContentControl>
-        </Grid>
+        <ui:Layer x:Name="ProblemLayer" Background="#D6050609" Item="{Binding Shell.Problem}">
+            <ui:Layer.ContentTemplate><DataTemplate><v:ProblemView /></DataTemplate></ui:Layer.ContentTemplate>
+        </ui:Layer>
 
         <!-- Boutons de fenêtre -->
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-            <Button Style="{StaticResource Caption}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Réduire" />
-            <Button x:Name="MaximizeButton" Style="{StaticResource Caption}" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="Agrandir" />
-            <Button Style="{StaticResource Caption}" Content="&#xE8BB;" Click="OnClose" Tag="#E5484D" AutomationProperties.Name="Fermer" />
+            <Button Style="{StaticResource Caption}" Content="&#xE921;" Click="OnMinimize" AutomationProperties.Name="{ui:Tr 'Réduire'}" />
+            <Button x:Name="MaximizeButton" Style="{StaticResource Caption}" Content="&#xE922;" Click="OnMaximize" AutomationProperties.Name="{ui:Tr 'Agrandir'}" />
+            <Button Style="{StaticResource Caption}" Content="&#xE8BB;" Click="OnClose" Tag="#E5484D" AutomationProperties.Name="{ui:Tr 'Fermer'}" />
         </StackPanel>
     </Grid>
 </Window>

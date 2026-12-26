@@ -19,8 +19,8 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
 
     public async Task<OperationResult> ApplyAsync(IReadOnlyList<PlannedChange> plans, bool createRestorePoint)
     {
-        if (plans.Count == 0) return OperationResult.Fail("Aucune modification à appliquer.");
-        if (plans.Any(p => p.Risk == RiskLevel.NotRecommended)) return OperationResult.Fail("OptiLorz n'applique pas les réglages non recommandés.");
+        if (plans.Count == 0) return OperationResult.Fail(L.T("Aucune modification à appliquer."));
+        if (plans.Any(p => p.Risk == RiskLevel.NotRecommended)) return OperationResult.Fail(L.T("OptiLorz n'applique pas les réglages non recommandés."));
         await _gate.WaitAsync();
         try
         {
@@ -29,7 +29,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         catch (Exception e)
         {
             log.Error("Application interrompue", e);
-            return ProblemGuide.Fail("La sauvegarde ou l'écriture a échoué", e);
+            return ProblemGuide.Fail(L.T("La sauvegarde ou l'écriture a échoué"), e);
         }
         finally { _gate.Release(); }
     }
@@ -57,12 +57,12 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         foreach (var write in plans.SelectMany(p => p.Writes))
         {
             if (registry.Read(write.Target) != write.Current)
-                return OperationResult.Fail($"« {write.Label} » a changé depuis l'analyse. Relancez l'analyse avant d'appliquer.", ProblemKind.Changed);
+                return OperationResult.Fail(L.Tf($"« {write.Label} » a changé depuis l'analyse. Relancez l'analyse avant d'appliquer."), ProblemKind.Changed);
             if (write.Target.Root != RegistryRoot.LocalMachine) continue;
             // Le retour en arrière doit lui aussi être accepté par le processus administrateur.
             foreach (var value in new[] { write.Desired, write.Current })
                 if (!BrokerPolicy.IsAllowed(new(write.Target, value), _ => true, out var reason))
-                    return OperationResult.Fail($"Retour en arrière non garanti, modification bloquée. {reason}");
+                    return OperationResult.Fail(L.Tf($"Retour en arrière non garanti, modification bloquée. {reason}"));
         }
 
         // 2. Sauvegarde des valeurs initiales, relue avant d'aller plus loin.
@@ -108,7 +108,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
             {
                 foreach (var item in record.Registry.Where(i => i.Target.Root == RegistryRoot.CurrentUser)) registry.Write(item.Target, item.After);
                 var wrong = record.Registry.FirstOrDefault(i => registry.Read(i.Target) != i.After);
-                if (wrong is not null) throw new IOException($"« {wrong.Label} » n'a pas conservé la valeur demandée.");
+                if (wrong is not null) throw new IOException(L.Tf($"« {wrong.Label} » n'a pas conservé la valeur demandée."));
                 record.Status = RecordStatus.Applied;
                 log.Info($"Appliqué : {record.Title} ({string.Join(", ", record.Registry.Select(i => $"{i.Target.Display} : {i.Before?.ToString() ?? "absent"} -> {i.After}"))})");
             }
@@ -126,20 +126,20 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         journal.Update();
         ShellNotifier.SettingsChanged();
         return failures.Count == 0
-            ? OperationResult.Ok(records.Count == 1 ? $"{records[0].Title} : modification appliquée." : $"{records.Count} modifications appliquées.")
-            : OperationResult.Fail("Non appliqué : " + string.Join(", ", failures) + (records.Any(r => r.Status == RecordStatus.Pending)
-                ? ". Une valeur n'a pas pu être remise : ouvrez la page Restauration."
-                : ". Les valeurs initiales ont été remises."), ProblemKind.NotKept);
+            ? OperationResult.Ok(records.Count == 1 ? L.Tf($"{records[0].Title} : modification appliquée.") : L.Tf($"{records.Count} modifications appliquées."))
+            : OperationResult.Fail(L.T("Non appliqué : ") + string.Join(", ", failures) + (records.Any(r => r.Status == RecordStatus.Pending)
+                ? L.T(". Une valeur n'a pas pu être remise : ouvrez la page Restauration.")
+                : L.T(". Les valeurs initiales ont été remises.")), ProblemKind.NotKept);
     }
 
     /// <summary>Active ou désactive la tâche planifiée d'un logiciel tiers. Réglage avancé : le point de restauration est obligatoire.</summary>
     public Task<OperationResult> SetTaskAsync(string path, bool enabled) => GuardAsync(async () =>
     {
-        if (tasks?.Read(path) is not { } state) return OperationResult.Fail("Cette tâche planifiée n'existe plus.");
-        if (AppPolicy.GetTaskProtectionReason(state.Path, state.Author, state.Action) is { } reason) return OperationResult.Fail("Tâche protégée. " + reason);
-        if (state.Enabled == enabled) return OperationResult.Ok("Cette tâche est déjà dans cet état.");
+        if (tasks?.Read(path) is not { } state) return OperationResult.Fail(L.T("Cette tâche planifiée n'existe plus."));
+        if (AppPolicy.GetTaskProtectionReason(state.Path, state.Author, state.Action) is { } reason) return OperationResult.Fail(L.T("Tâche protégée. ") + reason);
+        if (state.Enabled == enabled) return OperationResult.Ok(L.T("Cette tâche est déjà dans cet état."));
         var name = path[(path.LastIndexOf('\\') + 1)..];
-        var record = new ChangeRecord { SourceId = "task:" + path, Title = $"{(enabled ? "Activer" : "Désactiver")} la tâche {name}", Group = "Tâches planifiées", Kind = ChangeKind.ScheduledTask, Task = new(state.Path, state.Enabled, enabled) };
+        var record = new ChangeRecord { SourceId = "task:" + path, Title = L.Tf($"{(enabled ? L.T("Activer") : L.T("Désactiver"))} la tâche {name}"), Group = "Tâches planifiées", Kind = ChangeKind.ScheduledTask, Task = new(state.Path, state.Enabled, enabled) };
         journal.Add([record]);
         var needsPoint = !settings.HasRecentRestorePoint;
         var response = await broker.ExecuteAsync(new(needsPoint, RestorePointName, []) { Tasks = [new(state.Path, enabled)] });
@@ -151,20 +151,20 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
     public Task<OperationResult> SetNvidiaPowerAsync(string executable, string game) => GuardAsync(async () =>
     {
         const uint maximum = 1;
-        if (nvidia is not { IsAvailable: true }) return OperationResult.Fail("Aucun pilote NVIDIA compatible n'a été trouvé.");
-        if (nvidia.Find(executable) is not { } state) return OperationResult.Fail("Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le dans le Panneau de configuration NVIDIA.");
-        if (state.PowerMode == maximum) return OperationResult.Ok("Ce réglage est déjà actif pour ce jeu.");
+        if (nvidia is not { IsAvailable: true }) return OperationResult.Fail(L.T("Aucun pilote NVIDIA compatible n'a été trouvé."));
+        if (nvidia.Find(executable) is not { } state) return OperationResult.Fail(L.T("Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le dans le Panneau de configuration NVIDIA."));
+        if (state.PowerMode == maximum) return OperationResult.Ok(L.T("Ce réglage est déjà actif pour ce jeu."));
         if (!settings.HasRecentRestorePoint)
         {
             var point = await broker.ExecuteAsync(new(true, RestorePointName, []));
             if (!point.Success) return point.ToFailure();
             RememberRestorePoint();
         }
-        var record = new ChangeRecord { SourceId = "nvidia:" + Path.GetFileName(executable).ToLowerInvariant(), Title = $"Alimentation GPU maximale pour {game}", Group = "Gaming", Kind = ChangeKind.NvidiaProfile, Nvidia = new(Path.GetFileName(executable), state.Name, state.PowerMode, maximum) };
+        var record = new ChangeRecord { SourceId = "nvidia:" + Path.GetFileName(executable).ToLowerInvariant(), Title = L.Tf($"Alimentation GPU maximale pour {game}"), Group = "Gaming", Kind = ChangeKind.NvidiaProfile, Nvidia = new(Path.GetFileName(executable), state.Name, state.PowerMode, maximum) };
         journal.Add([record]);
         var failure = OperationResult.Fail("");
         try { nvidia.Write(executable, maximum); }
-        catch (IOException e) { failure = ProblemGuide.Fail("Réglage NVIDIA refusé", e); }
+        catch (IOException e) { failure = ProblemGuide.Fail(L.T("Réglage NVIDIA refusé"), e); }
         var now = nvidia.Find(executable)?.PowerMode;
         return Conclude(record, now == maximum, now == state.PowerMode, failure);
     });
@@ -179,7 +179,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         if (!applied) record.Note = message;
         journal.Update();
         log.Info($"{record.Title} : {record.Status} {message}");
-        return applied ? OperationResult.Ok($"{record.Title} : modification appliquée.") : message.Length > 0 ? failure : OperationResult.Fail("Windows n'a pas conservé ce réglage.", ProblemKind.NotKept);
+        return applied ? OperationResult.Ok(L.Tf($"{record.Title} : modification appliquée.")) : message.Length > 0 ? failure : OperationResult.Fail(L.T("Windows n'a pas conservé ce réglage."), ProblemKind.NotKept);
     }
 
     private void RememberRestorePoint()
@@ -196,7 +196,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         catch (Exception e)
         {
             log.Error("Modification interrompue", e);
-            return ProblemGuide.Fail("La sauvegarde ou la modification a échoué", e);
+            return ProblemGuide.Fail(L.T("La sauvegarde ou la modification a échoué"), e);
         }
         finally { _gate.Release(); }
     }
@@ -205,7 +205,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
     {
         var targets = records.Where(r => r.IsReversible && r.Status is RecordStatus.Applied or RecordStatus.Pending)
             .OrderByDescending(r => r.Date).ToList();
-        if (targets.Count == 0) return OperationResult.Ok("Rien à restaurer.");
+        if (targets.Count == 0) return OperationResult.Ok(L.T("Rien à restaurer."));
         await _gate.WaitAsync();
         try
         {
@@ -214,7 +214,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         catch (Exception e)
         {
             log.Error("Restauration interrompue", e);
-            return ProblemGuide.Fail("Restauration interrompue", e);
+            return ProblemGuide.Fail(L.T("Restauration interrompue"), e);
         }
         finally { _gate.Release(); }
     }
@@ -247,7 +247,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
                     foreach (var item in record.Registry.Where(i => i.Target.Root == RegistryRoot.CurrentUser))
                     {
                         Put(item.Target, item.Before);
-                        if (!Matches(item.Target, item.Before)) throw new IOException($"« {item.Label} » n'a pas repris sa valeur initiale.");
+                        if (!Matches(item.Target, item.Before)) throw new IOException(L.Tf($"« {item.Label} » n'a pas repris sa valeur initiale."));
                     }
                 }
                 else if (record.Task is { } task) RestoreTask(task.Path, finalTasks[task.Path], machineError);
@@ -268,28 +268,28 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         journal.Update();
         ShellNotifier.SettingsChanged();
         return failures.Count == 0
-            ? OperationResult.Ok(targets.Count == 1 ? $"{targets[0].Title} : valeur initiale rétablie." : $"{targets.Count} modifications annulées.")
-            : OperationResult.Fail("Non restauré : " + string.Join(", ", failures), cause.Problem, cause.Code);
+            ? OperationResult.Ok(targets.Count == 1 ? L.Tf($"{targets[0].Title} : valeur initiale rétablie.") : L.Tf($"{targets.Count} modifications annulées."))
+            : OperationResult.Fail(L.T("Non restauré : ") + string.Join(", ", failures), cause.Problem, cause.Code);
     }
 
     private void RestoreTask(string path, bool wasEnabled, string? error)
     {
         // Logiciel désinstallé depuis : il n'y a plus rien à remettre.
         if (tasks?.Read(path) is not { } now || now.Enabled == wasEnabled) return;
-        throw new IOException(error ?? "La tâche n'a pas repris son état initial.");
+        throw new IOException(error ?? L.T("La tâche n'a pas repris son état initial."));
     }
 
     private void RestoreNvidia(NvidiaChangeItem item)
     {
-        if (nvidia is not { IsAvailable: true }) throw new IOException("Le pilote NVIDIA n'est pas disponible.");
+        if (nvidia is not { IsAvailable: true }) throw new IOException(L.T("Le pilote NVIDIA n'est pas disponible."));
         if (nvidia.Find(item.Executable) is not { } now || now.PowerMode == item.Previous) return;
         nvidia.Write(item.Executable, item.Previous);
-        if (nvidia.Find(item.Executable)?.PowerMode != item.Previous) throw new IOException("Le pilote n'a pas repris la valeur initiale.");
+        if (nvidia.Find(item.Executable)?.PowerMode != item.Previous) throw new IOException(L.T("Le pilote n'a pas repris la valeur initiale."));
     }
 
     private void RestorePower(ChangeRecord record)
     {
-        var power = record.Power ?? throw new IOException("Sauvegarde du profil absente.");
+        var power = record.Power ?? throw new IOException(L.T("Sauvegarde du profil absente."));
         var schemes = PowerSchemes.List();
         var isActive = schemes.Any(s => s.Id == power.SchemeId && s.IsActive);
         if (isActive)
@@ -301,7 +301,7 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
         if (record.Kind != ChangeKind.PowerSchemeCreation || schemes.All(s => s.Id != power.SchemeId)) return;
         // Seul le profil portant à la fois notre identifiant et notre nom peut être supprimé.
         if (settings.Current.OptiLorzSchemeId != power.SchemeId || PowerSchemes.ReadName(power.SchemeId) != PowerPlanBlueprint.Name)
-            throw new IOException("Ce profil n'est plus reconnu comme celui d'OptiLorz, il est conservé.");
+            throw new IOException(L.T("Ce profil n'est plus reconnu comme celui d'OptiLorz, il est conservé."));
         PowerSchemes.Delete(power.SchemeId);
         settings.Current.OptiLorzSchemeId = null;
         settings.Save();
@@ -309,8 +309,8 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
 
     public string DescribeCurrent(RegistryChangeItem item)
     {
-        try { return registry.Read(item.Target)?.ToString() ?? "absente"; }
-        catch (Exception) { return "illisible"; }
+        try { return registry.Read(item.Target)?.ToString() ?? L.T("absente"); }
+        catch (Exception) { return L.T("illisible"); }
     }
 
     private bool Matches(RegistryTarget target, RegistryValue? expected)

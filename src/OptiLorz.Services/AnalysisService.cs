@@ -18,15 +18,15 @@ public sealed class AnalysisService(DiagnosticsService diagnostics, Optimization
 {
     public async Task<AnalysisResult> RunAsync(IProgress<(double Percent, string Step)> progress)
     {
-        progress.Report((8, "Lecture du matériel"));
+        progress.Report((8, L.T("Lecture du matériel")));
         var system = await diagnostics.GetSnapshotAsync(refresh: true);
-        progress.Report((40, "Examen des réglages Windows"));
+        progress.Report((40, L.T("Examen des réglages Windows")));
         var states = await optimizations.EvaluateAsync();
-        progress.Report((58, "Programmes au démarrage"));
+        progress.Report((58, L.T("Programmes au démarrage")));
         var entries = await startup.ListAsync();
-        progress.Report((76, "Fichiers temporaires"));
+        progress.Report((76, L.T("Fichiers temporaires")));
         var temp = await cleanup.EstimateTempAsync();
-        progress.Report((92, "Calcul du score"));
+        progress.Report((92, L.T("Calcul du score")));
 
         var (total, available) = SystemNative.Memory();
         var screen = system.Displays.FirstOrDefault(d => d.IsPrimary);
@@ -49,7 +49,7 @@ public sealed class AnalysisService(DiagnosticsService diagnostics, Optimization
             MaxHz = screen?.MaxHz
         });
         log.Info($"Analyse terminée : score {score.Score?.ToString() ?? "indisponible"}.");
-        progress.Report((100, "Analyse terminée"));
+        progress.Report((100, L.T("Analyse terminée")));
         return new(DateTime.Now, system, score, states, entries, temp);
     }
 }

@@ -34,12 +34,12 @@ public static partial class BackgroundPolicy
     /// <summary>null si l'utilisateur peut demander la fermeture de ce programme pendant ses parties.</summary>
     public static string? RefuseCloseReason(string path)
     {
-        if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return "Choisissez un programme (.exe).";
-        if (Path.GetFileName(path).Equals("OptiLorz.exe", StringComparison.OrdinalIgnoreCase)) return "OptiLorz doit rester ouvert pour tout remettre en place.";
-        if (Launcher().IsMatch(Path.GetFileName(path))) return "Fermer un lanceur de jeux peut fermer le jeu.";
-        if (GameCatalog.All.Any(g => g.Executable.Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase))) return "C'est un jeu.";
-        if (IsUntouchable(path)) return "Ce programme est nécessaire à Windows, à votre sécurité ou à un anti-triche.";
-        return path.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) ? "Une application du Microsoft Store ne peut pas être rouverte automatiquement." : null;
+        if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)) return L.T("Choisissez un programme (.exe).");
+        if (Path.GetFileName(path).Equals("OptiLorz.exe", StringComparison.OrdinalIgnoreCase)) return L.T("OptiLorz doit rester ouvert pour tout remettre en place.");
+        if (Launcher().IsMatch(Path.GetFileName(path))) return L.T("Fermer un lanceur de jeux peut fermer le jeu.");
+        if (GameCatalog.All.Any(g => g.Executable.Equals(Path.GetFileName(path), StringComparison.OrdinalIgnoreCase))) return L.T("C'est un jeu.");
+        if (IsUntouchable(path)) return L.T("Ce programme est nécessaire à Windows, à votre sécurité ou à un anti-triche.");
+        return path.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) ? L.T("Une application du Microsoft Store ne peut pas être rouverte automatiquement.") : null;
     }
 
     /// <summary>Les logiciels qui se mettent à jour changent de dossier à chaque version : le numéro est ignoré.</summary>

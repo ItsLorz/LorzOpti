@@ -69,7 +69,7 @@ public static partial class SystemNative
                     for (var m = 0; EnumDisplaySettings(device.Name, m, ref candidate); m++)
                         if (candidate.Width == width && candidate.Height == height && candidate.BitsPerPel == bits) max = Math.Max(max, candidate.Frequency);
                     var monitor = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
-                    var label = EnumDisplayDevices(device.Name, 0, ref monitor, 0) && monitor.Description.Length > 0 ? monitor.Description : $"Écran {result.Count + 1}";
+                    var label = EnumDisplayDevices(device.Name, 0, ref monitor, 0) && monitor.Description.Length > 0 ? monitor.Description : L.Tf($"Écran {result.Count + 1}");
                     result.Add(new(label, width, height, hz, max, (device.Flags & primary) != 0));
                 }
             }

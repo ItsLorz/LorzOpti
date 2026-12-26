@@ -34,7 +34,7 @@ L'EXE est compilé par GitHub Actions. Avec [GitHub CLI](https://cli.github.com)
 gh attestation verify .\OptiLorz.exe --repo ItsLorz/LorzOpti
 ```
 
-L'EXE n'est pas signé par un certificat commercial : Windows SmartScreen peut donc afficher un avertissement. Si votre **antivirus** bloque le fichier, ne le désactivez pas : vérifiez l'empreinte, puis ouvrez une issue.
+L'EXE n'est pas encore signé ([politique de signature](docs/SIGNATURE.md)) : Windows SmartScreen peut donc afficher un avertissement. Si votre **antivirus** bloque le fichier, ne le désactivez pas : vérifiez l'empreinte, puis ouvrez une issue.
 
 ## Ce qu'OptiLorz ne fait jamais
 
@@ -50,4 +50,11 @@ OptiLorz s'ouvre sans droits administrateur. Lorsqu'une action l'exige, Windows 
 
 ## Connexions réseau
 
-La seule connexion concerne les mises à jour : l'API et les fichiers de Release de GitHub, quand vous cliquez sur « Vérifier les mises à jour ». Le bouton Discord ouvre simplement votre navigateur.
+OptiLorz ne se connecte que lorsque vous le demandez :
+
+| Votre action | Connexion |
+|---|---|
+| « Vérifier les mises à jour » | L'API et les fichiers de Release de GitHub |
+| « Mettre à jour mes applications » | `winget`, l'outil de Microsoft : ses serveurs, puis ceux des éditeurs des applications choisies |
+
+`winget` contrôle l'empreinte de chaque fichier avant de l'installer. Le bouton Discord ouvre simplement votre navigateur.

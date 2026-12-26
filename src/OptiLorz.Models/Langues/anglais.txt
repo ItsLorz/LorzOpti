@@ -1,0 +1,4406 @@
+# Traduction anglaise d'OptiLorz : le texte français, puis sa traduction, puis une ligne vide.
+# « \n » marque un retour à la ligne. Les {0} doivent rester. Un texte absent s'affiche en français.
+
+   Actuelle : 
+   Current: 
+
+   Initiale : 
+   Original: 
+
+  inchangé
+  unchanged
+
+ ». Les réglages absents de ce PC sont ignorés.
+”. Settings missing from this PC are ignored.
+
+ ({0} Hz possibles)
+ ({0} Hz possible)
+
+ (code {0})
+ (code {0})
+
+ (droits administrateur requis)
+ (administrator rights required)
+
+ à {0} MT/s
+ at {0} MT/s
+
+ Certains effets apparaîtront à la prochaine ouverture de session.
+ Some effects will appear the next time you sign in.
+
+ Code : {0}.
+ Code: {0}.
+
+ Critère exclu du calcul.
+ Criterion left out of the calculation.
+
+ disponibles
+ available
+
+ et 
+ and 
+
+ Le réglage de la souris prend effet à la prochaine ouverture de session.
+ The mouse setting takes effect the next time you sign in.
+
+ OptiLorz garde de toute façon vos réglages d'origine : vous pouvez continuer.
+ OptiLorz keeps your original settings in any case: you can continue.
+
+ sur {0} emplacements
+ in {0} slots
+
+ Un redémarrage sera nécessaire.
+ A restart will be needed.
+
+ utilisés sur 
+ used of 
+
+ Windows demandera une autorisation administrateur pour ses propres dossiers temporaires.
+ Windows will ask for administrator approval for its own temporary folders.
+
+, {0:0} °C en moyenne
+, {0:0} °C on average
+
+, adaptés à votre PC : {0}.
+, adapted to your PC: {0}.
+
+, code {0}
+, code {0}
+
+. Lecture seule : OptiLorz ne touche ni aux tensions, ni aux fréquences.
+. Read only: OptiLorz does not touch voltages or clock speeds.
+
+. Les valeurs initiales ont été remises.
+. The original values have been put back.
+
+. Une valeur n'a pas pu être remise : ouvrez la page Restauration.
+. One value could not be put back: open the Restore page.
+
+« {0} »
+“{0}”
+
+« {0} » a changé depuis l'analyse. Relancez l'analyse avant d'appliquer.
+“{0}” has changed since the analysis. Run the analysis again before applying.
+
+« {0} » n'a pas conservé la valeur demandée.
+“{0}” did not keep the requested value.
+
+« {0} » n'a pas repris sa valeur initiale.
+“{0}” did not go back to its original value.
+
+« Performances maximales » pour un jeu précis, comme dans le Panneau de configuration NVIDIA. À essayer seulement si ce jeu saccade.
+“Prefer maximum performance” for one game, as in the NVIDIA Control Panel. Only try it if this game stutters.
+
+{0:0.#} Go
+{0:0.#} GB
+
+{0:0.##} To
+{0:0.##} TB
+
+{0:0.0} %
+{0:0.0}%
+
+{0:0.0} Go
+{0:0.0} GB
+
+{0:0} %
+{0:0}%
+
+{0:0} % disponibles
+{0:0}% available
+
+{0:0} % libres
+{0:0}% free
+
+{0:0} % plein
+{0:0}% full
+
+{0:0} Ko
+{0:0} KB
+
+{0:0} min
+{0:0} min
+
+{0:0} Mo
+{0:0} MB
+
+{0:0} octets
+{0:0} bytes
+
+{0:N0} tr/min
+{0:N0} rpm
+
+{0} : {1}
+{0}: {1}
+
+{0} : {1}, température {2}. {3}
+{0}: {1}, temperature {2}. {3}
+
+{0} : déjà activé.
+{0}: already on.
+
+{0} : désactivé.
+{0}: off.
+
+{0} : le pilote NVIDIA a répondu {1}{2}.
+{0}: the NVIDIA driver answered {1}{2}.
+
+{0} : modification appliquée.
+{0}: change applied.
+
+{0} : OptiLorz ne touche pas aux pilotes.
+{0}: OptiLorz does not touch drivers.
+
+{0} : température non lisible. {1}
+{0}: temperature not readable. {1}
+
+{0} : valeur initiale rétablie.
+{0}: original value restored.
+
+{0} ({1} performance, {2} efficacité)
+{0} ({1} performance, {2} efficiency)
+
+{0} {1} au démarrage
+{0} {1} at startup
+
+{0} {1} déjà ce travail sur ce PC. Gardez un seul outil : ils se gêneraient.
+{0} already {1} this job on this PC. Keep only one tool: they would get in each other's way.
+
+{0} %
+{0}%
+
+{0} × {1} à {2} Hz
+{0} × {1} at {2} Hz
+
+{0} a été désinstallée.
+{0} has been uninstalled.
+
+{0} à libérer
+{0} to free up
+
+{0} activé
+{0} turned on
+
+{0} activés
+{0} turned on
+
+{0} avant
+{0} before
+
+{0} cœurs, {1} threads
+{0} cores, {1} threads
+
+{0} de fichiers temporaires anciens
+{0} of old temporary files
+
+{0} de mémoire vidéo
+{0} of video memory
+
+{0} de VRAM utilisés
+{0} of VRAM used
+
+{0} disponibles
+{0} available
+
+{0} éléments supprimés : {1}.
+{0} items deleted: {1}.
+
+{0} en ce moment
+{0} right now
+
+{0} est actif.
+{0} is active.
+
+{0} est ajouté.
+{0} has been added.
+
+{0} est boosté
+{0} is boosted
+
+{0} Hz sur {1} Hz
+{0} Hz out of {1} Hz
+
+{0} installés
+{0} installed
+
+{0} jeux reconnus d'office au lancement
+{0} games recognised automatically when they start
+
+{0} la tâche {1}
+{0} the task {1}
+
+{0} libérés
+{0} freed
+
+{0} libérés, {1}{2}.
+{0} freed, {1}{2}.
+
+{0} libérés.
+{0} freed.
+
+{0} libérés. Voici ce qui reste.
+{0} freed. Here is what is left.
+
+{0} libres
+{0} free
+
+{0} modifications annulées.
+{0} changes undone.
+
+{0} modifications appliquées.
+{0} changes applied.
+
+{0} mythes d'optimisation très répandus, et pourquoi OptiLorz ne les applique pas.
+{0} widespread optimisation myths, and why OptiLorz does not apply them.
+
+{0} programmes se lancent avec Windows
+{0} programs start with Windows
+
+{0} réglage(s) appliqué(s), {1} refusé(s).
+{0} setting(s) applied, {1} refused.
+
+{0} réglage(s) appliqué(s).
+{0} setting(s) applied.
+
+{0} réglages pris en charge par ce PC.
+{0} settings supported by this PC.
+
+{0} sur {1}
+{0} of {1}
+
+{0} sur {1} : {2}
+{0} of {1}: {2}
+
+{0} sur {1} mises à jour. Les autres gardent leur version actuelle.
+{0} of {1} updated. The others keep their current version.
+
+{0} sur {1}{2}
+{0} of {1}{2}
+
+{0} trop chaud : {1}. Que faire ?
+{0} too hot: {1}. What should you do?
+
+{0} trop chaud{1} : {2}. Que faire ?
+{0} too hot{1}: {2}. What should you do?
+
+{0} trop chaude : {1}. Que faire ?
+{0} too hot: {1}. What should you do?
+
+{0} utilisés, {1} disponibles
+{0} used, {1} available
+
+{0}, {1} processus
+{0}, {1} processes
+
+{0}. Analyse de {1:HH:mm}.
+{0}. Analysed at {1:HH:mm}.
+
+{0}. Cette suppression ne peut pas être annulée. {1}
+{0}. This deletion cannot be undone. {1}
+
+{0}. Vos réglages d'origine sont sauvegardés, prêts à revenir.
+{0}. Your original settings are saved, ready to come back.
+
+**Rapport OptiLorz**\nVersion : {0}\nWindows : {1}\nDate : {2:dd/MM/yyyy HH:mm}\nProblème : {3}{4}\nMessage : {5}
+**OptiLorz report**\nVersion: {0}\nWindows: {1}\nDate: {2:dd/MM/yyyy HH:mm}\nProblem: {3}{4}\nMessage: {5}
+
++ Ajouter
++ Add
+
++ Ajouter un jeu
++ Add a game
+
+6 à 8 chunks
+6 to 8 chunks
+
+64 bits
+64-bit
+
+64 bits (ARM64)
+64-bit (ARM64)
+
+64 bits (x64)
+64-bit (x64)
+
+8 à 10 Go de mémoire vidéo : en 1440p et plus, évitez les textures maximales dans les jeux récents.
+8 to 10 GB of video memory: at 1440p and above, avoid maximum textures in recent games.
+
+À 0 %, le processeur monte en fréquence sans attendre. À 100 %, il privilégie l'économie.
+At 0%, the processor speeds up without waiting. At 100%, it favours saving power.
+
+À chaque ouverture de session, OptiLorz active son profil sans afficher de fenêtre, puis se ferme en moins de deux minutes. Gardez OptiLorz.exe sur ce PC.
+Each time you sign in, OptiLorz activates its plan without showing a window, then closes within two minutes. Keep OptiLorz.exe on this PC.
+
+À conserver. 
+Keep it. 
+
+À examiner
+To review
+
+À fermer pendant le jeu si vous n'attendez pas d'appel.
+Close it while you play if you are not expecting a call.
+
+À jour.
+Up to date.
+
+À l'arrêt
+Stopped
+
+À l'ouverture de session
+At sign-in
+
+À la fermeture du jeu
+When the game closes
+
+À régler vous-même dans le menu du jeu. OptiLorz ne lit ni ne modifie aucun fichier de jeu. L'effet dépend de votre PC : changez un réglage à la fois.
+Set these yourself in the game's menu. OptiLorz does not read or change any game file. The effect depends on your PC: change one setting at a time.
+
+À réserver aux problèmes d'affichage
+Only for display problems
+
+À surveiller
+Keep an eye on it
+
+À une date
+On a date
+
+À vider seulement en cas de problème d'affichage : les jeux saccadent le temps de recréer ce cache.
+Empty it only if you have display problems: games stutter while this cache is rebuilt.
+
+absent
+missing
+
+absente
+missing
+
+Accélération
+Acceleration
+
+Acceptable en plein jeu. Au repos, dépoussiérez le ventilateur et vérifiez que l'air circule.
+Acceptable while gaming. When idle, dust the fan and check that air can flow.
+
+Acceptable en plein jeu. Limiter les images par seconde à la fréquence de l'écran fait baisser la chaleur.
+Acceptable while gaming. Capping frames per second at the display refresh rate lowers the heat.
+
+Accueil
+Home
+
+Actif
+On
+
+Actif : il attend le lancement d'un jeu. Son icône est près de l'horloge, dans les icônes cachées.
+Active: waiting for a game to start. Its icon is near the clock, among the hidden icons.
+
+Activation du profil
+Activating the plan
+
+Activation du profil OPTILORZ ULTRA PERFORMANCE
+Activation of the OPTILORZ ULTRA PERFORMANCE plan
+
+Activation en cours
+Turning on
+
+Activé
+On
+
+Activé sur ce PC
+Enabled on this PC
+
+activée
+on
+
+Activée
+On
+
+Activées
+On
+
+Activer
+Turn on
+
+Activer au démarrage
+Turn on at startup
+
+Activer l'optimisation gaming
+Turn on gaming optimisation
+
+Activer le profil
+Activate the plan
+
+Activer le profil OptiLorz
+Activate the OptiLorz plan
+
+Activer le profil OPTILORZ ULTRA PERFORMANCE
+Activate the OPTILORZ ULTRA PERFORMANCE plan
+
+Activez NVIDIA Reflex dans les jeux compatibles : c'est le moyen le plus sûr de réduire la latence. DLSS aide lorsque la carte graphique est à 100 %.
+Turn on NVIDIA Reflex in supported games: it is the safest way to reduce latency. DLSS helps when the graphics card is at 100%.
+
+Actualiser
+Refresh
+
+Affichage
+Display
+
+Affichage du bureau : indispensable.
+Desktop display: essential.
+
+Affiché
+Shown
+
+Affiche d'abord les catégories et leur taille
+Shows the categories and their size first
+
+Affichées
+Shown
+
+Afficher les composants protégés
+Show protected components
+
+Afficher les tailles masquées
+Show hidden sizes
+
+Affichés
+Shown
+
+Agrandir
+Maximise
+
+Alimentation
+Power
+
+Alimentation GPU
+GPU power
+
+Alimentation GPU maximale (NVIDIA)
+Maximum GPU power (NVIDIA)
+
+Alimentation GPU maximale pour {0}
+Maximum GPU power for {0}
+
+Alimentation maximale pour {0}
+Maximum power for {0}
+
+Allège le travail du GPU sur le bureau. Utile avec un circuit graphique intégré ou peu de mémoire, négligeable sinon.
+Eases the GPU's work on the desktop. Useful with integrated graphics or little memory, negligible otherwise.
+
+Allègement du démarrage
+Lighter startup
+
+Alléger la recherche Windows
+Lighten Windows search
+
+Alléger le démarrage de Windows
+Lighten Windows startup
+
+AMD Ryzen hybride
+Hybrid AMD Ryzen
+
+AMD Ryzen X3D à deux blocs de cœurs
+AMD Ryzen X3D with two core blocks
+
+amélioration sûre est prête.
+safe improvement is ready.
+
+améliorations sûres sont prêtes.
+safe improvements are ready.
+
+Analyse de l'écriture
+Handwriting analysis
+
+Analyse de la frappe
+Typing analysis
+
+Analyse en cours
+Analysis in progress
+
+Analyse terminée
+Analysis complete
+
+Analyser à nouveau
+Analyse again
+
+Animation des fenêtres
+Window animation
+
+Animations
+Animations
+
+Animations de la barre des tâches
+Taskbar animations
+
+Annule un choix fait par un autre logiciel, qui peut le réappliquer. Un redémarrage est nécessaire.
+Cancels a choice made by another program, which may apply it again. A restart is needed.
+
+Annuler
+Cancel
+
+Annuler ces changements
+Undo these changes
+
+Annuler ces changements ?
+Undo these changes?
+
+Annuler cette modification
+Undo this change
+
+Annuler la modification
+Undo the change
+
+Anti-triche : certains jeux refusent de se lancer sans lui.
+Anti-cheat: some games refuse to start without it.
+
+Anti-triche exigé par certains de vos jeux. Désinstallable depuis Paramètres Windows si vous n'y jouez plus.
+Anti-cheat required by some of your games. You can uninstall it from Windows Settings if you no longer play them.
+
+Anticrénelage
+Anti-aliasing
+
+Antivirus de Windows : à conserver. Une analyse en cours explique une charge passagère.
+Windows antivirus: keep it. A scan in progress explains a temporary load.
+
+Antivirus en temps réel
+Real-time antivirus
+
+Antivirus et pare-feu actifs
+Antivirus and firewall on
+
+Apparence
+Appearance
+
+Apparence plus sobre. Aucun effet en plein écran.
+A plainer look. No effect in fullscreen.
+
+application
+app
+
+Application des réglages
+Applying the settings
+
+Application du Microsoft Store
+Microsoft Store app
+
+application mise à jour
+app updated
+
+Application Windows
+Windows app
+
+applications
+apps
+
+Applications
+Apps
+
+Applications à fermer pendant vos parties
+Apps to close while you play
+
+Applications en arrière-plan
+Background apps
+
+applications mises à jour
+apps updated
+
+Applications suggérées bloquées
+Suggested apps blocked
+
+Appliquer
+Apply
+
+Appliquer la sélection
+Apply selection
+
+Appliquer les réglages de jeu
+Apply gaming settings
+
+Arrêt des disques
+Disk shutdown
+
+Arrêt en cours
+Stopping
+
+Arrêt en cours.
+Stopping.
+
+Arrêter l'enregistrement permanent des parties
+Stop the constant recording of your games
+
+Arrêter le Mode Jeu jusqu'au prochain démarrage
+Stop Game Mode until the next startup
+
+Arrêter les conseils et rappels de Windows
+Stop Windows tips and reminders
+
+Assombrir l'image de fond
+Darken the background image
+
+Astuces de l'écran de verrouillage
+Lock screen tips
+
+Astuces Windows
+Windows tips
+
+Attendez deux minutes.
+Wait two minutes.
+
+Attendez quelques secondes, puis réessayez.
+Wait a few seconds, then try again.
+
+Attention requise
+Attention needed
+
+Au démarrage
+At startup
+
+Au-delà de 5 % du processeur, un programme passe en priorité inférieure à la normale pendant la partie. Jamais Windows, un anti-triche, une application vocale ou un logiciel d'enregistrement.
+Above 5% of the processor, a program is set to below-normal priority during the game. Never Windows, an anti-cheat, a voice app or recording software.
+
+Au-delà, le PC chauffe sans rien montrer de plus.
+Beyond that, the PC heats up without showing you anything more.
+
+Aucun antivirus actif
+No antivirus active
+
+Aucun désinstalleur officiel exploitable n'est déclaré.
+No usable official uninstaller is declared.
+
+Aucun envoi de mises à jour en arrière-plan, donc une connexion plus régulière en jeu.
+No updates sent in the background, so a steadier connection while gaming.
+
+Aucun fichier à nettoyer.
+No files to clean.
+
+Aucun jeu trouvé pour l'instant
+No games found yet
+
+Aucun pilote NVIDIA compatible n'a été trouvé.
+No compatible NVIDIA driver was found.
+
+Aucun point à corriger. Votre configuration est déjà bien réglée.
+Nothing to fix. Your setup is already well tuned.
+
+Aucun programme de démarrage ne correspond à cette valeur.
+No startup program matches this value.
+
+Aucun réglage sélectionné
+No setting selected
+
+Aucun réglage sélectionné.
+No setting selected.
+
+aucune action choisie
+no action selected
+
+Aucune application trouvée.
+No apps found.
+
+Aucune carte détectée
+No card detected
+
+Aucune carte graphique détectée
+No graphics card detected
+
+Aucune limite de fréquence sur secteur.
+No frequency limit when plugged in.
+
+Aucune modification à appliquer.
+No change to apply.
+
+Aucune modification OptiLorz n'est active sur ce PC.
+No OptiLorz change is active on this PC.
+
+Aucune note pour cette version.
+No notes for this version.
+
+Aucune télémétrie, aucune publicité, aucun processus en arrière-plan, sauf le Mode Jeu si vous l'activez. OptiLorz ne se connecte que si vous le demandez : à GitHub pour ses propres mises à jour, aux serveurs de Microsoft et des éditeurs pour celles de vos applications.
+No telemetry, no ads, no background process, except Game Mode if you turn it on. OptiLorz only connects when you ask: to GitHub for its own updates, and to Microsoft's and publishers' servers for those of your apps.
+
+Aucune version n'est publiée pour le moment.
+No version has been published yet.
+
+Augmenter la fréquence rend l'image plus fluide sans dépense.
+A higher refresh rate makes the picture smoother at no cost.
+
+Augmentez si le texte vous paraît difficile à lire.
+Increase it if the text is hard to read.
+
+Automatiques
+Automatic
+
+Autorisation administrateur refusée. Rien n'a été modifié.
+Administrator approval refused. Nothing was changed.
+
+Autorisation au démarrage
+Startup permission
+
+Autorisée
+Allowed
+
+Autorisées
+Allowed
+
+Autre
+Other
+
+Autre carte
+Other card
+
+Autres contenus suggérés
+Other suggested content
+
+Avancé
+Advanced
+
+Avec winget, l'outil officiel de Microsoft déjà présent dans Windows.
+With winget, Microsoft's official tool already included in Windows.
+
+Barrettes
+Modules
+
+Bénéfice attendu
+Expected benefit
+
+Bibliothèque requise par des jeux et des logiciels.
+Library required by games and software.
+
+Bleu électrique
+Electric blue
+
+Bloquée
+Blocked
+
+Bloquées
+Blocked
+
+Bloquer les applications suggérées
+Block suggested apps
+
+Bon équilibre entre lisibilité et fluidité.
+Good balance between readability and smoothness.
+
+Bon équilibre entre netteté et fluidité. Baissez-le en premier si la carte graphique est à 100 %.
+Good balance between sharpness and smoothness. Lower it first if the graphics card is at 100%.
+
+Bon état
+Healthy
+
+Bonne configuration
+Good setup
+
+Booster automatiquement mes jeux
+Boost my games automatically
+
+Booster automatiquement vos jeux ?
+Boost your games automatically?
+
+Bureau et barre des tâches : indispensable.
+Desktop and taskbar: essential.
+
+Bus non précisé
+Bus not specified
+
+C'est actif dès maintenant.
+It is active right now.
+
+C'est l'application que vous utilisez.
+This is the app you are using.
+
+C'est le maximum à cette définition.
+This is the maximum at this resolution.
+
+C'est trop long
+This is taking too long
+
+C'est un jeu.
+This is a game.
+
+Cache de 
+Cache of 
+
+Cache de shaders AMD
+AMD shader cache
+
+Cache de shaders DirectX
+DirectX shader cache
+
+Cache de shaders NVIDIA
+NVIDIA shader cache
+
+Cache L3
+L3 cache
+
+Calcul du score
+Calculating the score
+
+capteur de la carte mère
+motherboard sensor
+
+Carte graphique
+Graphics card
+
+Carte graphique : {0:0} °C au plus{1}. {2}
+Graphics card: {0:0} °C at most{1}. {2}
+
+Carte graphique en direct
+Live graphics card
+
+Catégories
+Categories
+
+Ce jeu est déjà dans votre liste.
+This game is already in your list.
+
+Ce processus est nécessaire à Windows.
+This process is needed by Windows.
+
+Ce profil n'est plus reconnu comme celui d'OptiLorz, il est conservé.
+This plan is no longer recognised as the OptiLorz one, so it is kept.
+
+Ce programme est nécessaire à Windows, à votre sécurité ou à un anti-triche.
+This program is needed by Windows, your security or an anti-cheat.
+
+Ce programme fait partie de Windows.
+This program is part of Windows.
+
+Ce programme n'a pas de fenêtre à fermer.
+This program has no window to close.
+
+Ce programme n'est pas un jeu.
+This program is not a game.
+
+Ce programme ne se lancera plus tout seul. Il reste installé et utilisable.
+This program will no longer start on its own. It stays installed and usable.
+
+Ce programme se lancera à chaque ouverture de session.
+This program will start every time you sign in.
+
+Ce qu'OptiLorz refuse
+What OptiLorz refuses
+
+Ce que change le profil
+What the plan changes
+
+Ce qui n'est jamais touché
+What is never touched
+
+Ce réglage est déjà actif pour ce jeu.
+This setting is already on for this game.
+
+Ce réglage ou ce dossier est protégé. Cela vient en général d'un antivirus, de la protection contre les ransomwares, ou d'un PC géré par une organisation.
+This setting or folder is protected. This usually comes from an antivirus, ransomware protection, or a PC managed by an organisation.
+
+Ce volume n'est pas reconnu comme un SSD : aucune action.
+This volume is not recognised as an SSD: no action.
+
+Celle de votre écran
+Same as your display
+
+Certaines configurations y perdent en stabilité. Un redémarrage est nécessaire.
+Some setups become less stable. A restart is needed.
+
+Certains effets apparaîtront au prochain démarrage du PC.
+Some effects will appear the next time the PC starts.
+
+Ces fichiers sont utilisés en ce moment. Réessayez plus tard.
+These files are in use right now. Try again later.
+
+Ces programmes ne se lancent plus tout seuls : {0}. Ils s'ouvrent normalement quand vous en avez besoin.
+These programs no longer start on their own: {0}. They open normally when you need them.
+
+Ces réglages sont déjà en place.
+These settings are already in place.
+
+Ces réglages visent la régularité et la latence. OptiLorz ne mesure pas les FPS et n'annonce donc aucun gain chiffré.
+These settings aim for smoothness and low latency. OptiLorz does not measure FPS, so it never claims a figure.
+
+Cette application est protégée.
+This app is protected.
+
+Cette image est illisible. Essayez un fichier PNG ou JPEG.
+This image cannot be read. Try a PNG or JPEG file.
+
+Cette image n'a pas pu être copiée
+This image could not be copied
+
+Cette mise à jour n'est pas prise en charge.
+This update is not supported.
+
+Cette option demande Windows 11 version 22H2 ou plus récente.
+This option requires Windows 11 version 22H2 or later.
+
+Cette option est propre à Windows 11.
+This option is specific to Windows 11.
+
+Cette page n'a pas pu se charger entièrement.
+This page could not load completely.
+
+Cette protection se règle dans le BIOS. OptiLorz n'y touche jamais : suivez le guide du fabricant de votre carte mère, ou demandez de l'aide.
+This protection is set in the BIOS. OptiLorz never touches it: follow the guide from your motherboard manufacturer, or ask for help.
+
+Cette tâche est déjà dans cet état.
+This task is already in this state.
+
+Cette tâche ne se lancera plus toute seule. Le logiciel reste installé, mais il peut perdre une fonction automatique, comme sa recherche de mises à jour.
+This task will no longer run on its own. The software stays installed, but it may lose an automatic feature, such as checking for updates.
+
+Cette tâche planifiée n'existe plus.
+This scheduled task no longer exists.
+
+Cette tâche se lancera de nouveau automatiquement.
+This task will run automatically again.
+
+Cette version de Windows ne contient plus la restauration du système. C'est typique d'un Windows « allégé » ou modifié pour le jeu.
+This version of Windows no longer includes System Restore. This is typical of a “lite” Windows or one modified for gaming.
+
+Cette version du pilote NVIDIA ne propose pas ce réglage.
+This version of the NVIDIA driver does not offer this setting.
+
+changement est actif
+change is active
+
+changements sont actifs
+changes are active
+
+Chaque jour
+Every day
+
+Chaque mois
+Every month
+
+Chaque programme garde de la mémoire pendant vos parties.
+Each program keeps some memory while you play.
+
+Chaque retour en arrière remet exactement la valeur enregistrée avant la modification. Windows n'est jamais réinitialisé.
+Each undo puts back exactly the value saved before the change. Windows is never reset.
+
+Chaque semaine
+Every week
+
+Charge
+Load
+
+Chargement des profils
+Loading the profiles
+
+Chemin de l'application introuvable.
+App path not found.
+
+Chercher à nouveau
+Search again
+
+Chercher les fichiers
+Find files
+
+Cherchez « Cliché instantané des volumes », puis « Fournisseur de cliché instantané de logiciel Microsoft ».
+Look for “Volume Shadow Copy”, then “Microsoft Software Shadow Copy Provider”.
+
+Choisir l'exécutable du jeu
+Choose the game's executable
+
+Choisir le jeu à régler
+Choose the game to set up
+
+Choisir le programme à fermer pendant vos parties
+Choose the program to close while you play
+
+Choisir lesquels garder
+Choose which to keep
+
+Choisir un autre programme
+Choose another program
+
+Choisir un jeu
+Choose a game
+
+Choisir une image
+Choose an image
+
+Choisir une image de fond
+Choose a background image
+
+Choisissez le fichier .exe du jeu.
+Choose the game's .exe file.
+
+Choisissez les catégories à nettoyer. La liste des fichiers s'affiche avant la suppression.
+Choose the categories to clean. The list of files is shown before anything is deleted.
+
+Choisissez un programme (.exe).
+Choose a program (.exe).
+
+Choisissez votre disque C:, puis « Configurer ».
+Choose your C: drive, then “Configure”.
+
+Choix de l'utilisateur
+User's choice
+
+Choix par jeu
+Choice per game
+
+Circuit graphique intégré : baissez d'abord la définition du jeu, c'est le réglage le plus efficace.
+Integrated graphics: lower the game's resolution first, it is the most effective setting.
+
+cliquez sur « Réessayer »
+click “Try again”
+
+Cliquez sur « Réessayer »
+Click “Try again”
+
+Cliquez sur « Réessayer ».
+Click “Try again”.
+
+Cliquez sur un jeu pour ne pas le booster.
+Click a game if you do not want it boosted.
+
+Cochez « Activer la protection du système », accordez-lui environ 5 % du disque, puis validez.
+Tick “Turn on system protection”, give it about 5% of the disk, then confirm.
+
+Cochez au moins un réglage à appliquer.
+Tick at least one setting to apply.
+
+Cœurs
+Cores
+
+Cœurs éveillés et réactivité maximale sur secteur.
+Cores kept awake and maximum responsiveness when plugged in.
+
+Cœurs performants toujours disponibles
+Performance cores always available
+
+Cœurs toujours disponibles
+Cores always available
+
+Comment corriger ?
+How to fix it?
+
+Comparé au profil Windows d'origine, « 
+Compared with the original Windows plan, “
+
+Compléter
+Set up
+
+Comportement
+Behaviour
+
+Composant de Windows ou codec partagé.
+Windows component or shared codec.
+
+Composant intégré à Windows.
+Component built into Windows.
+
+Composant lié à un pilote.
+Component linked to a driver.
+
+Composant partagé de Microsoft.
+Shared Microsoft component.
+
+Composant partagé requis par des jeux et des applications.
+Shared component required by games and apps.
+
+composant protégé de Windows masqué
+hidden protected Windows component
+
+Composant système Microsoft.
+Microsoft system component.
+
+composants protégés de Windows masqués
+hidden protected Windows components
+
+Confidentialité
+Privacy
+
+Confie au processeur graphique la gestion de sa propre file d'attente. C'est le réglage présent dans Paramètres, Affichage, Graphiques.
+Lets the graphics processor manage its own queue. This is the setting found in Settings, Display, Graphics.
+
+Configuration à améliorer
+Setup to improve
+
+Confirmer
+Confirm
+
+Conseillé par EA pour la compétition : les combats restent lisibles.
+Recommended by EA for competitive play: fights stay readable.
+
+Conseillé par Epic pour la compétition : image plus simple, processeur et carte graphique soulagés. Le jeu doit redémarrer.
+Recommended by Epic for competitive play: a simpler picture, with less work for the processor and graphics card. The game has to restart.
+
+Conseillé par Riot quand la fluidité manque : c'est l'un des réglages les plus lourds.
+Recommended by Riot when the game is not smooth enough: it is one of the heaviest settings.
+
+Conseils et rappels de Windows arrêtés
+Windows tips and reminders stopped
+
+Conseils pour {0}
+Tips for {0}
+
+Conseils pour ce jeu
+Tips for this game
+
+Conseils pour votre matériel
+Tips for your hardware
+
+Conseils valables dans la plupart des jeux
+Tips that work in most games
+
+Consommation et chaleur un peu plus élevées sur secteur. Vos autres profils ne sont pas modifiés.
+Slightly more power use and heat when plugged in. Your other plans are not changed.
+
+Contenus suggérés
+Suggested content
+
+Continuer avec la sauvegarde d'OptiLorz seule
+Continue with the OptiLorz backup only
+
+Continuer avec la sauvegarde OptiLorz seule
+Continue with the OptiLorz backup only
+
+Contraste des joueurs
+Boost player contrast
+
+Contrôle de compte d'utilisateur
+User Account Control
+
+Copier le rapport
+Copy the report
+
+Copies de mises à jour déjà téléchargées (optimisation de la distribution). Windows Update n'est pas modifié.
+Copies of updates already downloaded (Delivery Optimization). Windows Update is not changed.
+
+Copies temporaires de pages et d'images. Mots de passe, historique et sessions sont conservés.
+Temporary copies of pages and pictures. Passwords, history and sessions are kept.
+
+Copiez le rapport et envoyez-le sur notre Discord : c'est ce qui permet de corriger l'application.
+Copy the report and send it on our Discord: this is what allows the app to be fixed.
+
+Corbeille
+Recycle Bin
+
+Corriger l'affichage
+Fix the display
+
+Coupe l'écran de bienvenue après les mises à jour, les rappels « Terminer la configuration de votre PC » et les suggestions affichées dans Windows.
+Turns off the welcome screen after updates, the “Finish setting up your PC” reminders and the suggestions shown in Windows.
+
+Coupe l'identifiant publicitaire, les expériences personnalisées, les suggestions des Paramètres et les astuces de l'écran de verrouillage.
+Turns off the advertising ID, tailored experiences, suggestions in Settings and lock screen tips.
+
+Coupe les « points forts de la recherche » : images et actualités téléchargées dans la zone de recherche.
+Turns off “search highlights”: pictures and news downloaded into the search box.
+
+Couper Windows Update
+Cutting off Windows Update
+
+Création du point de restauration
+Creating the restore point
+
+Création du profil
+Creating the plan
+
+Création du profil OPTILORZ ULTRA PERFORMANCE
+Creation of the OPTILORZ ULTRA PERFORMANCE plan
+
+Créer et activer le profil OptiLorz
+Create and activate the OptiLorz plan
+
+Créer un point de restauration Windows
+Create a Windows restore point
+
+Cyan
+Cyan
+
+d MMMM 'à' HH:mm
+d MMMM 'at' HH:mm
+
+d MMMM yyyy 'à' HH:mm
+d MMMM yyyy 'at' HH:mm
+
+D'où vient ce score
+Where this score comes from
+
+Dans la plupart des jeux, ce sont les réglages les plus lourds pour un effet discret.
+In most games, these are the heaviest settings for a subtle effect.
+
+Date
+Date
+
+Date du pilote
+Driver date
+
+Décoché, ce jeu n'est pas boosté
+When off, this game is not boosted
+
+Défaillant
+Failing
+
+Déjà en place
+Already in place
+
+Délai des menus
+Menu delay
+
+Demande une autorisation avant les actions sensibles
+Asks for approval before sensitive actions
+
+Demander de l'aide
+Ask for help
+
+Demander la fermeture
+Ask it to close
+
+Demandes d'avis
+Feedback requests
+
+Demandes d'avis arrêtées
+Feedback requests stopped
+
+Démarrage
+Startup
+
+Démarrage allégé : {0}
+Lighter startup: {0}
+
+Démarrage sécurisé
+Secure Boot
+
+Dernière mise à jour installée
+Last update installed
+
+Dernière partie : {0}
+Last game: {0}
+
+Dernière recherche de mises à jour
+Last check for updates
+
+Des effets décoratifs, sans intérêt pour voir l'adversaire.
+Decorative effects that do not help you see the enemy.
+
+Des jeux se ferment brutalement lorsque la mémoire virtuelle manque, même avec beaucoup de RAM.
+Games crash when virtual memory runs out, even with a lot of RAM.
+
+Des mises à jour installées ne sont pas encore actives.
+Some installed updates are not active yet.
+
+Des ombres douces coûteuses pour un effet discret.
+Expensive soft shadows for a subtle effect.
+
+Désactivé
+Off
+
+Désactive « Améliorer la précision du pointeur », qui change la distance parcourue selon la vitesse du geste.
+Turns off “Enhance pointer precision”, which changes the distance travelled depending on the speed of your movement.
+
+Désactivé en compétition
+Off for competitive play
+
+Désactivé sur ce PC
+Disabled on this PC
+
+Désactivé.
+Off.
+
+désactivée
+off
+
+Désactivée
+Off
+
+Désactivées
+Off
+
+Désactiver
+Turn off
+
+Désactiver des services en masse
+Turning off services in bulk
+
+Désactiver l'intégrité de la mémoire
+Turning off memory integrity
+
+Désactiver la transparence de Windows
+Turn off Windows transparency
+
+Désactiver Microsoft Defender ou le pare-feu
+Turning off Microsoft Defender or the firewall
+
+Désactiver SysMain ou vider Prefetch
+Turning off SysMain or emptying Prefetch
+
+Désactiver un programme ici ne le désinstalle pas. Vous pouvez le réactiver à tout moment.
+Turning a program off here does not uninstall it. You can turn it back on at any time.
+
+Désactivez la superposition en jeu dans Discord si vous ne l'utilisez pas.
+Turn off the in-game overlay in Discord if you do not use it.
+
+Description du profil
+Plan description
+
+Désinstallation annulée.
+Uninstall cancelled.
+
+Désinstallation de {0}
+Uninstalling {0}
+
+Désinstallation de {0} en cours.
+Uninstalling {0}.
+
+Désinstallation impossible
+Uninstall failed
+
+Désinstaller
+Uninstall
+
+Désinstaller {0}
+Uninstall {0}
+
+Destiné à la 3D ou aux casques Windows Mixed Reality, rarement utilisés.
+Made for 3D or Windows Mixed Reality headsets, rarely used.
+
+Détails des effets
+Effects detail
+
+Détails techniques
+Technical details
+
+Deux des effets les plus lourds, sans utilité en match.
+Two of the heaviest effects, of no use in a match.
+
+Diagnostic
+Diagnostics
+
+Diagnostic PC
+PC diagnostics
+
+Dictionnaire personnel
+Personal dictionary
+
+Disque
+Disk
+
+disque dur
+hard drive
+
+Disque dur
+Hard drive
+
+Distance de rendu
+Render distance
+
+Distance de simulation
+Simulation distance
+
+Distance étendue
+Extended distance scaling
+
+Données de diagnostic
+Diagnostic data
+
+Données de diagnostic au minimum officiel
+Diagnostic data at the official minimum
+
+Dossier non ouvert
+Folder not opened
+
+Dossiers de Windows non nettoyés : 
+Windows folders not cleaned: 
+
+Éclairage global
+Global illumination
+
+Économie PCI Express
+PCI Express power saving
+
+Écran {0}
+Display {0}
+
+écran {0} Hz
+{0} Hz display
+
+Écran de bienvenue
+Welcome screen
+
+Écran principal
+Main display
+
+Écran secondaire
+Second display
+
+Écriture d'un réglage
+Writing a setting
+
+Écriture du réglage
+Writing the setting
+
+Écriture impossible
+Writing failed
+
+Éditeur vidéo préinstallé. Utile seulement si vous montez des vidéos avec.
+Preinstalled video editor. Only useful if you edit videos with it.
+
+Édition
+Edition
+
+Effets de dégâts
+Damage effects
+
+Effets météo
+Weather effects
+
+Effets visuels allégés
+Lighter visual effects
+
+élément
+item
+
+élément supprimé
+item deleted
+
+éléments
+items
+
+Éléments de votre dossier temporaire restés inchangés depuis plus de 24 heures.
+Items in your temporary folder unchanged for more than 24 hours.
+
+Éléments du dossier Temp de Windows inchangés depuis plus de 24 heures.
+Items in the Windows Temp folder unchanged for more than 24 hours.
+
+éléments supprimés
+items deleted
+
+Élevée
+High
+
+Elle ajoute de la fluidité à l'écran, mais aussi un léger retard.
+It makes the picture smoother, but also adds a slight delay.
+
+Elle ajoute du retard. Pour une image sans déchirure, limitez plutôt les FPS à {0} avec G-Sync ou FreeSync.
+It adds delay. For a tear-free picture, cap your FPS at {0} with G-Sync or FreeSync instead.
+
+Elle ajoute du retard. Pour une image sans déchirure, préférez G-Sync ou FreeSync.
+It adds delay. For a tear-free picture, use G-Sync or FreeSync instead.
+
+Empêche Windows d'installer des applications promotionnelles et d'afficher des suggestions dans le menu Démarrer.
+Stops Windows from installing promotional apps and showing suggestions in the Start menu.
+
+Emplacement inattendu.
+Unexpected location.
+
+Emplacement non autorisé : {0}.
+Location not allowed: {0}.
+
+En attendant, vous pouvez continuer avec la sauvegarde d'OptiLorz.
+In the meantime, you can continue with the OptiLorz backup.
+
+En automatique, la qualité varie pendant le jeu et peut provoquer des à-coups.
+In automatic mode, quality changes while you play and can cause stutters.
+
+En dernier recours, redémarrez votre PC.
+As a last resort, restart your PC.
+
+En direct. Lecture seule, sans pilote ni droits administrateur.
+Live. Read only, with no driver and no administrator rights.
+
+En mode actif, le ventilateur accélère avant que le processeur ne ralentisse.
+In active mode, the fan speeds up before the processor slows down.
+
+En pause jusqu'à la prochaine ouverture de session.
+Paused until you next sign in.
+
+En réduire le nombre raccourcit l'ouverture de session et libère de la mémoire.
+Having fewer shortens sign-in and frees memory.
+
+Enregistrement
+Saving
+
+Enregistrement des paramètres impossible
+Settings could not be saved
+
+Enregistrement permanent
+Constant recording
+
+Enregistrement vidéo permanent arrêté
+Constant video recording stopped
+
+Environnement d'exécution requis par d'autres logiciels.
+Runtime required by other software.
+
+Envoi d'extraits de saisie
+Sending typing samples
+
+Espace disque système
+System disk space
+
+Espace récupérable sélectionné
+Recoverable space selected
+
+Essayez Radeon Anti-Lag et FSR dans les jeux compatibles lorsque la carte graphique est à 100 %.
+Try Radeon Anti-Lag and FSR in supported games when the graphics card is at 100%.
+
+État actuel  
+Current state  
+
+État illisible
+State unreadable
+
+État inconnu
+Unknown state
+
+État maximal du processeur
+Maximum processor state
+
+État minimal du processeur
+Minimum processor state
+
+État non communiqué par Windows
+State not reported by Windows
+
+État non vérifiable
+State cannot be checked
+
+Évite l'attente du redémarrage d'un disque dur secondaire.
+Avoids waiting for a second hard drive to spin up.
+
+Évite la mise en sommeil des cœurs, qui ajoute un délai de réveil.
+Avoids core parking, which adds a wake-up delay.
+
+Évite la mise en veille des souris, claviers et casques USB.
+Stops USB mice, keyboards and headsets from going to sleep.
+
+Examen des réglages Windows
+Examining Windows settings
+
+Excellente configuration
+Excellent setup
+
+Exigé pour lancer Battlefield 6.
+Required to start Battlefield 6.
+
+Exigés par Black Ops 7 et Warzone, au moins pour le jeu classé.
+Required by Black Ops 7 and Warzone, at least for ranked play.
+
+Exigés par Valorant sur Windows 11.
+Required by Valorant on Windows 11.
+
+Exigés pour les tournois de Fortnite, avec l'option IOMMU du BIOS. Le jeu normal fonctionne sans.
+Required for Fortnite tournaments, along with the IOMMU option in the BIOS. The normal game works without them.
+
+Expériences personnalisées
+Tailored experiences
+
+Export impossible
+Export failed
+
+Exporter le journal des opérations
+Export the operations log
+
+Extension souvent ajoutée par l'installation d'un autre logiciel.
+Extension often added when installing other software.
+
+Fabricant
+Manufacturer
+
+Facultatif
+Optional
+
+Facultatif. Elles se ferment au lancement du jeu et se rouvrent après. Évitez celles où un travail reste à enregistrer.
+Optional. They close when the game starts and reopen afterwards. Avoid those with unsaved work.
+
+Facultatives autorisées
+Optional allowed
+
+Faible
+Low
+
+Faible ou désactivé
+Low or disabled
+
+Faible ou moyen
+Low or medium
+
+Faible ou moyenne
+Low or medium
+
+fait
+does
+
+Fait partie des protections de Windows.
+Part of Windows protection.
+
+Famille
+Family
+
+Fenêtres plus vives
+Snappier windows
+
+Fermer
+Close
+
+Fermer {0}
+Close {0}
+
+Fermer la notification
+Close the notification
+
+Fermer les conseils
+Close the tips
+
+Fermer les mises à jour
+Close updates
+
+Fermer les températures
+Close temperatures
+
+Fermer un lanceur de jeux peut fermer le jeu.
+Closing a game launcher can close the game.
+
+Fermeture demandée. Le programme peut vous demander d'enregistrer votre travail.
+Close request sent. The program may ask you to save your work.
+
+Fermez {0} pour pouvoir vider son cache.
+Close {0} to be able to empty its cache.
+
+Fermez les autres fenêtres liées à cette action.
+Close the other windows related to this action.
+
+Fermez les autres logiciels d'optimisation.
+Close other optimisation programs.
+
+Fermez les onglets inutiles avant de jouer : chacun garde de la mémoire.
+Close tabs you do not need before playing: each one keeps some memory.
+
+Fermez les programmes lourds, puis réessayez.
+Close heavy programs, then try again.
+
+Fichiers à supprimer
+Files to delete
+
+Fichiers que vous avez déjà supprimés, sur tous les disques.
+Files you have already deleted, on all disks.
+
+Fichiers temporaires
+Temporary files
+
+Fichiers temporaires de Windows
+Windows temporary files
+
+Fil d'actualités préinstallé, également disponible dans un navigateur.
+Preinstalled news feed, also available in a browser.
+
+Filtrer
+Filter
+
+Flou de mouvement
+Motion blur
+
+Flou et profondeur de champ
+Blur and depth of field
+
+Flou, grain et aberration chromatique
+Blur, grain and chromatic aberration
+
+Fluidification de Windows
+Making Windows smoother
+
+Fond OptiLorz
+OptiLorz background
+
+font
+do
+
+Forcer HPET ou modifier bcdedit
+Forcing HPET or editing bcdedit
+
+Format de valeur de démarrage invalide.
+Invalid startup value format.
+
+Freiner les programmes gourmands
+Slow down heavy programs
+
+Fréquence actuelle non mesurable
+Current clock cannot be measured
+
+Fréquence annoncée
+Rated speed
+
+Fréquence d'images maximale
+Maximum frame rate
+
+Fréquence de base
+Base clock
+
+Fréquence de l'écran
+Display refresh rate
+
+Fréquence de la RAM
+RAM speed
+
+Fréquence de la VRAM
+VRAM clock
+
+Fréquence du GPU
+GPU clock
+
+Fréquence utilisée
+Current speed
+
+Game Booster à l'ouverture de session
+Game Booster at sign-in
+
+Gaming
+Gaming
+
+Garde éveillés les cœurs qui exécutent vos jeux.
+Keeps the cores that run your games awake.
+
+Garde les liaisons de la carte graphique et du SSD NVMe éveillées.
+Keeps the links of the graphics card and NVMe SSD awake.
+
+Gardez uniquement ce qui vous convient. Chaque valeur d'origine est sauvegardée avant d'être changée.
+Keep only what suits you. Every original value is saved before it is changed.
+
+Génération d'images
+Frame generation
+
+Géré par une stratégie de l'organisation.
+Managed by your organisation's policy.
+
+GitHub est injoignable
+GitHub cannot be reached
+
+GitHub est injoignable.
+GitHub cannot be reached.
+
+GitHub limite les vérifications pour le moment. Réessayez dans une heure.
+GitHub is limiting checks for now. Try again in an hour.
+
+Graphismes et nuages
+Graphics and clouds
+
+Guide d'aide préinstallé, remplaçable par le site de Microsoft.
+Preinstalled help guide, replaced by the Microsoft website.
+
+Habituel pendant une grosse copie. Le SSD ralentira s'il chauffe encore.
+Usual during a large copy. The SSD will slow down if it gets hotter.
+
+Historique
+History
+
+Icône sur le Bureau
+Desktop icon
+
+Identifiant publicitaire
+Advertising ID
+
+ignoré car utilisé
+skipped because in use
+
+ignorés car utilisés
+skipped because in use
+
+Il n'y a plus assez de place sur le disque.
+There is not enough disk space left.
+
+Il ne reste pas assez de place sur le disque de Windows.
+There is not enough space left on the Windows disk.
+
+Il ne reste que {0:0} % d'espace sur le disque de Windows : libérez de la place.
+Only {0:0}% of space is left on the Windows disk: free up some space.
+
+Il note la configuration de Windows sur des mesures vérifiables. Il ne prédit pas vos FPS.
+It rates your Windows setup using verifiable measurements. It does not predict your FPS.
+
+Il reste {0:0} % d'espace sur {1}
+Only {0:0}% of space left on {1}
+
+illisible
+unreadable
+
+Image de fond
+Background image
+
+Impact : 
+Impact: 
+
+Impact possible
+Possible impact
+
+Impossible d'ouvrir {0}.
+Cannot open {0}.
+
+Inactif
+Off
+
+inconnu
+unknown
+
+Indexation de la recherche : la charge retombe d'elle-même.
+Search indexing: the load drops by itself.
+
+Installation
+Installing
+
+Installation de mises à jour : laissez-la se terminer.
+Installing updates: let it finish.
+
+Installation silencieuse
+Silent installation
+
+Installée le {0}
+Installed on {0}
+
+Installée. Redémarrez pour terminer.
+Installed. Restart to finish.
+
+Installées
+Installed
+
+Installer la version {0} ({1})
+Install version {0} ({1})
+
+Installer OptiLorz {0}
+Install OptiLorz {0}
+
+Intégrité de la mémoire
+Memory integrity
+
+Intel hybride (cœurs P et E)
+Hybrid Intel (P-cores and E-cores)
+
+Interface de Steam. Le mode « petite fenêtre » la rend plus légère.
+Steam interface. The “small mode” window makes it lighter.
+
+Internet n'est pas disponible.
+The Internet is not available.
+
+Interrompu, à restaurer
+Interrupted, to be restored
+
+Inutilisés depuis plus de 24 heures.
+Unused for more than 24 hours.
+
+J'accepte de modifier ce réglage du pilote NVIDIA.
+I agree to change this NVIDIA driver setting.
+
+J'accepte les licences des éditeurs de ces applications.
+I accept the publishers' licences for these apps.
+
+J'ai lu l'impact de ces réglages avancés et je souhaite les appliquer.
+I have read the impact of these advanced settings and I want to apply them.
+
+J'ai vérifié les éléments à supprimer.
+I have checked the items to delete.
+
+Jamais
+Never
+
+Je connais le rôle de cette tâche et je souhaite la désactiver.
+I know what this task does and I want to turn it off.
+
+Je veux désinstaller cette application.
+I want to uninstall this app.
+
+Jeu préinstallé avec publicités. Utile seulement si vous y jouez.
+Preinstalled game with ads. Only useful if you play it.
+
+jeu prêt
+game ready
+
+Jeu promotionnel souvent préinstallé avec Windows.
+Promotional game often preinstalled with Windows.
+
+Jeux
+Games
+
+Jeux en fenêtre plus réactifs
+More responsive windowed games
+
+Jeux et carte graphique
+Games and graphics card
+
+jeux prêts
+games ready
+
+Jouez branché sur secteur : sur batterie, le processeur et la carte graphique sont limités.
+Play plugged in: on battery, the processor and graphics card are limited.
+
+Journal exporté.
+Log exported.
+
+JOURNAL OPTILORZ
+OPTILORZ LOG
+
+JOURNAL TECHNIQUE
+TECHNICAL LOG
+
+L'action n'a pas répondu dans le délai prévu. Votre PC ou votre connexion est peut-être très occupé.
+The action did not respond in the expected time. Your PC or connection may be very busy.
+
+L'analyse lit votre configuration sans rien modifier.
+The analysis reads your setup without changing anything.
+
+L'ancien Mode Jeu n'a pas fini de s'arrêter. Réessayez dans un instant.
+The old Game Mode has not finished stopping. Try again in a moment.
+
+L'application est ouverte. Fermez-la, puis réessayez.
+The app is open. Close it, then try again.
+
+L'application sera retirée de votre compte avec ses réglages. Vous pourrez la réinstaller depuis le Microsoft Store.
+The app will be removed from your account along with its settings. You can reinstall it from the Microsoft Store.
+
+l'autorisation administrateur a été refusée.
+administrator approval was refused.
+
+L'éclairage avancé est l'effet le plus lourd du jeu.
+Advanced lighting is the heaviest effect in the game.
+
+L'écran reste clair pendant les combats.
+The screen stays clear during fights.
+
+L'éditeur interdit la désinstallation depuis Windows.
+The publisher does not allow uninstalling from Windows.
+
+L'enregistrement utilise l'encodeur vidéo. À fermer si vous ne filmez pas.
+Recording uses the video encoder. Close it if you are not recording.
+
+L'icône est retirée du Bureau.
+The icon has been removed from the desktop.
+
+L'image est plus nette et la carte graphique respire.
+The picture is sharper and the graphics card can breathe.
+
+L'image reste nette quand vous tournez.
+The picture stays sharp when you turn.
+
+L'image reste nette quand vous visez.
+The picture stays sharp when you aim.
+
+L'installateur de l'éditeur a échoué (code 0x{0:X}). Essayez depuis l'application elle-même.
+The publisher's installer failed (code 0x{0:X}). Try from the app itself.
+
+L'opération administrateur a échoué
+The administrator operation failed
+
+L'opération n'a pas abouti
+The operation did not complete
+
+L'optimisation s'est arrêtée
+The optimisation stopped
+
+L'optimisation TRIM ne concerne que les SSD.
+TRIM optimisation only applies to SSDs.
+
+L'outil de Microsoft (winget) est absent. Installez « Programme d'installation d'application » depuis le Microsoft Store.
+Microsoft's tool (winget) is missing. Install “App Installer” from the Microsoft Store.
+
+L'outil de Windows n'a pas démarré.
+The Windows tool did not start.
+
+L'outil officiel de Microsoft (winget) télécharge chaque application, contrôle son fichier, puis l'installe. Enregistrez votre travail : une application ouverte peut se fermer. Windows peut demander une autorisation. OptiLorz ne peut pas revenir à l'ancienne version.
+Microsoft's official tool (winget) downloads each app, checks its file, then installs it. Save your work: an open app may close. Windows may ask for approval. OptiLorz cannot go back to the previous version.
+
+L'outil officiel de Microsoft. Vous y choisissez vous-même quoi supprimer.
+Microsoft's official tool. You choose what to delete yourself.
+
+La carte graphique garde ses fréquences normales les plus élevées pendant ce jeu, sans surcadençage. Utile seulement si le jeu saccade en scène calme. Consommation et chaleur augmentent.
+The graphics card keeps its highest normal clock speeds during this game, without overclocking. Only useful if the game stutters in calm scenes. Power use and heat go up.
+
+La carte risque de ralentir pour se protéger. Dépoussiérez les ventilateurs et dégagez l'entrée d'air du boîtier.
+The card may slow down to protect itself. Dust the fans and clear the air intake of the case.
+
+la copie est incomplète
+the copy is incomplete
+
+La fonction « Enregistrer ce qui vient de se passer » n'est plus disponible. La capture manuelle continue de fonctionner.
+The “Record what happened” feature is no longer available. Manual capture still works.
+
+La mémoire utilise la fréquence annoncée.
+The memory runs at its rated speed.
+
+La mise à jour n'a pas pu démarrer
+The update could not start
+
+La mise à jour n'a pas pu démarrer.
+The update could not start.
+
+La moitié des points pour l'antivirus, l'autre pour le pare-feu.
+Half the points for the antivirus, the other half for the firewall.
+
+La partie administrateur n'a pas répondu
+The administrator part did not respond
+
+La pluie et la neige gênent la vue pendant le match.
+Rain and snow get in the way during the match.
+
+La protection du système est désactivée sur ce PC : Windows ne peut pas créer de point. OptiLorz garde tout de même les valeurs initiales.
+System protection is turned off on this PC: Windows cannot create a restore point. OptiLorz still keeps the original values.
+
+La protection du système est désactivée sur ce PC. C'est très courant : Windows ne l'active pas toujours de lui-même. Votre PC n'a rien d'anormal.
+System protection is turned off on this PC. This is very common: Windows does not always turn it on by itself. There is nothing wrong with your PC.
+
+La recherche n'a pas abouti. Vérifiez votre connexion à Internet, puis réessayez.
+The search did not complete. Check your Internet connection, then try again.
+
+La recherche s'ouvre sans contenu venu d'Internet. Aucun effet sur les FPS.
+Search opens without content from the Internet. No effect on FPS.
+
+La sauvegarde ou l'écriture a échoué
+Saving or writing failed
+
+La sauvegarde ou la modification a échoué
+Saving or changing failed
+
+La sauvegarde relue ne correspond pas aux valeurs enregistrées.
+The backup read back does not match the saved values.
+
+La synchronisation peut être suspendue depuis l'icône OneDrive.
+Syncing can be paused from the OneDrive icon.
+
+La tâche n'a pas repris son état initial.
+The task did not go back to its original state.
+
+La valeur actuelle ne peut pas être sauvegardée : modification bloquée.
+The current value cannot be saved: change blocked.
+
+La veille reste active après une heure d'inactivité sur secteur.
+Sleep stays active after one hour of inactivity when plugged in.
+
+La vérification n'a lieu que lorsque vous la demandez.
+The check only happens when you ask for it.
+
+La version {0} est disponible, mais sans empreinte de contrôle : téléchargez-la depuis GitHub.
+Version {0} is available, but without a checksum: download it from GitHub.
+
+La version {0} est disponible.
+Version {0} is available.
+
+La Xbox Game Bar peut filmer en continu pour garder les dernières secondes de jeu. Cette option coupe seulement cet enregistrement permanent.
+The Xbox Game Bar can record continuously to keep the last seconds of play. This option only turns off that constant recording.
+
+Laissé à Windows et au pilote AMD, qui dirigent les jeux vers le bloc de cœurs doté du grand cache.
+Left to Windows and the AMD driver, which steer games to the core block with the large cache.
+
+Laisse de la place à Windows et à Discord, pour éviter les à-coups.
+Leaves room for Windows and Discord, to avoid stutters.
+
+Lancement à l'ouverture de session
+Start at sign-in
+
+Lancement au démarrage
+Start with Windows
+
+Lancer le TRIM
+Run TRIM
+
+Lancer OptiLorz au démarrage
+Start OptiLorz with Windows
+
+Lanceur de jeux
+Game launcher
+
+Langue
+Language
+
+Le ballon reste lisible dans les actions rapides.
+The ball stays readable during fast plays.
+
+Le bureau paraît plus direct, surtout sur un PC modeste. Aucun effet sur les FPS en jeu.
+The desktop feels more direct, especially on a modest PC. No effect on in-game FPS.
+
+Le décor ne change rien à la partie.
+The scenery does not affect the game.
+
+le délai est dépassé.
+the time limit was exceeded.
+
+Le désinstalleur est encore ouvert ou a été annulé. Actualisez la liste lorsqu'il a terminé.
+The uninstaller is still open or was cancelled. Refresh the list when it has finished.
+
+Le désinstalleur officiel de l'éditeur va s'ouvrir. OptiLorz ne peut pas annuler une désinstallation : il faudra réinstaller le logiciel.
+The publisher's official uninstaller will open. OptiLorz cannot undo an uninstall: you would have to install the software again.
+
+Le désinstalleur officiel est introuvable.
+The official uninstaller cannot be found.
+
+Le désinstalleur officiel n'existe plus sur le disque.
+The official uninstaller no longer exists on the disk.
+
+Le disque est plein
+The disk is full
+
+le disque est plein.
+the disk is full.
+
+Le dossier d'installation n'est pas déclaré par cette application.
+This app does not declare its installation folder.
+
+Le dossier du Bureau est introuvable.
+The desktop folder cannot be found.
+
+Le dossier temporaire a un emplacement inhabituel : OptiLorz n'y touche pas.
+The temporary folder is in an unusual location: OptiLorz does not touch it.
+
+Le fichier reçu est plus grand que prévu : mise à jour refusée.
+The file received is larger than expected: update refused.
+
+Le fichier reçu ne correspond pas à celui annoncé par l'éditeur. Par sécurité, il n'a pas été installé.
+The file received does not match the one announced by the publisher. For safety, it was not installed.
+
+Le fichier téléchargé ne correspond pas à l'empreinte publiée : il a été supprimé.
+The downloaded file does not match the published checksum: it has been deleted.
+
+Le fichier vient de la page officielle du projet et son empreinte SHA-256 est contrôlée. OptiLorz se ferme ensuite, puis se rouvre à jour. Vos réglages et sauvegardes sont conservés, et l'ancienne version est gardée en secours.
+The file comes from the project's official page and its SHA-256 fingerprint is checked. OptiLorz then closes and reopens up to date. Your settings and backups are kept, and the old version is saved as a fallback.
+
+Le Game Booster est actif.
+The Game Booster is active.
+
+Le Game Booster n'a pas pu démarrer
+The Game Booster could not start
+
+Le Game Booster ne se lancera plus, mais il n'a pas encore fini de s'arrêter.
+The Game Booster will no longer start, but it has not finished stopping yet.
+
+Le jeu dépend surtout du processeur : l'image reste lisible et le jeu plus régulier.
+The game mostly depends on the processor: the picture stays readable and the game runs more steadily.
+
+Le jeu passe avant les autres fenêtres. Le mode fenêtré sans bordure convient aussi sur Windows 11.
+The game goes ahead of other windows. Borderless windowed mode is also fine on Windows 11.
+
+Le journal précédent était illisible. Une copie a été conservée dans le dossier de sauvegarde.
+The previous log could not be read. A copy has been kept in the backup folder.
+
+Le menu Démarrer n'affiche plus vos applications les plus utilisées, et la fenêtre Exécuter ne garde plus son historique.
+The Start menu no longer shows your most used apps, and the Run window no longer keeps its history.
+
+Le mode Performance propose un profil ajusté à ce PC.
+Performance mode offers a plan tuned for this PC.
+
+Le mode performance s'active en arrière-plan à chaque démarrage du PC, sans ouvrir de fenêtre.
+Performance mode turns on in the background each time the PC starts, without opening a window.
+
+Le mode performance s'activera à chaque démarrage.
+Performance mode will turn on at every startup.
+
+Le PC devient vulnérable aux logiciels malveillants pour un gain généralement imperceptible. OptiLorz ne touche jamais aux protections.
+The PC becomes vulnerable to malware for a gain that is usually unnoticeable. OptiLorz never touches protections.
+
+Le pilote n'a pas repris la valeur initiale.
+The driver did not go back to the original value.
+
+Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le d'abord dans le Panneau de configuration NVIDIA.
+The NVIDIA driver has no profile for this game. Add it first in the NVIDIA Control Panel.
+
+Le pilote NVIDIA n'a pas de profil pour ce jeu. Ajoutez-le dans le Panneau de configuration NVIDIA.
+The NVIDIA driver has no profile for this game. Add it in the NVIDIA Control Panel.
+
+Le pilote NVIDIA n'est pas disponible.
+The NVIDIA driver is not available.
+
+Le ping dépend du trajet jusqu'au serveur. Ces valeurs visent d'anciennes versions de Windows et n'ont pas d'effet démontré en jeu.
+Ping depends on the route to the server. These values target old versions of Windows and have no proven effect in games.
+
+Le point de restauration n'apparaît pas dans la liste de Windows. Rien n'a été modifié.
+The restore point does not appear in the Windows list. Nothing was changed.
+
+Le pointeur paraît différent les premiers jours, surtout sur un pavé tactile. Prend effet à la prochaine ouverture de session.
+The pointer feels different for the first few days, especially on a touchpad. Takes effect the next time you sign in.
+
+Le premier réglage à baisser si le jeu saccade.
+The first setting to lower if the game stutters.
+
+Le presse-papiers est occupé par un autre programme. Réessayez.
+The clipboard is in use by another program. Try again.
+
+Le processeur peut ralentir au repos : moins de chaleur, plus de marge pour le turbo.
+The processor can slow down when idle: less heat, more headroom for turbo.
+
+Le processeur risque de ralentir pour se protéger. Dépoussiérez-le, et faites vérifier le ventilateur et la pâte thermique.
+The processor may slow down to protect itself. Dust it, and have the fan and thermal paste checked.
+
+Le processus administrateur n'a pas démarré.
+The administrator process did not start.
+
+Le processus administrateur n'a pas répondu à temps.
+The administrator process did not answer in time.
+
+Le processus administrateur s'est arrêté sans répondre.
+The administrator process stopped without answering.
+
+Le profil augmente la consommation sur secteur. Sur batterie, les réglages d'origine restent presque inchangés.
+The plan uses more power when plugged in. On battery, the original settings stay almost unchanged.
+
+Le profil augmente légèrement la consommation électrique. Le processeur pourra toujours ralentir au repos.
+The plan uses slightly more power. The processor can still slow down when idle.
+
+Le profil équilibré de Windows est absent : création impossible sur ce PC.
+The Windows balanced plan is missing: it cannot be created on this PC.
+
+Le profil est créé, mais pas actif.
+The plan exists, but is not active.
+
+Le profil est déjà actif.
+The plan is already active.
+
+Le profil n'est pas encore créé. Vos profils existants ne seront pas modifiés.
+The plan does not exist yet. Your existing plans will not be changed.
+
+Le profil OptiLorz est actif.
+The OptiLorz plan is active.
+
+Le profil OptiLorz sera créé à l'activation du Game Booster.
+The OptiLorz profile will be created when the Game Booster is turned on.
+
+Le raccourci est retiré du Bureau.
+The shortcut has been removed from the desktop.
+
+Le réglage qui pèse le plus hors de la ville.
+The heaviest setting outside the city.
+
+Le SSD ralentit pour se protéger. Un petit dissipateur et un meilleur flux d'air suffisent en général.
+The SSD slows down to protect itself. A small heatsink and better airflow are usually enough.
+
+Le téléchargement a pris trop de temps.
+The download took too long.
+
+Le type {0} de {1} ne peut pas être sauvegardé.
+The type {0} of {1} cannot be saved.
+
+Lecture de votre matériel
+Reading your hardware
+
+Lecture des contacts
+Reading contacts
+
+Lecture des dossiers de Windows
+Reading the Windows folders
+
+Lecture du matériel
+Reading the hardware
+
+Lecture du profil
+Reading the profile
+
+Lecture du profil actif
+Reading the active plan
+
+Lecture du réglage
+Reading the setting
+
+Lecture seule : OptiLorz ne modifie aucune protection.
+Read only: OptiLorz does not change any protection.
+
+Lecture seule : rien n'est modifié
+Read only: nothing is changed
+
+Lecture seule. Windows demandera une autorisation administrateur.
+Read only. Windows will ask for administrator approval.
+
+Lecture…
+Reading…
+
+Léger, sauf avec l'accélération matérielle sur un GPU déjà saturé.
+Light, except with hardware acceleration on an already saturated GPU.
+
+Les adversaires se détachent mieux du décor.
+Enemies stand out better from the scenery.
+
+Les applications du Store (Courrier, Calendrier, Alarmes) ne notifient plus tant qu'elles sont fermées.
+Store apps (Mail, Calendar, Alarms) no longer send notifications while they are closed.
+
+Les combats à douze joueurs restent lisibles.
+Twelve-player fights stay readable.
+
+Les combats d'équipe restent fluides et lisibles.
+Team fights stay smooth and readable.
+
+Les empreintes publiées ne concordent pas : mise à jour refusée.
+The published checksums do not match: update refused.
+
+Les erreurs restent toujours affichées.
+Errors are always shown.
+
+Les failles corrigées chaque mois resteraient ouvertes. Les heures d'activité de Windows suffisent à éviter les redémarrages gênants.
+The flaws fixed every month would stay open. Windows active hours are enough to avoid annoying restarts.
+
+Les fenêtres apparaissent sans transition. Prend effet à la prochaine ouverture de session.
+Windows appear without a transition. Takes effect the next time you sign in.
+
+Les grandes batailles chargent beaucoup le PC.
+Large battles put a heavy load on the PC.
+
+Les illustrations du jour disparaissent de la recherche. Vos fichiers et applications restent trouvables.
+The pictures of the day disappear from search. Your files and apps can still be found.
+
+Les pilotes proviennent plus sûrement de Windows Update ou du fabricant de votre matériel.
+Drivers are safer from Windows Update or your hardware manufacturer.
+
+Les programmes qui occupent le plus le processeur et la mémoire en ce moment.
+The programs using the most processor and memory right now.
+
+Les publicités dans les applications restent présentes, mais ne sont plus personnalisées.
+Ads in apps are still there, but no longer personalised.
+
+Les serveurs de Microsoft ne répondent pas. Réessayez plus tard.
+Microsoft's servers are not responding. Try again later.
+
+Les sous-menus s'ouvrent plus facilement au passage de la souris. Prend effet à la prochaine ouverture de session.
+Submenus open more easily as the mouse passes over them. Takes effect the next time you sign in.
+
+Les suggestions du clavier tactile et l'écriture au stylet sont moins personnalisées.
+Touch keyboard suggestions and pen writing are less personalised.
+
+Les suggestions et astuces du menu Démarrer disparaissent.
+Suggestions and tips in the Start menu disappear.
+
+Les tâches en arrière-plan peuvent être ralenties pendant le jeu.
+Background tasks may be slower while you play.
+
+Leurs notifications et leurs mises à jour attendent que vous les ouvriez.
+Their notifications and updates wait until you open them.
+
+Libère l'encodeur vidéo, un peu de GPU et des écritures disque pendant le jeu.
+Frees the video encoder, some GPU and disk writes while you play.
+
+Libérer {0} ?
+Free up {0}?
+
+Libérer de l'espace
+Free up space
+
+Libérez de la place : le nettoyage de l'Accueil peut aider.
+Free up some space: the cleanup on the Home page can help.
+
+Libérez quelques gigaoctets : le nettoyage de l'Accueil peut aider.
+Free up a few gigabytes: the cleanup on the Home page can help.
+
+Limité à {0} %
+Limited to {0}%
+
+Limiter le suivi de vos habitudes
+Limit the tracking of your habits
+
+Limiter les applications en arrière-plan
+Limit background apps
+
+Limiter les publicités de Windows
+Limit Windows ads
+
+Limitez les FPS juste sous la fréquence de l'écran avec G-Sync ou FreeSync pour une image plus régulière.
+Cap your FPS just below the display refresh rate with G-Sync or FreeSync for a steadier picture.
+
+Liste de langues
+Language list
+
+Logiciel de sécurité.
+Security software.
+
+Logiciel installé
+Installed software
+
+Lue grâce à : {0}.
+Read using: {0}.
+
+Manuel
+Manual
+
+Manuelle, entre 3 et 6
+Manual, between 3 and 6
+
+Marques d'impact
+Impact marks
+
+Masqué
+Hidden
+
+Masquée aux sites
+Hidden from websites
+
+Masquées
+Hidden
+
+Masqués
+Hidden
+
+Maximale
+Maximum
+
+Maximum à partir de 20 % d'espace libre, zéro sous 5 %.
+Maximum from 20% free space, zero below 5%.
+
+Maximum à partir de 40 % de RAM disponible au moment de l'analyse.
+Maximum from 40% of RAM available at the time of the analysis.
+
+Maximum jusqu'à 5 programmes activés, zéro à partir de 20.
+Maximum up to 5 programs turned on, zero from 20.
+
+Maximum si le mode d'alimentation autorise 100 % du processeur.
+Maximum if the power mode allows 100% of the processor.
+
+Maximum sous 1 Go de fichiers temporaires supprimables, zéro à 10 Go.
+Maximum below 1 GB of removable temporary files, zero at 10 GB.
+
+Même réglage pour les cœurs les plus rapides de votre processeur hybride.
+Same setting for the fastest cores of your hybrid processor.
+
+Mémoire
+Memory
+
+Mémoire disponible
+Available memory
+
+Mémoire RAM
+RAM
+
+Mémoire vidéo
+Video memory
+
+Mémoire vidéo confortable : les textures élevées ne devraient pas vous limiter.
+Comfortable video memory: high textures should not hold you back.
+
+Mémoire vidéo non communiquée
+Video memory not reported
+
+Menus plus rapides
+Faster menus
+
+Mes Apps
+My Apps
+
+Mesure sur une seconde. Un processus protégé par Windows ne communique pas son usage du processeur.
+Measured over one second. A process protected by Windows does not report its processor usage.
+
+Mesurer à nouveau
+Measure again
+
+Mesures insuffisantes
+Not enough measurements
+
+Met à jour votre navigateur, donc sa sécurité.
+Updates your browser, and therefore its security.
+
+Mettre à jour
+Update
+
+Mettre à jour ({0})
+Update ({0})
+
+Mettre à jour {0} ?
+Update {0}?
+
+Mettre à jour {0} applications ?
+Update {0} apps?
+
+Mettre à jour mes applications
+Update my apps
+
+Microsoft Edge et WebView2 sont utilisés par Windows et de nombreux logiciels.
+Microsoft Edge and WebView2 are used by Windows and by many programs.
+
+min. {0:0} °C, max. {1:0} °C
+min. {0:0} °C, max. {1:0} °C
+
+Mise à jour annulée.
+Update cancelled.
+
+Mise à jour de {0}
+Updating {0}
+
+mise à jour disponible
+update available
+
+Mise à jour non installée
+Update not installed
+
+Mise en veille
+Sleep
+
+Mises à jour
+Updates
+
+Mises à jour de vos applications
+Updates for your apps
+
+mises à jour disponibles
+updates available
+
+Mises à jour gardées pour le partage
+Updates kept for sharing
+
+Mode administrateur
+Administrator mode
+
+Mode avancé
+Advanced mode
+
+Mode avancé / Diagnostic complet
+Advanced mode / Full diagnostics
+
+Mode d'affichage
+Display mode
+
+Mode de gestion de l'alimentation
+Power management mode
+
+Mode de rendu
+Rendering mode
+
+Mode Jeu
+Game Mode
+
+Mode Jeu actif, en attente d'un jeu
+Game Mode on, waiting for a game
+
+Mode Jeu actif, mais incomplet. 
+Game Mode is on, but incomplete. 
+
+Mode Jeu de Windows
+Windows Game Mode
+
+Mode performance à l'ouverture de session
+Performance mode at sign-in
+
+Mode performance au démarrage
+Performance mode at startup
+
+Mode standard
+Standard mode
+
+Modérée
+Moderate
+
+modification active, annulable
+active change, can be undone
+
+Modification de la tâche planifiée
+Changing the scheduled task
+
+modifications actives, annulables
+active changes, can be undone
+
+Modifiée ({0} %)
+Changed ({0}%)
+
+Modifiée ({0})
+Changed ({0})
+
+Modifier NetworkThrottlingIndex et TCP
+Editing NetworkThrottlingIndex and TCP
+
+Moins d'à-coups lorsque d'autres programmes travaillent en même temps. Le gain dépend de la charge en arrière-plan.
+Fewer stutters when other programs are working at the same time. The gain depends on the background load.
+
+Moins d'activité processeur et réseau au repos, meilleure autonomie.
+Less processor and network activity when idle, better battery life.
+
+Moins d'applications ajoutées sans demande, donc moins de mises à jour et de stockage consommés.
+Fewer apps added without asking, so fewer updates and less storage used.
+
+Moins d'éléments à dessiner pendant les échanges de tirs.
+Fewer things to draw during gunfights.
+
+Moins d'interruptions et moins de contenus préparés en arrière-plan. Aucun effet sur les FPS.
+Fewer interruptions and less content prepared in the background. No effect on FPS.
+
+Moins d'interruptions. Aucun effet sur les FPS.
+Fewer interruptions. No effect on FPS.
+
+Moins de 16 Go de RAM : fermez votre navigateur avant de lancer un jeu récent.
+Less than 16 GB of RAM: close your browser before starting a recent game.
+
+Moins de 8 Go de mémoire vidéo : réduisez la qualité des textures si le jeu saccade.
+Less than 8 GB of video memory: lower texture quality if the game stutters.
+
+Moins de charge, et des adversaires plus faciles à voir.
+Less load, and enemies that are easier to see.
+
+Moins de contenus promotionnels et moins de données utilisées pour les choisir. Aucun effet sur les FPS.
+Less promotional content and less data used to choose it. No effect on FPS.
+
+Moins de données envoyées à Microsoft. Le gain de performances est négligeable.
+Less data sent to Microsoft. The performance gain is negligible.
+
+Moins de données gardées sur vos habitudes. Aucun effet sur les FPS.
+Less data kept about your habits. No effect on FPS.
+
+Moins de mémoire utilisée, donc moins d'à-coups.
+Less memory used, so fewer stutters.
+
+Moins de transparence à calculer.
+Less transparency to compute.
+
+Monochrome
+Monochrome
+
+Mouvements de souris plus réguliers
+Steadier mouse movements
+
+Moyenne
+Medium
+
+Moyenne ou élevée
+Medium or high
+
+Multimédia
+Multimedia
+
+Navigateur
+Browser
+
+Navigation
+Navigation
+
+Navigation plus vive dans les menus. C'est un confort, pas un gain de puissance.
+Snappier menus. This is about comfort, not power.
+
+Ne désactivez pas votre antivirus.
+Do not turn off your antivirus.
+
+Ne désactivez pas votre protection : sans elle, le risque dépasse le gain.
+Do not turn off your protection: without it, the risk outweighs the gain.
+
+Ne désactivez que les tâches dont vous connaissez le rôle. Celles des pilotes, antivirus, navigateurs et ventilateurs sont verrouillées.
+Only turn off tasks you know. Those of drivers, antivirus, browsers and fans are locked.
+
+Ne plus analyser votre saisie
+Stop analysing your typing
+
+Ne plus partager les mises à jour avec d'autres PC
+Stop sharing updates with other PCs
+
+Ne plus recevoir de demandes d'avis
+Stop feedback requests
+
+Nécessaire à l'installation et aux mises à jour des applications.
+Needed to install and update apps.
+
+Nettoyage
+Cleanup
+
+Nettoyage de disque
+Disk Cleanup
+
+Nettoyage de fichiers temporaires
+Temporary file cleanup
+
+Nettoyage détaillé
+Detailed cleanup
+
+Nettoyage en cours
+Cleaning up
+
+Nettoyer
+Clean up
+
+Nettoyer {0}
+Clean {0}
+
+Nettoyer la sélection
+Clean selection
+
+Nettoyer le registre
+Cleaning the registry
+
+Nettoyer les fichiers inutiles
+Clean up useless files
+
+Nettoyer les shaders
+Clean shaders
+
+Niveau d'optimisation
+Optimisation level
+
+Nom
+Name
+
+Nom du profil
+Plan name
+
+Non
+No
+
+Non appliqué
+Not applied
+
+Non appliqué : 
+Not applied: 
+
+Non communiqué
+Not reported
+
+Non communiquée
+Not reported
+
+Non détecté
+Not detected
+
+Non détectée
+Not detected
+
+Non inclus, car avancé : {0}. À décider dans le mode avancé.
+Not included, because advanced: {0}. Decide in advanced mode.
+
+Non limité
+Not limited
+
+Non lisible
+Not readable
+
+Non mesurable
+Cannot be measured
+
+Non pris en charge
+Not supported
+
+Non restauré : 
+Not restored: 
+
+Non réversible
+Not reversible
+
+Non vérifiable
+Cannot be checked
+
+Normale
+Normal
+
+Notifications
+Notifications
+
+Notifications dans l'application
+In-app notifications
+
+Notre Discord
+Our Discord
+
+Nouveau score
+New score
+
+Obligatoire pour un réglage avancé. Windows demandera une autorisation administrateur.
+Required for an advanced setting. Windows will ask for administrator approval.
+
+Obligatoires uniquement
+Required only
+
+Occultation ambiante
+Ambient occlusion
+
+Occultation ambiante et réflexions locales
+Ambient occlusion and local reflections
+
+Ombres
+Shadows
+
+Ombres dynamiques
+Dynamic shadows
+
+Ombres et effets volumétriques
+Shadows and volumetric effects
+
+Opération refusée. 
+Operation refused. 
+
+Opération refusée. Emplacement de nettoyage inconnu.
+Operation refused. Unknown cleanup location.
+
+Opération refusée. Tâche planifiée introuvable.
+Operation refused. Scheduled task not found.
+
+OptiLorz : {0} est boosté
+OptiLorz: {0} is boosted
+
+OptiLorz : en attente d'un jeu
+OptiLorz: waiting for a game
+
+OptiLorz a été lancé en administrateur. Ce n'est pas nécessaire : relancez-le normalement pour réduire ses droits.
+OptiLorz was started as administrator. This is not necessary: restart it normally to reduce its rights.
+
+OptiLorz cherche d'abord, puis vous montre chaque catégorie et sa taille. Rien n'est supprimé sans votre accord.
+OptiLorz searches first, then shows you each category and its size. Nothing is deleted without your approval.
+
+OptiLorz doit rester ouvert pour tout remettre en place.
+OptiLorz must stay open to put everything back.
+
+OptiLorz enregistre toujours vos réglages d'origine avant de changer quoi que ce soit. Sans place, il ne peut pas le faire, donc il s'arrête.
+OptiLorz always saves your original settings before changing anything. Without space, it cannot do so, and therefore stops.
+
+OptiLorz envoie une demande de fermeture normale, sans forcer. Enregistrez votre travail dans ce programme avant de continuer.
+OptiLorz sends a normal close request, without forcing it. Save your work in this program before continuing.
+
+OptiLorz est à jour.
+OptiLorz is up to date.
+
+OptiLorz est maintenant sur votre Bureau.
+OptiLorz is now on your desktop.
+
+OptiLorz est sur votre Bureau.
+OptiLorz is on your desktop.
+
+OptiLorz fonctionne sans droits administrateur. Les opérations qui les exigent passent par un processus temporaire, limité à une liste fermée de réglages.
+OptiLorz runs without administrator rights. Operations that need them go through a temporary process, limited to a closed list of settings.
+
+OptiLorz n'a pas le droit d'écrire dans son dossier. Déplacez OptiLorz.exe, par exemple sur le Bureau, puis réessayez.
+OptiLorz is not allowed to write to its folder. Move OptiLorz.exe, for example to the desktop, then try again.
+
+OptiLorz n'a pas pu contacter GitHub, où ses versions sont publiées. Tout le reste fonctionne sans Internet.
+OptiLorz could not contact GitHub, where its versions are published. Everything else works without the Internet.
+
+OptiLorz n'a rien changé sur ce PC. Il n'y a rien à annuler.
+OptiLorz has not changed anything on this PC. There is nothing to undo.
+
+OptiLorz n'applique pas les réglages non recommandés.
+OptiLorz does not apply settings that are not recommended.
+
+OptiLorz ne connaît pas la cause exacte{0} et préfère vous le dire. Le détail est dans son journal.
+OptiLorz does not know the exact cause{0} and prefers to tell you so. The details are in its log.
+
+OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\nRaison
+OptiLorz cannot access its backup folder. Without a backup, it refuses to start.\n\nReason
+
+OptiLorz ne s'ouvrira plus avec Windows.
+OptiLorz will no longer open with Windows.
+
+OptiLorz prépare Windows pour le jeu, puis donne la priorité à vos parties et freine les programmes trop gourmands jusqu'à ce que vous quittiez.
+OptiLorz gets Windows ready for gaming, then gives priority to your games and slows down heavy programs until you quit.
+
+OptiLorz règle Windows pour le jeu, puis attend vos parties en arrière-plan, sans fenêtre ni droits administrateur. Pendant un jeu, il lui donne la priorité et freine les programmes trop gourmands, jusqu'à ce que vous quittiez. Désactiver l'interrupteur remet vos réglages d'avant. Gardez OptiLorz.exe sur ce PC.
+OptiLorz sets up Windows for gaming, then waits for your games in the background, with no window and no administrator rights. During a game, it gives it priority and slows down heavy programs until you quit. Turning the switch off brings your previous settings back. Keep OptiLorz.exe on this PC.
+
+OptiLorz relit toujours ce qu'il vient d'écrire. Ici, la valeur est revenue en arrière : un autre logiciel d'optimisation, un antivirus ou une règle du PC la contrôle.
+OptiLorz always reads back what it has just written. Here, the value went back: another optimisation program, an antivirus or a rule on this PC controls it.
+
+OptiLorz remet les valeurs enregistrées avant ses modifications. Le reste de Windows n'est pas touché.
+OptiLorz restores the values saved before its changes. The rest of Windows is not touched.
+
+OptiLorz s'ouvrira avec Windows.
+OptiLorz will open with Windows.
+
+OptiLorz se lance une seconde fois, avec votre accord, pour les actions protégées. Cette seconde partie s'est arrêtée ou n'a pas répondu, souvent à cause d'un antivirus.
+OptiLorz starts a second time, with your approval, for protected actions. This second part stopped or did not respond, often because of an antivirus.
+
+OptiLorz tourne sans droits administrateur. Windows vous les demandera uniquement pour une opération qui l'exige.
+OptiLorz is running without administrator rights. Windows will only ask for them when an operation needs them.
+
+OPTILORZ ULTRA PERFORMANCE est actif.
+OPTILORZ ULTRA PERFORMANCE is active.
+
+OptiLorz va se fermer, puis se rouvrir à jour.
+OptiLorz will close, then reopen up to date.
+
+OptiLorz-journal-{0:yyyy-MM-dd}
+OptiLorz-log-{0:yyyy-MM-dd}
+
+Optimisation du SSD {0}: en cours dans Windows.
+Optimising SSD {0}: in progress in Windows.
+
+Optimisation terminée en partie
+Optimisation partly completed
+
+Optimisation Windows
+Windows optimisation
+
+Optimisations des jeux en mode fenêtré
+Optimisations for windowed games
+
+Optimisations fenêtrées
+Windowed optimisations
+
+Optimisations recommandées
+Recommended optimisations
+
+Optimiser ({0})
+Optimise ({0})
+
+Optimiser et surveiller votre PC de jeu
+Optimise and monitor your gaming PC
+
+Optimiser le SSD {0}
+Optimise SSD {0}
+
+Optimiser mon PC
+Optimise my PC
+
+Optimiseur tiers : Windows dispose déjà d'un nettoyage, et le nettoyage du registre comporte des risques.
+Third-party optimiser: Windows already has a cleanup tool, and registry cleaning is risky.
+
+Option officielle de Windows 11 qui fait passer les jeux DirectX 10 et 11 fenêtrés au modèle de présentation moderne.
+Official Windows 11 option that moves windowed DirectX 10 and 11 games to the modern presentation model.
+
+Options d'alimentation
+Power options
+
+Ordinateur portable
+Laptop
+
+Oui
+Yes
+
+Outils de Windows
+Windows tools
+
+Ouverture des profils
+Opening the profiles
+
+Ouvrez la protection du système avec le bouton ci-dessous.
+Open system protection with the button below.
+
+Ouvrez les services de Windows avec le bouton ci-dessous.
+Open the Windows services with the button below.
+
+Ouvrir
+Open
+
+Ouvrir la page de téléchargement
+Open the download page
+
+Ouvrir la protection du système
+Open system protection
+
+Ouvrir la sécurité Windows
+Open Windows Security
+
+Ouvrir le diagnostic complet
+Open the full diagnostics
+
+Ouvrir le dossier
+Open the folder
+
+Ouvrir le Nettoyage de disque
+Open Disk Cleanup
+
+Ouvrir le Planificateur
+Open Task Scheduler
+
+Ouvrir les services
+Open services
+
+Ouvrir notre Discord
+Open our Discord
+
+Ouvrir OptiLorz
+Open OptiLorz
+
+Ouvrir Windows Update
+Open Windows Update
+
+Paramètres indiquera que l'option est gérée par une stratégie. Le programme Windows Insider demande les données facultatives : ne l'appliquez pas si vous en faites partie.
+Settings will say that the option is managed by a policy. The Windows Insider Program needs optional data: do not apply this if you are part of it.
+
+Pare-feu
+Firewall
+
+Pare-feu Windows actif sur le réseau en cours
+Windows Firewall on for the current network
+
+Pare-feu Windows inactif sur le réseau en cours
+Windows Firewall off for the current network
+
+Part des réglages utiles à ce PC déjà en place.
+Share of the settings useful to this PC that are already in place.
+
+Part réservée aux tâches de fond
+Share reserved for background tasks
+
+Partage autorisé (mode {0})
+Sharing allowed (mode {0})
+
+Partage entre PC
+Sharing between PCs
+
+Pas encore analysé
+Not analysed yet
+
+Passif
+Passive
+
+PC inactif
+PC idle
+
+Pendant un jeu de la liste
+During a game from the list
+
+Performances
+Performance
+
+performances maximales
+maximum performance
+
+Performances maximales
+Maximum performance
+
+Personnalisation
+Customisation
+
+Peut être fermé une fois le jeu lancé.
+Can be closed once the game has started.
+
+Peut gérer les ventilateurs de votre PC.
+May control your PC's fans.
+
+Peut réduire la latence, et reste nécessaire à la génération d'images DLSS. Le résultat varie selon la carte et le pilote.
+Can reduce latency, and is still needed for DLSS frame generation. The result depends on the card and driver.
+
+Peut-être inutiles
+Maybe useless
+
+Pilote
+Driver
+
+Pilote ou composant matériel.
+Driver or hardware component.
+
+pilote ou outil de fabricant non proposé
+driver or manufacturer tool not offered
+
+pilotes ou outils de fabricants non proposés
+drivers or manufacturer tools not offered
+
+Planification GPU à accélération matérielle
+Hardware-accelerated GPU scheduling
+
+Planification GPU matérielle
+Hardware GPU scheduling
+
+Plein écran
+Fullscreen
+
+point à examiner
+item to review
+
+Point de restauration impossible : ce Windows n'a plus la restauration du système.
+Restore point not possible: this Windows no longer has System Restore.
+
+Point de restauration impossible : il manque de la place sur le disque de Windows.
+Restore point not possible: there is not enough space on the Windows disk.
+
+Point de restauration impossible : la protection du système est désactivée sur ce PC.
+Restore point not possible: system protection is turned off on this PC.
+
+Point de restauration impossible : un service nécessaire de Windows est désactivé.
+Restore point not possible: a required Windows service is turned off.
+
+Point de restauration impossible : une règle de Windows l'interdit.
+Restore point not possible: a Windows rule forbids it.
+
+Point de restauration impossible : Windows en crée déjà un.
+Restore point not possible: Windows is already creating one.
+
+Point de restauration impossible en mode sans échec.
+Restore point not possible in safe mode.
+
+points à examiner
+items to review
+
+Points de restauration Windows
+Windows restore points
+
+Points forts de la recherche
+Search highlights
+
+Post-traitement
+Post-processing
+
+Pour chacun, double-cliquez et choisissez le type de démarrage « Manuel ».
+For each one, double-click it and choose the “Manual” startup type.
+
+Pourquoi ?
+Why?
+
+Pourquoi la température du processeur manque-t-elle ?
+Why is the processor temperature missing?
+
+Pourquoi, et que faire ?
+Why, and what to do?
+
+Préférence énergétique
+Energy preference
+
+Préférence énergétique, cœurs performants
+Energy preference, performance cores
+
+Préférences
+Preferences
+
+Premier seuil
+First threshold
+
+présent
+present
+
+Prêt à examiner votre PC
+Ready to examine your PC
+
+Prêt pour l'anti-triche ?
+Ready for the anti-cheat?
+
+Priorité au premier plan
+Foreground priority
+
+Priorité donnée à vos jeux
+Priority given to your games
+
+priorité Haute
+High priority
+
+Priorité Haute pour le jeu
+High priority for the game
+
+Processeur
+Processor
+
+Processeur : {0:0} °C au plus.
+Processor: {0:0} °C at most.
+
+Processeur générique
+Generic processor
+
+Processeur non identifié
+Unidentified processor
+
+Processeur sur secteur
+Processor when plugged in
+
+Processus
+Processes
+
+Profil 
+Power plan: 
+
+Profil actif
+Active plan
+
+Profil créé par OptiLorz : réactivité maximale sur secteur, autonomie préservée sur batterie.
+Plan created by OptiLorz: maximum responsiveness when plugged in, battery life preserved.
+
+Profil d'alimentation
+Power plan
+
+Profil d'alimentation actif
+Active power plan
+
+profil OptiLorz
+OptiLorz profile
+
+Profil OptiLorz
+OptiLorz plan
+
+Profil OptiLorz actif
+OptiLorz plan active
+
+Profil précédent : {0}
+Previous plan: {0}
+
+Profil supprimé
+Plan deleted
+
+Profil Windows actif : 
+Active Windows plan: 
+
+Profondeur de champ et flou
+Depth of field and blur
+
+Programme (*.exe)|*.exe
+Program (*.exe)|*.exe
+
+Programmes au démarrage
+Startup programs
+
+Programmes gourmands en arrière-plan
+Heavy background programs
+
+programmes gourmands freinés
+heavy programs slowed down
+
+Progression
+Progress
+
+Promesse : accélérer Windows
+Promise: speed up Windows
+
+Promesse : alléger le système
+Promise: a lighter system
+
+Promesse : augmenter les FPS
+Promise: more FPS
+
+Promesse : baisser le ping
+Promise: lower ping
+
+Promesse : éviter les ralentissements
+Promise: avoid slowdowns
+
+Promesse : forcer l'usage de la RAM
+Promise: force RAM to be used
+
+Promesse : libérer le processeur en jeu
+Promise: free up the processor in games
+
+Promesse : réduire l'usage du disque
+Promise: less disk use
+
+Promesse : réduire la latence
+Promise: lower latency
+
+Protection de Windows.
+Windows protection.
+
+Protection du système
+System protection
+
+Protections inactives
+Protections are off
+
+Protections Windows
+Windows protections
+
+Protégé
+Protected
+
+Protège le noyau de Windows
+Protects the Windows kernel
+
+Protégée par OptiLorz
+Protected by OptiLorz
+
+Publicités de Windows réduites
+Fewer Windows ads
+
+Puce TPM 2.0
+TPM 2.0 chip
+
+Puissance du processeur libérée
+Processor power unlocked
+
+Qualité de l'éclairage
+Lighting quality
+
+Qualité de l'environnement
+Environment quality
+
+Qualité de l'herbe
+Grass quality
+
+Qualité des effets
+Effects quality
+
+Qualité des effets et de la destruction
+Effects and destruction quality
+
+Qualité des effets et des ombres
+Effects and shadow quality
+
+Qualité des matériaux, textures et détails
+Material, texture and detail quality
+
+Qualité des ombres
+Shadow quality
+
+Qualité des textures
+Texture quality
+
+Qualité graphique
+Graphics quality
+
+Quelques clés orphelines n'ont aucun effet mesurable, alors qu'une mauvaise suppression peut casser un logiciel ou Windows.
+A few orphaned keys have no measurable effect, while one wrong deletion can break a program or Windows.
+
+Quelques secondes. Rien n'est modifié.
+A few seconds. Nothing is changed.
+
+Raccourci impossible
+Shortcut not created
+
+Raccourci vers Microsoft 365, sans les logiciels Office eux-mêmes.
+Shortcut to Microsoft 365, without the Office programs themselves.
+
+Rapides
+Fast
+
+Rappels de configuration
+Setup reminders
+
+Rapport copié
+Report copied
+
+Rapports d'erreurs de Windows
+Windows error reports
+
+Rapports d'erreurs et journaux
+Error reports and logs
+
+Rapports de plantage communs à tous les comptes du PC.
+Crash reports shared by all accounts on this PC.
+
+Rapports de plantage déjà enregistrés et journaux d'utilisation .NET.
+Crash reports already saved and .NET usage logs.
+
+Réactivez-la dans Sécurité Windows avant toute autre optimisation.
+Turn it back on in Windows Security before any other optimisation.
+
+Réactivité maximale sur les deux types de cœurs. Windows garde la répartition des programmes.
+Maximum responsiveness on both core types. Windows keeps distributing the programs.
+
+Réactivité maximale, sans toucher à la mise en sommeil des cœurs : Windows et AMD dirigent les jeux vers le bloc au grand cache.
+Maximum responsiveness, without touching core parking: Windows and AMD steer games to the block with the large cache.
+
+Recherche annulée.
+Search cancelled.
+
+Recherche de vos jeux
+Looking for your games
+
+Recherche des mises à jour
+Looking for updates
+
+Recherche du jeu
+Searching for the game
+
+Recherche en cours
+Searching
+
+Recherche impossible
+Search failed
+
+Recherche Windows allégée
+Lighter Windows search
+
+Rechercher une application
+Search for an app
+
+Recommandé pour ce PC
+Recommended for this PC
+
+Recommandé. Windows demandera une autorisation administrateur. Vos valeurs initiales sont sauvegardées dans tous les cas.
+Recommended. Windows will ask for administrator approval. Your original values are saved in any case.
+
+recommencez
+start again
+
+Recommencez
+Start again
+
+Recommencez, puis choisissez « Oui ».
+Start again, then choose “Yes”.
+
+Reconnaît vos jeux dès leur lancement, leur donne la priorité, puis remet tout en place à la fermeture.
+Recognises your games as soon as they start, gives them priority, then puts everything back when they close.
+
+Redémarrage en attente
+Restart pending
+
+Redémarrez votre PC : cela suffit souvent.
+Restart your PC: that is often enough.
+
+Redémarrez votre PC normalement.
+Restart your PC normally.
+
+Redémarrez votre PC pour profiter de tout.
+Restart your PC to get the full benefit.
+
+Redémarrez votre PC si l'erreur revient.
+Restart your PC if the error comes back.
+
+Redémarrez votre PC, puis cliquez sur « Réessayer ».
+Restart your PC, then click “Try again”.
+
+Redémarrez votre PC, puis réessayez.
+Restart your PC, then try again.
+
+Réduire
+Minimise
+
+Réduire les animations des fenêtres
+Reduce window animations
+
+Réduit la latence d'affichage des jeux en fenêtré ou plein écran fenêtré.
+Reduces display latency in windowed or borderless games.
+
+Réduit le délai avant l'ouverture des sous-menus classiques, de 400 à 150 millisecondes.
+Reduces the delay before classic submenus open, from 400 to 150 milliseconds.
+
+Réduit le délai entre votre clic et l'image. Sans risque : c'est une option du jeu.
+Reduces the delay between your click and the picture. Safe: it is an option in the game.
+
+Réessayer
+Try again
+
+Réessayez ensuite.
+Then try again.
+
+Réessayez plus tard, ou ouvrez la page dans votre navigateur.
+Try again later, or open the page in your browser.
+
+Réessayez une fois.
+Try once more.
+
+Réessayez. Vos valeurs d'origine restent dans Sécurité & Réglages.
+Try again. Your original values are still in Safety & Settings.
+
+Refaire l'analyse
+Run the analysis again
+
+Refroidissement
+Cooling
+
+Regardez l'historique de votre antivirus : il indique s'il a bloqué OptiLorz.
+Look at your antivirus history: it shows whether it blocked OptiLorz.
+
+Regardez l'historique de votre antivirus pour connaître la raison exacte.
+Look at your antivirus history to find the exact reason.
+
+Regardez l'historique de votre antivirus.
+Look at your antivirus history.
+
+Réglage de confidentialité de Windows 10 qui empêche les applications du Store de travailler lorsqu'elles sont fermées.
+Windows 10 privacy setting that stops Store apps from working when they are closed.
+
+réglage de jeu à activer
+gaming setting to turn on
+
+Réglage du pilote NVIDIA
+NVIDIA driver setting
+
+Réglage du processeur
+Processor setup
+
+Réglage impossible
+Setting failed
+
+Réglage non autorisé en un clic.
+Setting not allowed in one click.
+
+Réglage NVIDIA refusé
+NVIDIA setting refused
+
+réglage sélectionné
+setting selected
+
+Réglage Windows par défaut
+Windows default setting
+
+Réglages
+Settings
+
+Réglages de jeu
+Gaming settings
+
+réglages de jeu à activer
+gaming settings to turn on
+
+Réglages habituels
+Usual settings
+
+Réglages qui demandent de bien comprendre leur impact. Un point de restauration Windows est obligatoire.
+Settings whose impact you need to understand. A Windows restore point is required.
+
+Réglages réversibles à faible risque. Rien n'est appliqué sans votre confirmation.
+Reversible, low-risk settings. Nothing is applied without your confirmation.
+
+réglages sélectionnés
+settings selected
+
+Régler
+Adjust
+
+Réglez Wallpaper Engine sur « Pause » lorsqu'un jeu est en plein écran.
+Set Wallpaper Engine to “Pause” when a game is in fullscreen.
+
+Régulation réseau multimédia
+Multimedia network throttling
+
+Réinstallable depuis le Microsoft Store.
+Can be reinstalled from the Microsoft Store.
+
+Réinstallable depuis le site de l'éditeur.
+Can be reinstalled from the publisher's website.
+
+Relancez OptiLorz.
+Start OptiLorz again.
+
+Remettre comme avant
+Put everything back
+
+Remplace les surfaces translucides de Windows (barre des tâches, menus) par des surfaces opaques.
+Replaces the translucent surfaces of Windows (taskbar, menus) with opaque ones.
+
+Rendu multithread
+Multithreaded rendering
+
+Répartit le travail sur plusieurs cœurs. Coupez-le seulement si le jeu saccade.
+Spreads the work over several cores. Turn it off only if the game stutters.
+
+Réponse illisible du processus administrateur.
+Unreadable answer from the administrator process.
+
+Reprendre
+Resume
+
+Requête vide.
+Empty request.
+
+Requis par les jeux du Microsoft Store et du Game Pass.
+Required by Microsoft Store and Game Pass games.
+
+Résolution 3D
+3D resolution
+
+Restauration des valeurs initiales
+Restoring the original values
+
+Restauration interrompue
+Restore interrupted
+
+Restauré
+Restored
+
+Restaurer
+Restore
+
+Restaurer les réglages de jeu
+Restore gaming settings
+
+Rétablir
+Restore
+
+Rétablir l'alimentation du GPU
+Restore GPU power settings
+
+Rétablir la répartition du processeur prévue par Windows
+Restore the processor scheduling intended by Windows
+
+Retire des réglages sans gain démontré, qui peuvent gêner le son et la vidéo pendant le jeu.
+Removes settings with no proven gain, which can disturb sound and video while you play.
+
+Retirer ce jeu
+Remove this game
+
+Retirer de la liste
+Remove from the list
+
+Retirer l'icône
+Remove the icon
+
+Retour à l'état initial
+Back to the original state
+
+Retour à la valeur NVIDIA
+Back to the NVIDIA default
+
+Retour au mode simple
+Back to simple mode
+
+Retour en arrière non garanti, modification bloquée. {0}
+Going back is not guaranteed, change blocked. {0}
+
+Revenez à l'Accueil et relancez la vérification.
+Go back to the Home page and run the check again.
+
+Revenez ici et cliquez sur « Réessayer ».
+Come back here and click “Try again”.
+
+Revenir au profil précédent
+Go back to the previous plan
+
+Rien à corriger. Analyse de {0:HH:mm}.
+Nothing to fix. Analysed at {0:HH:mm}.
+
+Rien à nettoyer
+Nothing to clean
+
+Rien à restaurer.
+Nothing to restore.
+
+Rien n'a été modifié
+Nothing was changed
+
+Risque faible
+Low risk
+
+Risque modéré
+Moderate risk
+
+Sans effet sur les jeux DirectX 12 ou en plein écran exclusif. Un jeu ancien peut mal la supporter.
+No effect on DirectX 12 or exclusive fullscreen games. An old game may not handle it well.
+
+Sauvegarde automatique effectuée, annulable en 1 clic
+Automatic backup done, undo in 1 click
+
+Sauvegarde automatique, annulable en 1 clic
+Automatic backup, undo in 1 click
+
+Sauvegarde de sécurité
+Safety backup
+
+Sauvegarde du profil absente.
+The plan backup is missing.
+
+Sauvegardes et journaux : 
+Backups and logs: 
+
+Score de configuration
+Setup score
+
+Score de votre PC
+Your PC's score
+
+Score indisponible
+Score unavailable
+
+Second seuil
+Second threshold
+
+Sécurisé
+Safe
+
+Sécurité
+Security
+
+Sécurité & Réglages
+Safety & Settings
+
+Sécurité et confidentialité
+Security and privacy
+
+Sécurité vérifiée : antivirus et pare-feu actifs
+Security checked: antivirus and firewall on
+
+Sert uniquement à envoyer des commentaires à Microsoft.
+Only used to send feedback to Microsoft.
+
+Serveurs officiels uniquement
+Official servers only
+
+Seul le profil créé par OptiLorz sera supprimé. S'il est actif, votre profil précédent reprend sa place. Vous pourrez le recréer à tout moment.
+Only the plan created by OptiLorz will be deleted. If it is active, your previous plan takes over again. You can recreate it at any time.
+
+Seule une réinstallation avec le Windows officiel de Microsoft rétablit cette fonction.
+Only a reinstall with Microsoft's official Windows brings this feature back.
+
+Seules les valeurs HKLM passent par le processus élevé.
+Only HKLM values go through the elevated process.
+
+Seuls ces réglages vont changer. Vous pourrez tout restaurer ensuite.
+Only these settings will change. You can restore everything afterwards.
+
+Seuls des fichiers temporaires et des rapports d'erreurs seront supprimés, définitivement. Vos documents, photos, téléchargements et jeux ne sont pas concernés.
+Only temporary files and error reports will be deleted, permanently. Your documents, photos, downloads and games are not affected.
+
+Shaders déjà préparés par Windows pour vos jeux.
+Shaders already prepared by Windows for your games.
+
+Shaders préparés par le pilote AMD.
+Shaders prepared by the AMD driver.
+
+Shaders préparés par le pilote NVIDIA.
+Shaders prepared by the NVIDIA driver.
+
+Si ce PC appartient à une organisation, demandez à son responsable.
+If this PC belongs to an organisation, ask the person in charge.
+
+Si cela continue, copiez le rapport et envoyez-le sur notre Discord.
+If this continues, copy the report and send it on our Discord.
+
+Si cela continue, redémarrez votre PC.
+If this continues, restart your PC.
+
+Si la fluidité manque, baissez de 10 % en 10 %.
+If the game is not smooth enough, go down 10% at a time.
+
+Si OptiLorz.exe est dans un dossier protégé, déplacez-le, par exemple dans Téléchargements.
+If OptiLorz.exe is in a protected folder, move it, for example to Downloads.
+
+Si vous utilisez déjà Core Temp ou MSI Afterburner, laissez-le ouvert : la température s'affichera ici toute seule.
+If you already use Core Temp or MSI Afterburner, leave it open: the temperature will show up here by itself.
+
+Si Windows demande un mot de passe, ce compte n'est pas administrateur : demandez à la personne qui gère le PC.
+If Windows asks for a password, this account is not an administrator: ask the person who manages the PC.
+
+Signale au SSD l'espace libéré. Ce n'est pas une défragmentation, jamais utilisée sur un SSD.
+Tells the SSD which space is free. This is not defragmentation, which is never used on an SSD.
+
+Sinon, un logiciel d'optimisation l'a sûrement posée : utilisez sa fonction de restauration.
+Otherwise, an optimisation program probably set it: use its restore feature.
+
+Skype a été arrêté par Microsoft en 2025.
+Skype was shut down by Microsoft in 2025.
+
+Sons
+Sounds
+
+Soulage la carte graphique. Le repère sous le ballon reste affiché.
+Eases the load on the graphics card. The marker under the ball is still shown.
+
+Soulage nettement la carte graphique.
+Clearly eases the load on the graphics card.
+
+Souris sans accélération
+Mouse without acceleration
+
+SSD 
+SSD 
+
+SSD {0}: optimisé.
+SSD {0}: optimised.
+
+SSD NVMe
+NVMe SSD
+
+SSGI faible
+SSGI low
+
+Stockage
+Storage
+
+Stratégie documentée par Microsoft : Windows n'envoie que les données de diagnostic obligatoires. Aucun service n'est coupé.
+Policy documented by Microsoft: Windows only sends required diagnostic data. No service is turned off.
+
+Suggestions des Paramètres
+Suggestions in Settings
+
+Suggestions du menu Démarrer
+Start menu suggestions
+
+Suivi de vos habitudes limité
+Less tracking of your habits
+
+Suivi des applications lancées
+Tracking of started apps
+
+Suppression du profil
+Deleting the plan
+
+Supprime l'animation d'agrandissement des fenêtres et celles de la barre des tâches.
+Removes the animation when windows are maximised, and those of the taskbar.
+
+Supprimer
+Delete
+
+Supprimer définitivement {0}
+Permanently delete {0}
+
+Supprimer le fichier d'échange
+Deleting the page file
+
+Supprimer le profil
+Delete the plan
+
+Supprimer le profil OptiLorz
+Delete the OptiLorz plan
+
+sur 100
+out of 100
+
+Sur batterie
+On battery
+
+Sur batterie, le processeur et la carte graphique sont bridés.
+On battery, the processor and graphics card are held back.
+
+Sur événement
+On an event
+
+Sur secteur
+Plugged in
+
+Suspendez les téléchargements pendant une partie.
+Pause downloads while you play.
+
+Suspension sélective USB
+USB selective suspend
+
+Synchronisation
+Sync
+
+Synchronisation verticale
+Vertical sync
+
+Synchronise et met à jour vos fichiers OneDrive.
+Syncs and updates your OneDrive files.
+
+SysMain accélère le lancement des programmes. Vider Prefetch ralentit les démarrages suivants, le temps que Windows le reconstruise.
+SysMain makes programs start faster. Emptying Prefetch slows the next startups until Windows rebuilds it.
+
+Tâche d'OptiLorz.
+OptiLorz task.
+
+Tâche de Windows.
+Windows task.
+
+Tâche planifiée
+Scheduled task
+
+Tâche protégée. 
+Protected task. 
+
+Tâches automatiques ajoutées par vos logiciels. Un point de restauration Windows est obligatoire pour en changer une.
+Automatic tasks added by your software. A Windows restore point is required to change one.
+
+Tâches planifiées
+Scheduled tasks
+
+Taille
+Size
+
+Taille de fichier inattendue : mise à jour refusée.
+Unexpected file size: update refused.
+
+Taille masquée par Windows. Utilisez « Afficher les tailles masquées » pour la lire.
+Size hidden by Windows. Use “Show hidden sizes” to read it.
+
+Technologie ancienne, à conserver uniquement si un logiciel précis la demande.
+Old technology, keep it only if a specific program needs it.
+
+Téléchargement
+Download
+
+Téléchargement annulé.
+Download cancelled.
+
+Téléchargement impossible
+Download failed
+
+Téléchargement vérifié.
+Download verified.
+
+Télécharger et installer
+Download and install
+
+Température
+Temperature
+
+Température non communiquée
+Temperature not reported
+
+Température non communiquée par ce disque
+Temperature not reported by this disk
+
+Températures
+Temperatures
+
+Températures et mesures en direct
+Live temperatures and measurements
+
+Terminé !
+Done!
+
+Terminer
+Finish
+
+Texte (*.txt)|*.txt|Données JSON (*.json)|*.json
+Text (*.txt)|*.txt|JSON data (*.json)|*.json
+
+Textures et modèles
+Textures and meshes
+
+Thème
+Theme
+
+tous les comptes
+all accounts
+
+Tous les points si l'écran principal utilise sa fréquence maximale.
+All the points if the main display uses its maximum refresh rate.
+
+Tous les points si la Game Bar ne filme pas en continu.
+All the points if the Game Bar does not record continuously.
+
+Tous les points si le Mode Jeu est activé.
+All the points if Game Mode is on.
+
+Tous les réglages de jeu pris en charge sont déjà en place.
+All supported gaming settings are already in place.
+
+Tous les réglages sécurisés pris en charge par ce PC sont déjà en place. Il n'y a rien à appliquer.
+All the safe settings supported by this PC are already in place. There is nothing to apply.
+
+Tout est déjà en place. Vous n'avez rien à faire.
+Everything is already in place. There is nothing for you to do.
+
+Tout remettre comme avant
+Put everything back
+
+Tout remettre comme avant ?
+Put everything back as it was?
+
+Tout restaurer
+Restore everything
+
+Tout va bien.
+All good.
+
+Toutes
+All
+
+Toutes vos applications sont à jour
+All your apps are up to date
+
+Transparence
+Transparency
+
+Très faible
+Very low
+
+Très lourd dans ce jeu. Le FXAA suffit le plus souvent.
+Very heavy in this game. FXAA is usually enough.
+
+Très lourde pour le processeur, sans changer ce que vous voyez.
+Very heavy on the processor, without changing what you see.
+
+Trier et filtrer
+Sort and filter
+
+Trier par
+Sort by
+
+TRIM du SSD {0}
+TRIM on SSD {0}
+
+Trois effets de caméra qui gênent la lecture de l'image.
+Three camera effects that make the picture harder to read.
+
+Trop chaude
+Too hot
+
+Type de disque système
+System disk type
+
+type non détecté
+type not detected
+
+Un autre fichier « OptiLorz » se trouve déjà sur le Bureau.
+Another “OptiLorz” file is already on the desktop.
+
+Un autre programme se sert de ce fichier en ce moment, et Windows le garde verrouillé.
+Another program is using this file right now, and Windows keeps it locked.
+
+Un effet lourd et surtout décoratif.
+A heavy and mostly decorative effect.
+
+Un fichier est déjà utilisé
+A file is already in use
+
+un fichier est utilisé par un autre programme.
+a file is in use by another program.
+
+Un gain est possible sur certains PC, mais il se paie par une protection du noyau en moins. Ce choix vous revient, dans Sécurité Windows.
+A gain is possible on some PCs, but the price is one less protection for the kernel. The choice is yours, in Windows Security.
+
+Un Mode Jeu plus complet est disponible : il règle aussi Windows pour vos parties.
+A more complete Game Mode is available: it also sets up Windows for your games.
+
+Un nombre raisonnable.
+A reasonable number.
+
+Un point de restauration Windows de moins de 24 heures existe déjà.
+A Windows restore point less than 24 hours old already exists.
+
+Un réglage a changé entre-temps
+A setting changed in the meantime
+
+Un réglage avancé qui surcharge le processeur.
+An advanced setting that overloads the processor.
+
+Un service au repos ne consomme presque rien. Ces listes cassent souvent l'impression, le Wi-Fi, le Store ou les anti-triches.
+An idle service uses almost nothing. These lists often break printing, Wi-Fi, the Store or anti-cheats.
+
+Un service de Windows nécessaire aux points de restauration a été désactivé, souvent par un logiciel ou un script d'optimisation.
+A Windows service needed for restore points has been turned off, often by an optimisation program or script.
+
+Un SSD obtient tous les points, un disque dur aucun.
+An SSD gets all the points, a hard drive none.
+
+Un téléchargement actif augmente la latence réseau.
+An active download increases network latency.
+
+Un VPN, un pare-feu ou une panne de GitHub peut aussi bloquer l'accès.
+A VPN, a firewall or a GitHub outage can also block access.
+
+Une application du Microsoft Store ne peut pas être rouverte automatiquement.
+A Microsoft Store app cannot be reopened automatically.
+
+Une autre installation est en cours. Attendez sa fin, puis réessayez.
+Another installation is in progress. Wait for it to finish, then try again.
+
+Une erreur imprévue est survenue
+An unexpected error occurred
+
+Une modification est en cours. OptiLorz pourra se fermer dès qu'elle sera terminée.
+A change is in progress. You can close OptiLorz as soon as it is finished.
+
+Une ombre peut trahir un joueur. Baissez plutôt la qualité globale des ombres.
+A shadow can give a player away. Lower global shadow quality instead.
+
+Une protection de Windows est désactivée
+A Windows protection is turned off
+
+Une protection de Windows est désactivée : réactivez-la dans Sécurité Windows.
+A Windows protection is off: turn it back on in Windows Security.
+
+Une protection inactive
+One protection is off
+
+Une protection Windows est inactive
+A Windows protection is off
+
+Une règle de ce PC empêche cette mise à jour.
+A rule on this PC prevents this update.
+
+Une règle de Windows interdit les points de restauration sur ce PC. Elle vient d'une entreprise, d'une école, ou d'un ancien logiciel d'optimisation.
+A Windows rule forbids restore points on this PC. It comes from a company, a school, or an old optimisation program.
+
+Une seule barrette de RAM : deux barrettes identiques doublent la bande passante et aident nettement le processeur en jeu.
+A single RAM module: two identical modules double the bandwidth and clearly help the processor in games.
+
+Une seule tentative par jeu : si un anti-triche refuse, OptiLorz n'insiste pas.
+One attempt per game: if an anti-cheat refuses, OptiLorz does not insist.
+
+Utilisation cible de la mémoire vidéo
+Video memory target
+
+Valeur {0}
+Value {0}
+
+valeur NVIDIA
+NVIDIA default
+
+Valeur NVIDIA
+NVIDIA default
+
+Valeur précédente ({0})
+Previous value ({0})
+
+Valeur refusée pour {0}.
+Value refused for {0}.
+
+Valeur Windows
+Windows value
+
+Valeur Windows (10)
+Windows value (10)
+
+Valeur Windows (20 %)
+Windows value (20%)
+
+Végétation et ombres
+Foliage and shadows
+
+Ventilateur
+Fan
+
+Vérification de vos réglages de jeu
+Checking your gaming settings
+
+Vérification de votre PC
+Checking your PC
+
+Vérification du résultat
+Checking the result
+
+Vérification en cours
+Checking
+
+Vérification impossible. Contrôlez votre connexion, puis réessayez.
+Check failed. Check your connection, then try again.
+
+Vérifications
+Checks
+
+Vérifie les logiciels chargés au démarrage du PC
+Checks the software loaded when the PC starts
+
+Vérifie trois valeurs souvent modifiées par d'autres optimiseurs (Win32PrioritySeparation, SystemResponsiveness, NetworkThrottlingIndex) et remet celles de Windows.
+Checks three values often changed by other optimisers (Win32PrioritySeparation, SystemResponsiveness, NetworkThrottlingIndex) and puts the Windows ones back.
+
+Vérifier à nouveau
+Check again
+
+Vérifier les mises à jour
+Check for updates
+
+Vérifiez qu'un jeu utilise bien la carte graphique principale.
+Check that a game really uses the main graphics card.
+
+Vérifiez que la protection du système est active pour le disque C:.
+Check that system protection is on for the C: drive.
+
+Vérifiez que vous avez téléchargé OptiLorz depuis sa page officielle.
+Check that you downloaded OptiLorz from its official page.
+
+Vérifiez son contenu : il ne pourra plus être récupéré.
+Check what is in it: it cannot be recovered afterwards.
+
+Vérifiez votre connexion.
+Check your connection.
+
+Version d'OptiLorz
+OptiLorz version
+
+Version publiée illisible : {0}.
+Published version unreadable: {0}.
+
+Version, Windows, problème et code. Aucun nom, aucun dossier personnel.
+Version, Windows, problem and code. No name, no personal folder.
+
+Vignette, ombres et distorsion
+Vignette, shadows and distortion
+
+Violet
+Purple
+
+Visée régulière : le même geste donne toujours le même déplacement. Aucun effet sur les FPS.
+Consistent aim: the same movement always gives the same distance. No effect on FPS.
+
+Visible par les sites
+Visible to websites
+
+Voici ce qui va changer sur ce PC.
+Here is what will change on this PC.
+
+Voir ce qui prend de la place
+See what is taking up space
+
+Voir l'historique
+See the history
+
+Voir le diagnostic
+See the diagnostics
+
+Voir le réglage
+See the setting
+
+Voir les conseils
+See the tips
+
+Voir les détails techniques
+See the technical details
+
+Voir les fichiers
+See the files
+
+Voir les réglages conseillés dans ce jeu
+See the recommended settings for this game
+
+Voir les températures en détail
+See temperatures in detail
+
+Voir sur GitHub
+See on GitHub
+
+Volume invalide.
+Invalid volume.
+
+Vos barrettes annoncent {0} MT/s. Le profil XMP ou EXPO se règle dans le BIOS, qu'OptiLorz ne modifie pas.
+Your modules are rated at {0} MT/s. The XMP or EXPO profile is set in the BIOS, which OptiLorz does not change.
+
+Vos documents, photos, vidéos, téléchargements, sauvegardes de jeux et jeux installés. Les fichiers de Windows et le registre ne sont pas nettoyés non plus.
+Your documents, photos, videos, downloads, game saves and installed games. Windows files and the registry are not cleaned either.
+
+Vos jeux
+Your games
+
+Vos jeux ne sont plus boostés. Vos réglages d'avant sont revenus.
+Your games are no longer boosted. Your previous settings are back.
+
+Vos jeux seront boostés automatiquement.
+Your games will be boosted automatically.
+
+Vos modifications
+Your changes
+
+Vos optimisations apparaîtront ici, avec les valeurs d'origine.
+Your optimisations will appear here, with the original values.
+
+Vos réglages de jeu essentiels sont en place
+Your essential gaming settings are in place
+
+Vos valeurs d'origine sont enregistrées dans tous les cas, et annulables en un clic.
+Your original values are saved in any case, and can be brought back in one click.
+
+Votre antivirus ou une règle de Windows a empêché le lancement. OptiLorz n'est pas signé, car un certificat est payant : cela suffit à éveiller les soupçons.
+Your antivirus or a Windows rule prevented it from starting. OptiLorz is not signed, because a certificate costs money: that is enough to raise suspicion.
+
+Votre carte a assez de mémoire : baisser ce réglage ne changerait presque rien.
+Your card has enough memory: lowering this setting would change almost nothing.
+
+Votre carte a moins de 8 Go de mémoire : trop de textures provoquent des saccades.
+Your card has less than 8 GB of memory: too many textures cause stutters.
+
+Votre carte convient, mais évitez le niveau maximal dans les jeux récents.
+Your card is fine, but avoid the maximum level in recent games.
+
+votre compte
+your account
+
+Votre configuration
+Your setup
+
+Votre écran accepte {0} Hz.
+Your display supports {0} Hz.
+
+Votre écran tourne à {0} Hz au lieu de {1} Hz
+Your display runs at {0} Hz instead of {1} Hz
+
+Votre écran tourne à {0} Hz au lieu de {1} Hz : changez-le dans Paramètres, Affichage.
+Your display runs at {0} Hz instead of {1} Hz: change it in Settings, Display.
+
+Votre image est copiée dans le dossier d'OptiLorz, sans modifier l'original.
+Your image is copied to the OptiLorz folder, without changing the original.
+
+Votre PC est en sécurité
+Your PC is safe
+
+Votre PC est optimisé
+Your PC is optimised
+
+Votre PC peut être plus rapide
+Your PC could be faster
+
+Votre pilote graphique date de {0}. Cherchez une version récente sur le site de {1}.
+Your graphics driver dates from {0}. Look for a recent version on the {1} website.
+
+Votre saisie n'est plus analysée
+Your typing is no longer analysed
+
+Votre saisie n'est plus analysée. Aucun effet sur les FPS.
+Your typing is no longer analysed. No effect on FPS.
+
+Vous pouvez continuer avec la sauvegarde d'OptiLorz, qui ne dépend pas de Windows.
+You can continue with the OptiLorz backup, which does not depend on Windows.
+
+Vous pouvez toujours donner votre avis depuis le Hub de commentaires.
+You can still give feedback from the Feedback Hub.
+
+Vue d'ensemble
+Overview
+
+Win32_Processor est indisponible.
+Win32_Processor is unavailable.
+
+Windows 11 gère ce réglage application par application, dans Paramètres, Applications.
+Windows 11 manages this setting app by app, in Settings, Apps.
+
+Windows a accepté la demande, mais le point n'est pas apparu dans sa liste au bout de deux minutes. OptiLorz ne fait pas semblant : sans point vérifié, il s'arrête.
+Windows accepted the request, but the point did not appear in its list after two minutes. OptiLorz does not pretend: without a verified point, it stops.
+
+Windows a affiché « Voulez-vous autoriser cette application à apporter des modifications ? ». La réponse a été « Non », ou la fenêtre a été fermée. Rien n'a été modifié.
+Windows asked “Do you want to allow this app to make changes to your device?”. The answer was “No”, or the window was closed. Nothing was changed.
+
+Windows a bloqué ce fichier
+Windows blocked this file
+
+Windows a bloqué ce fichier.
+Windows blocked this file.
+
+Windows a refusé ce réglage
+Windows refused this setting
+
+Windows a refusé ces réglages. Vos valeurs d'origine sont en place.
+Windows refused these settings. Your original values are in place.
+
+Windows a refusé l'accès
+Windows denied access
+
+Windows a refusé l'accès.
+Windows denied access.
+
+Windows a refusé l'opération
+Windows refused the operation
+
+Windows a refusé la désinstallation
+Windows refused to uninstall it
+
+Windows a refusé le point de restauration sans donner de raison (code {0}).
+Windows refused the restore point without giving a reason (code {0}).
+
+Windows a refusé le raccourci.
+Windows refused the shortcut.
+
+Windows a refusé sans dire pourquoi{0}. OptiLorz a vérifié les causes habituelles : aucune ne correspond.
+Windows refused without saying why{0}. OptiLorz checked the usual causes: none of them match.
+
+Windows attend un redémarrage
+Windows is waiting for a restart
+
+Windows attend un redémarrage pour terminer ses mises à jour.
+Windows is waiting for a restart to finish its updates.
+
+Windows attend votre accord
+Windows is waiting for your approval
+
+Windows choisit déjà l'horloge adaptée. Forcer ces réglages dégrade souvent la régularité des images.
+Windows already picks the right clock. Forcing these settings often makes frame pacing worse.
+
+Windows crée déjà une sauvegarde ou un point de restauration en ce moment.
+Windows is already creating a backup or restore point right now.
+
+Windows crée un point de restauration. Cela peut prendre deux minutes.
+Windows is creating a restore point. This can take two minutes.
+
+Windows demande parfois votre avis pendant que vous utilisez le PC. La fréquence passe à « Jamais ».
+Windows sometimes asks for your opinion while you use the PC. The frequency is set to “Never”.
+
+Windows donne la priorité au jeu au premier plan et reporte l'installation des pilotes et les notifications de redémarrage pendant une partie.
+Windows gives priority to the game in the foreground and postpones driver installs and restart notifications while you play.
+
+Windows est démarré en mode sans échec, qui ne permet pas de créer un point de restauration.
+Windows is running in safe mode, which does not allow restore points to be created.
+
+Windows est sur un disque dur : un SSD réduirait fortement les temps de chargement.
+Windows is on a hard drive: an SSD would greatly reduce loading times.
+
+Windows et les SSD fonctionnent mieux avec au moins 20 % d'espace libre.
+Windows and SSDs work better with at least 20% free space.
+
+Windows indique au SSD les blocs devenus libres, comme il le fait déjà de lui-même chaque semaine. Aucun fichier n'est déplacé ni supprimé, et le disque n'est pas défragmenté. Windows demandera une autorisation administrateur.
+Windows tells the SSD which blocks are free, as it already does by itself every week. No file is moved or deleted, and the disk is not defragmented. Windows will ask for administrator approval.
+
+Windows n'a pas conservé ce réglage.
+Windows did not keep this setting.
+
+Windows n'a pas conservé le profil demandé.
+Windows did not keep the requested plan.
+
+Windows n'a pas donné de raison (code {0}).
+Windows gave no reason (code {0}).
+
+Windows n'a pas gardé le réglage
+Windows did not keep the setting
+
+Windows n'a pas pu créer de point de restauration
+Windows could not create a restore point
+
+Windows n'a pas pu optimiser ce SSD (code {0}).
+Windows could not optimise this SSD (code {0}).
+
+Windows n'a pas pu ouvrir ce dossier
+Windows could not open this folder
+
+Windows n'a pas pu ouvrir cet outil.
+Windows could not open this tool.
+
+Windows n'a pas pu ouvrir cette page.
+Windows could not open this page.
+
+Windows n'enregistre plus les applications que vous lancez, et les sites ne lisent plus votre liste de langues. Ce sont deux options de Paramètres, Confidentialité et sécurité, Général.
+Windows no longer records the apps you start, and websites no longer read your language list. These are two options in Settings, Privacy & security, General.
+
+Windows n'expose pas ce réglage ici : le pilote ne le propose pas, ou Windows utilise déjà sa valeur par défaut.
+Windows does not expose this setting here: the driver does not offer it, or Windows already uses its default value.
+
+Windows ne la donne pas aux applications. Il faudrait installer un pilote au cœur du système : OptiLorz s'y refuse, car ce genre de pilote peut affaiblir la sécurité et gêner les anti-triche.
+Windows does not give it to apps. A driver would have to be installed at the heart of the system: OptiLorz refuses to do so, because this kind of driver can weaken security and disturb anti-cheats.
+
+Windows ne présente plus ses nouveautés après une mise à jour.
+Windows no longer presents its new features after an update.
+
+Windows ou un autre programme a modifié ce réglage depuis la vérification. OptiLorz n'écrit jamais par-dessus une valeur qu'il ne vous a pas montrée.
+Windows or another program changed this setting since the check. OptiLorz never overwrites a value it has not shown you.
+
+Windows peut apprendre de ce que vous tapez ou écrivez au stylet, et en envoyer des extraits à Microsoft. Cette option coupe les deux.
+Windows can learn from what you type or write with a pen, and send samples to Microsoft. This option turns both off.
+
+Windows peut demander votre accord. Comptez deux minutes au plus.
+Windows may ask for your approval. Allow two minutes at most.
+
+Windows peut envoyer des morceaux de mises à jour à d'autres ordinateurs. Cette stratégie documentée par Microsoft limite les téléchargements aux serveurs officiels.
+Windows can send pieces of updates to other computers. This policy, documented by Microsoft, limits downloads to the official servers.
+
+Windows Update continue de fonctionner normalement. Paramètres indiquera que l'option est gérée par une stratégie.
+Windows Update keeps working normally. Settings will say that the option is managed by a policy.

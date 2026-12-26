@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace OptiLorz.App.ViewModels;
 
 /// <summary>Sécurité &amp; Réglages : tout annuler, mettre à jour, régler l'essentiel.</summary>
-public sealed partial class SafetyViewModel(AppServices app, RestoreViewModel restore, SettingsViewModel settings) : PageViewModel(app, "safety", "Sécurité & Réglages", "\uEA18")
+public sealed partial class SafetyViewModel(AppServices app, RestoreViewModel restore, SettingsViewModel settings) : PageViewModel(app, "safety", L.T("Sécurité & Réglages"), "\uEA18")
 {
     public RestoreViewModel Restore { get; } = restore;
     public SettingsViewModel Settings { get; } = settings;

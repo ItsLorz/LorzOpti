@@ -18,20 +18,20 @@
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="430" /><ColumnDefinition Width="24" /><ColumnDefinition Width="*" MaxWidth="430" /></Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="Bénéfice attendu" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Good}" />
+                            <TextBlock Text="{ui:Tr 'Bénéfice attendu'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Good}" />
                             <TextBlock Style="{StaticResource Small}" Text="{Binding Definition.Benefit}" Margin="0,3,0,0" />
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Impact possible" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Warn}" />
+                            <TextBlock Text="{ui:Tr 'Impact possible'}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource Warn}" />
                             <TextBlock Style="{StaticResource Small}" Text="{Binding Definition.Impact}" Margin="0,3,0,0" />
                         </StackPanel>
                     </Grid>
-                    <TextBlock Margin="0,12,0,0" FontSize="12.5" TextWrapping="Wrap" ToolTip="{Binding TechnicalDetails}"><Run Text="État actuel  " Foreground="{StaticResource TextMute}" /><Run Text="{Binding StateText, Mode=OneWay}" /></TextBlock>
+                    <TextBlock Margin="0,12,0,0" FontSize="12.5" TextWrapping="Wrap" ToolTip="{Binding TechnicalDetails}"><Run Text="{ui:Tr 'État actuel  '}" Foreground="{StaticResource TextMute}" /><Run Text="{Binding StateText, Mode=OneWay}" /></TextBlock>
                     <TextBlock Style="{StaticResource Small}" Margin="0,5,0,0" Text="{Binding UnsupportedReason}" Visibility="{Binding UnsupportedReason, Converter={StaticResource Present}}" />
                 </StackPanel>
                 <StackPanel Grid.Column="2" Margin="18,0,0,0">
-                    <Button x:Name="Apply" Style="{StaticResource Compact}" Content="Appliquer" CommandParameter="{Binding}" Command="{Binding DataContext.ApplyOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue={x:Null}}" Visibility="{Binding CanApply, Converter={StaticResource Show}}" />
-                    <Button Style="{StaticResource Compact}" Margin="0,8,0,0" Content="Annuler la modification" CommandParameter="{Binding}" Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanUndo, Converter={StaticResource Show}}" />
+                    <Button x:Name="Apply" Style="{StaticResource Compact}" Content="{ui:Tr 'Appliquer'}" CommandParameter="{Binding}" Command="{Binding DataContext.ApplyOneCommand, RelativeSource={RelativeSource AncestorType=UserControl}, FallbackValue={x:Null}}" Visibility="{Binding CanApply, Converter={StaticResource Show}}" />
+                    <Button Style="{StaticResource Compact}" Margin="0,8,0,0" Content="{ui:Tr 'Annuler la modification'}" CommandParameter="{Binding}" Command="{Binding DataContext.UndoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding CanUndo, Converter={StaticResource Show}}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -51,9 +51,9 @@
                     <TextBlock Style="{StaticResource Small}" Text="{Binding Subtitle}" />
                     <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource TextDim}" Text="{Binding Usage.Advice}" Margin="0,3,0,0" Visibility="{Binding Usage.Advice, Converter={StaticResource Present}}" />
                 </StackPanel>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding CpuText}" /><TextBlock Style="{StaticResource Small}" FontSize="11.5" Text="Processeur" /></StackPanel>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center"><TextBlock Text="{Binding MemoryText}" /><TextBlock Style="{StaticResource Small}" FontSize="11.5" Text="Mémoire" /></StackPanel>
-                <Button Grid.Column="3" Style="{StaticResource Compact}" HorizontalAlignment="Right" Content="Fermer" CommandParameter="{Binding}" Visibility="{Binding Usage.CanRequestClose, Converter={StaticResource Show}}"
+                <StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="{Binding CpuText}" /><TextBlock Style="{StaticResource Small}" FontSize="11.5" Text="{ui:Tr 'Processeur'}" /></StackPanel>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center"><TextBlock Text="{Binding MemoryText}" /><TextBlock Style="{StaticResource Small}" FontSize="11.5" Text="{ui:Tr 'Mémoire'}" /></StackPanel>
+                <Button Grid.Column="3" Style="{StaticResource Compact}" HorizontalAlignment="Right" Content="{ui:Tr 'Fermer'}" CommandParameter="{Binding}" Visibility="{Binding Usage.CanRequestClose, Converter={StaticResource Show}}"
                         Command="{Binding DataContext.CloseProcessCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
             </Grid>
         </Border>

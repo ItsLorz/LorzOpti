@@ -3,13 +3,13 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="clr-namespace:OptiLorz.App.Ui">
     <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="24,48">
-        <Border MaxWidth="700" MinWidth="560" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="22" ui:Motion.Reveal="0">
+        <Border MaxWidth="700" MinWidth="560" Background="#FA14161F" BorderBrush="{StaticResource GlassEdge}" BorderThickness="1" CornerRadius="22" ui:Motion.Pop="True">
             <Border.Effect><DropShadowEffect BlurRadius="60" ShadowDepth="18" Opacity="0.55" Direction="270" /></Border.Effect>
             <Grid Margin="30,28">
                 <!-- 1. Choix -->
                 <DockPanel Width="640" Visibility="{Binding IsChoosing, Converter={StaticResource Show}}">
                     <StackPanel DockPanel.Dock="Top">
-                        <TextBlock Style="{StaticResource H1}" FontSize="24" Text="Détails techniques" />
+                        <TextBlock Style="{StaticResource H1}" FontSize="24" Text="{ui:Tr 'Détails techniques'}" />
                         <TextBlock Style="{StaticResource P}" Text="{Binding Intro}" Margin="0,6,0,16" />
                         <Border Background="{DynamicResource AccentSoft}" CornerRadius="13" Padding="16,12">
                             <DockPanel>
@@ -26,17 +26,17 @@
                         <StackPanel Visibility="{Binding HasChoices, Converter={StaticResource Show}}">
                             <Border Margin="0,12,0,0" Background="{StaticResource Field}" CornerRadius="12" Padding="14,12">
                                 <StackPanel>
-                                    <CheckBox Content="Créer un point de restauration Windows" IsChecked="{Binding RestorePoint.CreateRestorePoint}" Visibility="{Binding RestorePoint.ShowRestorePoint, Converter={StaticResource Show}}" Margin="0,0,0,7" />
+                                    <CheckBox Content="{ui:Tr 'Créer un point de restauration Windows'}" IsChecked="{Binding RestorePoint.CreateRestorePoint}" Visibility="{Binding RestorePoint.ShowRestorePoint, Converter={StaticResource Show}}" Margin="0,0,0,7" />
                                     <TextBlock Style="{StaticResource Small}" Text="{Binding RestorePoint.RestorePointNote}" />
                                 </StackPanel>
                             </Border>
                         </StackPanel>
                         <DockPanel Margin="0,20,0,0">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Content="Fermer" Command="{Binding CloseCommand}" IsCancel="{Binding IsChoosing}" />
+                            <Button Content="{ui:Tr 'Fermer'}" Command="{Binding CloseCommand}" IsCancel="{Binding IsChoosing}" />
                             <Button Content="{Binding StartText}" Command="{Binding StartCommand}" Style="{StaticResource Primary}" Margin="10,0,0,0" MinWidth="150" Visibility="{Binding HasChoices, Converter={StaticResource Show}}" />
                         </StackPanel>
-                        <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-8,0,0,0" Content="Ouvrir le diagnostic complet" Command="{Binding OpenExpertCommand}" />
+                        <Button Style="{StaticResource Link}" HorizontalAlignment="Left" Margin="-8,0,0,0" Content="{ui:Tr 'Ouvrir le diagnostic complet'}" Command="{Binding OpenExpertCommand}" />
                         </DockPanel>
                     </StackPanel>
                     <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="0,12,0,0">
@@ -48,7 +48,7 @@
                                             <StackPanel Margin="4,0,0,0">
                                                 <TextBlock Style="{StaticResource Strong}" Text="{Binding Item.Title}" />
                                                 <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource TextDim}" Text="{Binding Item.Description}" Margin="0,2,0,0" />
-                                                <TextBlock Style="{StaticResource Small}" Margin="0,3,0,0"><Run Text="Impact : " Foreground="{StaticResource Warn}" /><Run Text="{Binding Item.Impact, Mode=OneWay}" /></TextBlock>
+                                                <TextBlock Style="{StaticResource Small}" Margin="0,3,0,0"><Run Text="{ui:Tr 'Impact : '}" Foreground="{StaticResource Warn}" /><Run Text="{Binding Item.Impact, Mode=OneWay}" /></TextBlock>
                                             </StackPanel>
                                         </CheckBox>
                                     </Border>
@@ -66,7 +66,7 @@
                             <Ellipse.CacheMode><BitmapCache RenderAtScale="0.5" /></Ellipse.CacheMode>
                         </Ellipse>
                         <Ellipse Margin="12" Fill="#E6101119" />
-                        <ui:ArcGauge IsRing="True" Value="{Binding Percent}" Stroke="{DynamicResource AccentGradient}" Thickness="10" AutomationProperties.Name="Progression" />
+                        <ui:ArcGauge IsRing="True" Value="{Binding Percent}" Stroke="{DynamicResource AccentGradient}" Thickness="10" AutomationProperties.Name="{ui:Tr 'Progression'}" />
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE945;" FontSize="52" HorizontalAlignment="Center" />
                     </Grid>
                     <TextBlock Style="{StaticResource H1}" FontSize="25" Text="{Binding StepText}" HorizontalAlignment="Center" Margin="0,22,0,0" AutomationProperties.LiveSetting="Polite" />
@@ -94,7 +94,7 @@
                 <!-- 3. Résultat -->
                 <StackPanel HorizontalAlignment="Center" Width="460" Margin="0,18,0,4" Visibility="{Binding IsDone, Converter={StaticResource Show}}">
                     <Grid Width="170" Height="170" Visibility="{Binding HasImproved, Converter={StaticResource Show}}">
-                        <ui:ArcGauge IsRing="True" Value="{Binding Score}" Stroke="{DynamicResource AccentGradient}" Thickness="10" AutomationProperties.Name="Nouveau score" />
+                        <ui:ArcGauge IsRing="True" Value="{Binding Score}" Stroke="{DynamicResource AccentGradient}" Thickness="10" AutomationProperties.Name="{ui:Tr 'Nouveau score'}" />
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <ui:CounterText Value="{Binding Score}" Milliseconds="1400" FontFamily="{StaticResource Display}" FontSize="54" FontWeight="SemiBold" HorizontalAlignment="Center" LineHeight="58" LineStackingStrategy="BlockLineHeight" AutomationProperties.AutomationId="NewScore" />
                             <TextBlock Text="{Binding ScoreText}" FontSize="12.5" Foreground="{StaticResource TextMute}" HorizontalAlignment="Center" />
@@ -131,16 +131,16 @@
                     </ScrollViewer>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding HasImproved, Converter={StaticResource Show}}">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xEA18;" FontSize="14" Foreground="{StaticResource Good}" />
-                        <TextBlock Text="Sauvegarde automatique effectuée, annulable en 1 clic" Margin="9,0,0,0" Foreground="{StaticResource TextDim}" />
+                        <TextBlock Text="{ui:Tr 'Sauvegarde automatique effectuée, annulable en 1 clic'}" Margin="9,0,0,0" Foreground="{StaticResource TextDim}" />
                     </StackPanel>
-                    <Button Content="Comment corriger ?" Command="{Binding ExplainCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding Cause, Converter={StaticResource Present}}" />
-                    <Button Style="{StaticResource Hero}" Content="Terminer" Command="{Binding CloseCommand}" MinWidth="220" HorizontalAlignment="Center" Margin="0,22,0,0" IsCancel="{Binding IsDone}" Visibility="{Binding PointWasRefused, Converter={StaticResource Hide}}" />
+                    <Button Content="{ui:Tr 'Comment corriger ?'}" Command="{Binding ExplainCommand}" HorizontalAlignment="Center" Margin="0,16,0,0" Visibility="{Binding Cause, Converter={StaticResource Present}}" />
+                    <Button Style="{StaticResource Hero}" Content="{ui:Tr 'Terminer'}" Command="{Binding CloseCommand}" MinWidth="220" HorizontalAlignment="Center" Margin="0,22,0,0" IsCancel="{Binding IsDone}" Visibility="{Binding PointWasRefused, Converter={StaticResource Hide}}" />
                     <StackPanel Visibility="{Binding PointWasRefused, Converter={StaticResource Show}}" Margin="0,22,0,0">
-                        <Button Style="{StaticResource Hero}" Content="Réessayer" Command="{Binding StartCommand}" MinWidth="220" HorizontalAlignment="Center" />
-                        <Button Style="{StaticResource Link}" Content="Continuer avec la sauvegarde OptiLorz seule" Command="{Binding ContinueWithoutPointCommand}" Margin="0,10,0,0" />
-                        <Button Style="{StaticResource Link}" Content="Fermer" Command="{Binding CloseCommand}" />
+                        <Button Style="{StaticResource Hero}" Content="{ui:Tr 'Réessayer'}" Command="{Binding StartCommand}" MinWidth="220" HorizontalAlignment="Center" />
+                        <Button Style="{StaticResource Link}" Content="{ui:Tr 'Continuer avec la sauvegarde OptiLorz seule'}" Command="{Binding ContinueWithoutPointCommand}" Margin="0,10,0,0" />
+                        <Button Style="{StaticResource Link}" Content="{ui:Tr 'Fermer'}" Command="{Binding CloseCommand}" />
                     </StackPanel>
-                    <Button Style="{StaticResource Link}" Content="Annuler ces changements" Command="{Binding UndoCommand}" Margin="0,8,0,0" Visibility="{Binding HasImproved, Converter={StaticResource Show}}" />
+                    <Button Style="{StaticResource Link}" Content="{ui:Tr 'Annuler ces changements'}" Command="{Binding UndoCommand}" Margin="0,8,0,0" Visibility="{Binding HasImproved, Converter={StaticResource Show}}" />
                 </StackPanel>
             </Grid>
         </Border>

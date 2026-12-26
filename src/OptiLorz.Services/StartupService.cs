@@ -30,8 +30,8 @@ public sealed class StartupService(IRegistryStore registry, IAppLog log)
     {
         var current = registry.Read(entry.ApprovalTarget);
         var desired = entry.Origin == StartupOrigin.StoreTask ? RegistryValue.DWord(enable ? 2 : 1) : StartupApproval.Build(enable, DateTime.UtcNow);
-        return new("startup:" + entry.Name, $"{(enable ? "Activer" : "Désactiver")} {entry.DisplayName} au démarrage", "Démarrage", RiskLevel.Safe,
-            [new(entry.ApprovalTarget, "Lancement au démarrage", current, desired, entry.IsEnabled ? "Activé" : "Désactivé", enable ? "Activé" : "Désactivé")]);
+        return new("startup:" + entry.Name, L.Tf($"{(enable ? L.T("Activer") : L.T("Désactiver"))} {entry.DisplayName} au démarrage"), L.T("Démarrage"), RiskLevel.Safe,
+            [new(entry.ApprovalTarget, L.T("Lancement au démarrage"), current, desired, entry.IsEnabled ? L.T("Activé") : L.T("Désactivé"), enable ? L.T("Activé") : L.T("Désactivé"))]);
     }
 
     private void Collect(Action read)
@@ -102,8 +102,8 @@ public sealed class StartupService(IRegistryStore registry, IAppLog log)
                 var byPolicy = state is 3 or 4;
                 entries.Add(new()
                 {
-                    Name = $"{family}/{task}", DisplayName = AppsService.SafeDisplayName(package), Publisher = package.PublisherDisplayName, Command = "Application du Microsoft Store",
-                    Origin = StartupOrigin.StoreTask, IsEnabled = state is 2 or 4, IsProtected = byPolicy, ProtectionReason = byPolicy ? "Géré par une stratégie de l'organisation." : null,
+                    Name = $"{family}/{task}", DisplayName = AppsService.SafeDisplayName(package), Publisher = package.PublisherDisplayName, Command = L.T("Application du Microsoft Store"),
+                    Origin = StartupOrigin.StoreTask, IsEnabled = state is 2 or 4, IsProtected = byPolicy, ProtectionReason = byPolicy ? L.T("Géré par une stratégie de l'organisation.") : null,
                     ApprovalTarget = new(RegistryRoot.CurrentUser, $@"{StoreTasks}\{family}\{task}", "State")
                 });
             }

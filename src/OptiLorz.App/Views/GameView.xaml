@@ -8,12 +8,15 @@
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,36,0">
-                        <TextBlock Style="{StaticResource H1}" FontSize="26" TextWrapping="Wrap" Text="Booster automatiquement mes jeux" />
-                        <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="23" Margin="0,8,0,0" Text="OptiLorz prépare Windows pour le jeu, puis donne la priorité à vos parties et freine les programmes trop gourmands jusqu'à ce que vous quittiez." />
-                        <TextBlock x:Name="State" Style="{StaticResource Small}" Margin="0,12,0,0" Text="{Binding StateText}" AutomationProperties.AutomationId="BoosterState" AutomationProperties.LiveSetting="Polite">
-                        </TextBlock>
+                        <TextBlock Style="{StaticResource H1}" FontSize="26" TextWrapping="Wrap" Text="{ui:Tr 'Booster automatiquement mes jeux'}" />
+                        <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="23" Margin="0,8,0,0" Text="{ui:Tr 'OptiLorz prépare Windows pour le jeu, puis donne la priorité à vos parties et freine les programmes trop gourmands jusqu\'à ce que vous quittiez.'}" />
+                        <DockPanel Margin="0,14,0,0">
+                            <ui:LiveDot IsOn="{Binding IsRunning}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Reprendre'}" Command="{Binding ResumeCommand}" Margin="14,0,0,0" Visibility="{Binding CanResume, Converter={StaticResource Show}}" />
+                            <TextBlock Style="{StaticResource Small}" Text="{Binding StateText}" VerticalAlignment="Center" AutomationProperties.AutomationId="BoosterState" AutomationProperties.LiveSetting="Polite" />
+                        </DockPanel>
                     </StackPanel>
-                    <ui:ConfirmSwitch Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding ToggleCommand}" AutomationProperties.Name="Booster automatiquement mes jeux">
+                    <ui:ConfirmSwitch Grid.Column="1" Style="{StaticResource Switch}" IsChecked="{Binding IsOn, Mode=OneWay}" Command="{Binding ToggleCommand}" AutomationProperties.Name="{ui:Tr 'Booster automatiquement mes jeux'}">
                         <ui:ConfirmSwitch.LayoutTransform><ScaleTransform ScaleX="1.75" ScaleY="1.75" /></ui:ConfirmSwitch.LayoutTransform>
                     </ui:ConfirmSwitch>
                 </Grid>
@@ -24,16 +27,16 @@
             </Border>
             <Border Background="{DynamicResource AccentSoft}" CornerRadius="14" Padding="18,11" Margin="0,12,0,0" Visibility="{Binding Booster.IsIncomplete, Converter={StaticResource Show}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Compléter" Command="{Binding Booster.ActivateCommand}" Margin="14,0,0,0" />
-                    <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Text="Un Mode Jeu plus complet est disponible : il règle aussi Windows pour vos parties." />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Compléter'}" Command="{Binding Booster.ActivateCommand}" Margin="14,0,0,0" />
+                    <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Text="{ui:Tr 'Un Mode Jeu plus complet est disponible : il règle aussi Windows pour vos parties.'}" />
                 </DockPanel>
             </Border>
 
             <DockPanel Margin="6,34,6,16">
-                <Button DockPanel.Dock="Right" Content="+ Ajouter un jeu" Command="{Binding Booster.AddGameCommand}" />
+                <Button DockPanel.Dock="Right" Content="{ui:Tr '+ Ajouter un jeu'}" Command="{Binding Booster.AddGameCommand}" />
                 <ui:Spinner DockPanel.Dock="Right" Width="18" Height="18" Margin="0,0,16,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" />
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Vos jeux" />
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="{ui:Tr 'Vos jeux'}" />
                     <TextBlock Style="{StaticResource Small}" Text="{Binding GamesText}" AutomationProperties.AutomationId="Games" />
                 </StackPanel>
             </DockPanel>
@@ -42,9 +45,12 @@
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Style="{StaticResource Card}" Padding="18,15" Margin="0,0,12,12">
-                            <DockPanel>
-                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Field}" Margin="0,0,16,0">
+                        <Grid Margin="0,0,12,12">
+                            <!-- La vignette entière ouvre les conseils ; ses commandes restent au-dessus -->
+                            <Button Style="{StaticResource Tile}" ToolTip="{ui:Tr 'Voir les réglages conseillés dans ce jeu'}" AutomationProperties.Name="{Binding Name, StringFormat={ui:Tr 'Conseils pour {0}'}}" CommandParameter="{Binding}"
+                                    Command="{Binding DataContext.ShowTipsCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" />
+                            <DockPanel Margin="18,15">
+                                <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Field}" Margin="0,0,16,0" IsHitTestVisible="False">
                                     <Grid>
                                         <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{StaticResource TextDim}">
                                             <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding Source, ElementName=Logo, Converter={StaticResource Present}}" Value="Visible"><Setter Property="Opacity" Value="0" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
@@ -52,35 +58,38 @@
                                         <Image x:Name="Logo" Width="30" Height="30" ui:AppIcon.App="{Binding Icon}" />
                                     </Grid>
                                 </Border>
-                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Known.IsOn, FallbackValue=False}" AutomationProperties.Name="{Binding Name}" ToolTip="Décoché, ce jeu n'est pas boosté" Visibility="{Binding Known, Converter={StaticResource Present}}" />
-                                <Button DockPanel.Dock="Right" Style="{StaticResource RoundIcon}" Content="&#xE711;" FontSize="12" ToolTip="Retirer de la liste" AutomationProperties.Name="Retirer ce jeu" CommandParameter="{Binding Added}" Command="{Binding DataContext.Booster.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding Added, Converter={StaticResource Present}}" />
-                                <TextBlock Style="{StaticResource Strong}" VerticalAlignment="Center" Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}" Margin="0,0,12,0" />
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Known.IsOn, FallbackValue=False}" AutomationProperties.Name="{Binding Name}" ToolTip="{ui:Tr 'Décoché, ce jeu n\'est pas boosté'}" Visibility="{Binding Known, Converter={StaticResource Present}}" />
+                                <Button DockPanel.Dock="Right" Style="{StaticResource RoundIcon}" Content="&#xE711;" FontSize="12" ToolTip="{ui:Tr 'Retirer de la liste'}" AutomationProperties.Name="{ui:Tr 'Retirer ce jeu'}" CommandParameter="{Binding Added}" Command="{Binding DataContext.Booster.RemoveGameCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" Visibility="{Binding Added, Converter={StaticResource Present}}" />
+                                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0" IsHitTestVisible="False">
+                                    <TextBlock Style="{StaticResource Strong}" Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Voir les conseils'}" Margin="0,1,0,0" />
+                                </StackPanel>
                             </DockPanel>
-                        </Border>
+                        </Grid>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
 
             <Button Style="{StaticResource Link}" Margin="0,14,0,0" Content="{Binding OthersText}" Command="{Binding ToggleOthersCommand}" />
             <StackPanel Margin="0,10,0,0" Visibility="{Binding ShowOthers, Converter={StaticResource Show}}">
-                <TextBlock Style="{StaticResource Small}" Text="Cliquez sur un jeu pour ne pas le booster." HorizontalAlignment="Center" Margin="0,0,0,14" />
+                <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Cliquez sur un jeu pour ne pas le booster.'}" HorizontalAlignment="Center" Margin="0,0,0,14" />
                 <ItemsControl ItemsSource="{Binding Booster.Known}">
                     <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel HorizontalAlignment="Center" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate><DataTemplate><CheckBox Style="{StaticResource ChipToggle}" Content="{Binding Name}" IsChecked="{Binding IsOn}" /></DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
             <DockPanel Margin="6,30,6,14">
-                <Button DockPanel.Dock="Right" Content="+ Ajouter" ToolTip="Choisir un autre programme" Command="{Binding Booster.AddClosableCommand}" />
+                <Button DockPanel.Dock="Right" Content="{ui:Tr '+ Ajouter'}" ToolTip="{ui:Tr 'Choisir un autre programme'}" Command="{Binding Booster.AddClosableCommand}" />
                 <StackPanel Margin="0,0,20,0">
-                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Applications à fermer pendant vos parties" />
-                    <TextBlock Style="{StaticResource Small}" Text="Facultatif. Elles se ferment au lancement du jeu et se rouvrent après. Évitez celles où un travail reste à enregistrer." />
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="{ui:Tr 'Applications à fermer pendant vos parties'}" />
+                    <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Facultatif. Elles se ferment au lancement du jeu et se rouvrent après. Évitez celles où un travail reste à enregistrer.'}" />
                 </StackPanel>
             </DockPanel>
             <ItemsControl ItemsSource="{Binding Booster.Closable}" Margin="6,0,0,0" AutomationProperties.AutomationId="Closable">
                 <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate><DataTemplate><CheckBox Style="{StaticResource ChipPick}" Content="{Binding Name}" ToolTip="{Binding Path}" IsChecked="{Binding IsOn}" /></DataTemplate></ItemsControl.ItemTemplate>
             </ItemsControl>
-            <Button Style="{StaticResource Link}" Margin="0,16,0,0" Content="Voir les détails techniques" Command="{Binding GoCommand}" CommandParameter="gaming" />
+            <Button Style="{StaticResource Link}" Margin="0,16,0,0" Content="{ui:Tr 'Voir les détails techniques'}" Command="{Binding GoCommand}" CommandParameter="gaming" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -37,28 +37,28 @@ public static class ScoreCalculator
 
         ScoreCriterion[] criteria =
         [
-            Rate("Espace disque système", 15, i.SystemFreePercent, v => Linear(v, 5, 20), v => string.Create(fr, $"{v:0} % libres"),
-                "Maximum à partir de 20 % d'espace libre, zéro sous 5 %."),
-            Rate("Programmes au démarrage", 15, i.StartupEnabled, v => 1 - Linear(v, 5, 20), v => v > 1 ? $"{v} activés" : $"{v} activé",
-                "Maximum jusqu'à 5 programmes activés, zéro à partir de 20."),
-            Rate("Mémoire disponible", 10, i.RamAvailablePercent, v => Linear(v, 10, 40), v => string.Create(fr, $"{v:0} % disponibles"),
-                "Maximum à partir de 40 % de RAM disponible au moment de l'analyse."),
-            Rate("Type de disque système", 10, disk, v => v == DiskKind.Hdd ? 0 : 1,
-                v => v switch { DiskKind.Nvme => "SSD NVMe", DiskKind.Ssd => "SSD", _ => "Disque dur" },
-                "Un SSD obtient tous les points, un disque dur aucun."),
-            Rate("Mode Jeu", 10, i.GameMode, v => v ? 1 : 0, v => v ? "Activé" : "Désactivé",
-                "Tous les points si le Mode Jeu est activé."),
-            Rate("Enregistrement permanent", 10, i.BackgroundRecording, v => v ? 0 : 1, v => v ? "Activé" : "Désactivé",
-                "Tous les points si la Game Bar ne filme pas en continu."),
-            Rate("Processeur sur secteur", 10, i.MaxProcessorStateAc, v => Linear(v, 50, 100), v => v >= 100 ? "Non limité" : $"Limité à {v} %",
-                "Maximum si le mode d'alimentation autorise 100 % du processeur."),
-            Rate("Protections Windows", 10, protections, v => v / 2.0,
-                v => v switch { 2 => "Antivirus et pare-feu actifs", 1 => "Une protection inactive", _ => "Protections inactives" },
-                "La moitié des points pour l'antivirus, l'autre pour le pare-feu."),
-            Rate("Fichiers temporaires", 5, i.TempBytes, v => 1 - Linear(v / Gio, 1, 10), v => string.Create(fr, $"{v / Gio:0.0} Go"),
-                "Maximum sous 1 Go de fichiers temporaires supprimables, zéro à 10 Go."),
-            Rate("Fréquence de l'écran", 5, hz, v => v >= i.MaxHz - 1 ? 1 : 0, v => $"{v} Hz sur {i.MaxHz} Hz",
-                "Tous les points si l'écran principal utilise sa fréquence maximale.")
+            Rate(L.T("Espace disque système"), 15, i.SystemFreePercent, v => Linear(v, 5, 20), v => L.Tf($"{v:0} % libres"),
+                L.T("Maximum à partir de 20 % d'espace libre, zéro sous 5 %.")),
+            Rate(L.T("Programmes au démarrage"), 15, i.StartupEnabled, v => 1 - Linear(v, 5, 20), v => v > 1 ? L.Tf($"{v} activés") : L.Tf($"{v} activé"),
+                L.T("Maximum jusqu'à 5 programmes activés, zéro à partir de 20.")),
+            Rate(L.T("Mémoire disponible"), 10, i.RamAvailablePercent, v => Linear(v, 10, 40), v => L.Tf($"{v:0} % disponibles"),
+                L.T("Maximum à partir de 40 % de RAM disponible au moment de l'analyse.")),
+            Rate(L.T("Type de disque système"), 10, disk, v => v == DiskKind.Hdd ? 0 : 1,
+                v => v switch { DiskKind.Nvme => L.T("SSD NVMe"), DiskKind.Ssd => "SSD", _ => L.T("Disque dur") },
+                L.T("Un SSD obtient tous les points, un disque dur aucun.")),
+            Rate(L.T("Mode Jeu"), 10, i.GameMode, v => v ? 1 : 0, v => v ? L.T("Activé") : L.T("Désactivé"),
+                L.T("Tous les points si le Mode Jeu est activé.")),
+            Rate(L.T("Enregistrement permanent"), 10, i.BackgroundRecording, v => v ? 0 : 1, v => v ? L.T("Activé") : L.T("Désactivé"),
+                L.T("Tous les points si la Game Bar ne filme pas en continu.")),
+            Rate(L.T("Processeur sur secteur"), 10, i.MaxProcessorStateAc, v => Linear(v, 50, 100), v => v >= 100 ? L.T("Non limité") : L.Tf($"Limité à {v} %"),
+                L.T("Maximum si le mode d'alimentation autorise 100 % du processeur.")),
+            Rate(L.T("Protections Windows"), 10, protections, v => v / 2.0,
+                v => v switch { 2 => L.T("Antivirus et pare-feu actifs"), 1 => L.T("Une protection inactive"), _ => L.T("Protections inactives") },
+                L.T("La moitié des points pour l'antivirus, l'autre pour le pare-feu.")),
+            Rate(L.T("Fichiers temporaires"), 5, i.TempBytes, v => 1 - Linear(v / Gio, 1, 10), v => L.Tf($"{v / Gio:0.0} Go"),
+                L.T("Maximum sous 1 Go de fichiers temporaires supprimables, zéro à 10 Go.")),
+            Rate(L.T("Fréquence de l'écran"), 5, hz, v => v >= i.MaxHz - 1 ? 1 : 0, v => L.Tf($"{v} Hz sur {i.MaxHz} Hz"),
+                L.T("Tous les points si l'écran principal utilise sa fréquence maximale."))
         ];
 
         var measurable = criteria.Where(c => c.IsMeasured).Sum(c => c.MaxPoints);
@@ -72,5 +72,5 @@ public static class ScoreCalculator
     private static ScoreCriterion Rate<T>(string name, double max, T? value, Func<T, double> ratio, Func<T, string> text, string rule) where T : struct =>
         value is { } v
             ? new(name, text(v), Math.Round(Math.Clamp(ratio(v), 0, 1) * max, 1), max, rule, true)
-            : new(name, "Non mesurable", 0, max, rule + " Critère exclu du calcul.", false);
+            : new(name, L.T("Non mesurable"), 0, max, rule + L.T(" Critère exclu du calcul."), false);
 }

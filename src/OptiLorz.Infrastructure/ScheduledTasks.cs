@@ -21,7 +21,7 @@ public static class ScheduledTasks
         {
             task.Enabled = enabled;
             return "";
-        }) ?? throw new IOException("Cette tâche planifiée n'existe plus.");
+        }) ?? throw new IOException(L.T("Cette tâche planifiée n'existe plus."));
     }
 
     private static T? With<T>(string path, Func<dynamic, T> use) where T : class

@@ -50,12 +50,12 @@ public sealed partial class OptimizeViewModel : ObservableObject
     public IReadOnlyList<OptimizeChoice> Choices { get; }
     public bool HasChoices => Choices.Count > 0;
     public string Intro => HasChoices
-        ? "Gardez uniquement ce qui vous convient. Chaque valeur d'origine est sauvegardée avant d'être changée."
-        : "Tous les réglages sécurisés pris en charge par ce PC sont déjà en place. Il n'y a rien à appliquer.";
+        ? L.T("Gardez uniquement ce qui vous convient. Chaque valeur d'origine est sauvegardée avant d'être changée.")
+        : L.T("Tous les réglages sécurisés pris en charge par ce PC sont déjà en place. Il n'y a rien à appliquer.");
     /// <summary>Mêmes règles que pour les autres modifications : proposé, coché d'office si Windows le permet.</summary>
     public DialogViewModel RestorePoint { get; }
     public string? AdvancedText => _plan.AdvancedLeftOut.Count == 0 ? null
-        : $"Non inclus, car avancé : {string.Join(", ", _plan.AdvancedLeftOut.Select(n => $"« {n} »"))}. À décider dans le mode avancé.";
+        : L.Tf($"Non inclus, car avancé : {string.Join(", ", _plan.AdvancedLeftOut.Select(n => L.Tf($"« {n} »")))}. À décider dans le mode avancé.");
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsChoosing), nameof(IsRunning), nameof(IsDone))] public partial OptimizePhase Phase { get; set; }
     public bool IsChoosing => Phase == OptimizePhase.Choosing;
@@ -85,7 +85,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
 
     private void Count()
     {
-        StartText = $"Optimiser ({Choices.Count(c => c.IsSelected)})";
+        StartText = L.Tf($"Optimiser ({Choices.Count(c => c.IsSelected)})");
         StartCommand.NotifyCanExecuteChanged();
     }
 
@@ -96,7 +96,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
     {
         var selected = Choices.Where(c => c.IsSelected).Select(c => c.Item).ToList();
         var point = RestorePoint.CreateRestorePoint;
-        var steps = new List<OptimizeStep> { new("Sauvegarde de sécurité") };
+        var steps = new List<OptimizeStep> { new(L.T("Sauvegarde de sécurité")) };
         // Une étape par domaine réellement concerné, dans l'ordre où le service les applique.
         var stepOf = new Dictionary<string, int>();
         foreach (var area in selected.GroupBy(i => i.Area).OrderBy(g => g.Key))
@@ -104,14 +104,14 @@ public sealed partial class OptimizeViewModel : ObservableObject
             foreach (var item in area) stepOf[item.Title] = steps.Count;
             steps.Add(new(area.Key switch
             {
-                OneClickArea.Power => "Réglage du processeur", OneClickArea.Startup => "Allègement du démarrage",
-                OneClickArea.Privacy => "Confidentialité", _ => "Fluidification de Windows"
+                OneClickArea.Power => L.T("Réglage du processeur"), OneClickArea.Startup => L.T("Allègement du démarrage"),
+                OneClickArea.Privacy => L.T("Confidentialité"), _ => L.T("Fluidification de Windows")
             }));
         }
-        steps.Add(new("Vérification du résultat"));
+        steps.Add(new(L.T("Vérification du résultat")));
 
         (_reached, _finished, _result, PointWasRefused, Cause) = (0, false, null, false, null);
-        (Steps, Percent, StepHint) = (steps, 0, point ? "Windows peut demander votre accord. Comptez deux minutes au plus." : null);
+        (Steps, Percent, StepHint) = (steps, 0, point ? L.T("Windows peut demander votre accord. Comptez deux minutes au plus.") : null);
         Phase = OptimizePhase.Running;
 
         var progress = new Progress<(double Percent, string Step)>(p =>
@@ -121,7 +121,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
         catch (Exception e)
         {
             _app.Log.Error("Optimisation en un clic interrompue", e);
-            var cause = ProblemGuide.Fail("L'optimisation s'est arrêtée", e);
+            var cause = ProblemGuide.Fail(L.T("L'optimisation s'est arrêtée"), e);
             _result = new(false, cause.Message, 0, [], _plan.ScoreBefore, null) { Cause = cause };
         }
         _finished = true;
@@ -144,7 +144,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
             (steps[i].IsActive, steps[i].IsDone) = (false, true);
             Percent = 100.0 * (i + 1) / steps.Count;
         }
-        StepText = "Terminé !";
+        StepText = L.T("Terminé !");
         await Task.Delay(Motion.IsActive ? 700 : 0);
     }
 
@@ -156,32 +156,32 @@ public sealed partial class OptimizeViewModel : ObservableObject
         if (!HasImproved)
         {
             PointWasRefused = point && r.Failures.Count == 0 && !_app.Settings.HasRecentRestorePoint;
-            Headline = "Rien n'a été modifié";
+            Headline = L.T("Rien n'a été modifié");
             Cause = r.Cause is { Problem: not ProblemKind.None } ? r.Cause : null;
-            Detail = PointWasRefused ? (ProblemGuide.Explain(Cause?.Problem ?? ProblemKind.None, Cause?.Code)?.Why ?? r.Message) + " OptiLorz garde de toute façon vos réglages d'origine : vous pouvez continuer."
-                : r.Failures.Count == 0 ? r.Message : "Windows a refusé ces réglages. Vos valeurs d'origine sont en place.";
+            Detail = PointWasRefused ? (ProblemGuide.Explain(Cause?.Problem ?? ProblemKind.None, Cause?.Code)?.Why ?? r.Message) + L.T(" OptiLorz garde de toute façon vos réglages d'origine : vous pouvez continuer.")
+                : r.Failures.Count == 0 ? r.Message : L.T("Windows a refusé ces réglages. Vos valeurs d'origine sont en place.");
             return;
         }
         // Un refus commence toujours par le nom du réglage concerné.
         var applied = selected.Where(i => !r.Failures.Any(f => f.StartsWith(i.Title + " :", StringComparison.Ordinal))).ToList();
-        var improvements = applied.Select(i => i.Id == OneClickService.StartupItem ? $"Démarrage allégé : {OneClickService.Names(_plan.Startup)}" : Plain.Improvement(i.Id, i.Title)).ToList();
+        var improvements = applied.Select(i => i.Id == OneClickService.StartupItem ? L.Tf($"Démarrage allégé : {OneClickService.Names(_plan.Startup)}") : Plain.Improvement(i.Id, i.Title)).ToList();
         if (r.After is { } analysis)
         {
-            if (OneClickService.IsProtected(analysis)) improvements.Insert(0, "Sécurité vérifiée : antivirus et pare-feu actifs");
+            if (OneClickService.IsProtected(analysis)) improvements.Insert(0, L.T("Sécurité vérifiée : antivirus et pare-feu actifs"));
             Tips = OneClickService.LeftToUser(analysis);
         }
         Improvements = improvements;
-        Headline = r.Success ? "Votre PC est optimisé" : "Optimisation terminée en partie";
+        Headline = r.Success ? L.T("Votre PC est optimisé") : L.T("Optimisation terminée en partie");
         Detail = applied.Select(i => OptimizationCatalog.Find(i.Id)?.Restart ?? RestartNeed.None).DefaultIfEmpty().Max() switch
         {
-            RestartNeed.Reboot => "Redémarrez votre PC pour profiter de tout.",
-            RestartNeed.SignOut => "Certains effets apparaîtront au prochain démarrage du PC.",
-            _ => "C'est actif dès maintenant."
+            RestartNeed.Reboot => L.T("Redémarrez votre PC pour profiter de tout."),
+            RestartNeed.SignOut => L.T("Certains effets apparaîtront au prochain démarrage du PC."),
+            _ => L.T("C'est actif dès maintenant.")
         };
         // Le score affiché est toujours celui d'une nouvelle analyse, jamais une estimation.
         var after = r.After?.Score.Score;
         Score = after ?? double.NaN;
-        ScoreText = after is null ? "Score indisponible" : r.ScoreBefore is { } before && before != after ? $"{before} avant" : "sur 100";
+        ScoreText = after is null ? L.T("Score indisponible") : r.ScoreBefore is { } before && before != after ? L.Tf($"{before} avant") : L.T("sur 100");
         if (!r.Success) return;
         IsCelebrating = true;
         Sounds.Success();
@@ -213,7 +213,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
     {
         var records = _app.Journal.Active.Where(r => !_before.Contains(r.Id)).ToList();
         Close();
-        await _app.Shell.RestoreAsync(records, "Annuler ces changements ?");
+        await _app.Shell.RestoreAsync(records, L.T("Annuler ces changements ?"));
     }
 
     [RelayCommand]

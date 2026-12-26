@@ -30,10 +30,10 @@
     <ScrollViewer Style="{StaticResource Page}">
         <StackPanel MaxWidth="1380" Margin="32,8,18,32">
             <DockPanel Margin="0,0,12,20">
-                <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Actualiser" Command="{Binding RefreshCommand}" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="{ui:Tr 'Actualiser'}" Command="{Binding RefreshCommand}" />
                 <ui:Spinner DockPanel.Dock="Right" Margin="0,0,14,0" Visibility="{Binding IsBusy, Converter={StaticResource Show}}" />
                 <StackPanel>
-                    <TextBlock Style="{StaticResource H1}" Text="Diagnostic PC" />
+                    <TextBlock Style="{StaticResource H1}" Text="{ui:Tr 'Diagnostic PC'}" />
                     <TextBlock Style="{StaticResource P}" Text="{Binding Machine}" />
                 </StackPanel>
             </DockPanel>
@@ -50,17 +50,17 @@
                 <StackPanel>
                     <Border Style="{StaticResource Card}" Margin="0,0,12,12">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource H2}" Text="Stockage" Margin="0,0,0,6" />
+                            <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Stockage'}" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding Volumes}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Margin="0,8">
                                             <DockPanel>
-                                                <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource TextDim}"><Run Text="{Binding UsedBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text=" utilisés sur " /><Run Text="{Binding TotalBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /></TextBlock>
+                                                <TextBlock DockPanel.Dock="Right" Foreground="{StaticResource TextDim}"><Run Text="{Binding UsedBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text="{ui:Tr ' utilisés sur '}" /><Run Text="{Binding TotalBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /></TextBlock>
                                                 <TextBlock Style="{StaticResource Strong}"><Run Text="{Binding Letter, Mode=OneWay}" /><Run Text="  " /><Run Text="{Binding Label, Mode=OneWay}" Foreground="{StaticResource TextDim}" FontWeight="Normal" /></TextBlock>
                                             </DockPanel>
                                             <ProgressBar Margin="0,8,0,6" Value="{Binding UsedPercent, Mode=OneWay}" />
-                                            <TextBlock Style="{StaticResource Small}"><Run Text="{Binding FreeBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text=" disponibles" /></TextBlock>
+                                            <TextBlock Style="{StaticResource Small}"><Run Text="{Binding FreeBytes, Mode=OneWay, Converter={StaticResource Bytes}}" /><Run Text="{ui:Tr ' disponibles'}" /></TextBlock>
                                         </StackPanel>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
@@ -70,7 +70,7 @@
                     </Border>
                     <Border Style="{StaticResource Card}" Margin="0,0,12,12">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource H2}" Text="Affichage" Margin="0,0,0,6" />
+                            <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Affichage'}" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding Displays}" ItemTemplate="{StaticResource Row}" />
                         </StackPanel>
                     </Border>
@@ -78,8 +78,8 @@
                 <StackPanel Grid.Column="1">
                     <Border Style="{StaticResource Card}" Margin="0,0,12,12">
                         <StackPanel>
-                            <TextBlock Style="{StaticResource H2}" Text="Sécurité" />
-                            <TextBlock Style="{StaticResource Small}" Text="Lecture seule : OptiLorz ne modifie aucune protection." Margin="0,3,0,6" />
+                            <TextBlock Style="{StaticResource H2}" Text="{ui:Tr 'Sécurité'}" />
+                            <TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Lecture seule : OptiLorz ne modifie aucune protection.'}" Margin="0,3,0,6" />
                             <ItemsControl ItemsSource="{Binding Security}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
@@ -103,7 +103,7 @@
                         <StackPanel>
                             <TextBlock Style="{StaticResource H2}" Text="Windows" Margin="0,0,0,6" />
                             <ItemsControl ItemsSource="{Binding Windows}" ItemTemplate="{StaticResource Row}" />
-                            <Button Style="{StaticResource Compact}" HorizontalAlignment="Left" Margin="0,10,0,0" Content="Ouvrir Windows Update" Command="{Binding OpenCommand}" CommandParameter="ms-settings:windowsupdate" />
+                            <Button Style="{StaticResource Compact}" HorizontalAlignment="Left" Margin="0,10,0,0" Content="{ui:Tr 'Ouvrir Windows Update'}" Command="{Binding OpenCommand}" CommandParameter="ms-settings:windowsupdate" />
                         </StackPanel>
                     </Border>
                 </StackPanel>

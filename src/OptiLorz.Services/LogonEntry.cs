@@ -26,10 +26,10 @@ public sealed class LogonEntry(IRegistryStore registry, JournalService journal, 
         var command = CommandFor(exe);
         var current = registry.Read(_run);
         var approval = registry.Read(_approval);
-        if (current != command) writes.Add(new(_run, "Lancement à l'ouverture de session", current, command, current is null ? "Désactivé" : "Activé", "Activé"));
-        if (!StartupApproval.IsEnabled(approval)) writes.Add(new(_approval, "Autorisation au démarrage", approval, StartupApproval.Build(true, DateTime.UtcNow), "Désactivée", "Activée"));
+        if (current != command) writes.Add(new(_run, L.T("Lancement à l'ouverture de session"), current, command, current is null ? L.T("Désactivé") : L.T("Activé"), L.T("Activé")));
+        if (!StartupApproval.IsEnabled(approval)) writes.Add(new(_approval, L.T("Autorisation au démarrage"), approval, StartupApproval.Build(true, DateTime.UtcNow), L.T("Désactivée"), L.T("Activée")));
         return writes.Count == 0
-            ? Task.FromResult(OperationResult.Ok($"{title} : déjà activé."))
+            ? Task.FromResult(OperationResult.Ok(L.Tf($"{title} : déjà activé.")))
             : coordinator.ApplyAsync([new(sourceId, title, group, RiskLevel.Safe, writes)], createRestorePoint: false);
     }
 
@@ -45,9 +45,9 @@ public sealed class LogonEntry(IRegistryStore registry, JournalService journal, 
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException)
         {
             log.Error("Désactivation au démarrage impossible", e);
-            return ProblemGuide.Fail("Windows a refusé ce réglage", e);
+            return ProblemGuide.Fail(L.T("Windows a refusé ce réglage"), e);
         }
-        return OperationResult.Ok($"{title} : désactivé.");
+        return OperationResult.Ok(L.Tf($"{title} : désactivé."));
     }
 
     /// <summary>Si OptiLorz.exe a été déplacé, l'inscription suit son nouvel emplacement.</summary>
