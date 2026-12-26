@@ -101,6 +101,10 @@ public sealed class AppSettings
     public List<string> BoosterExcluded { get; set; } = [];
     public bool BoosterRaisePriority { get; set; } = true;
     public bool BoosterSwitchPower { get; set; } = true;
+    /// <summary>Freine les programmes gourmands pendant une partie.</summary>
+    public bool BoosterCalmBackground { get; set; } = true;
+    /// <summary>Programmes à fermer pendant une partie, choisis par l'utilisateur. Vide au départ.</summary>
+    public List<string> BoosterCloseApps { get; set; } = [];
     public Guid? OptiLorzSchemeId { get; set; }
     public DateTimeOffset? LastRestorePoint { get; set; }
 }

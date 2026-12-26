@@ -33,8 +33,9 @@ public sealed class AppServices : IDisposable
         Analysis = new(Diagnostics, Optimizations, Startup, Cleanup, Log);
         AutoStart = new(Registry, Log);
         Updates = new(Paths, Log);
-        OneClick = new(Analysis.RunAsync, Optimizations, Coordinator, Power, () => CpuDetector.Current, Log);
+        OneClick = new(Analysis.RunAsync, Optimizations, Coordinator, Power, () => CpuDetector.Current, Log, e => Startup.PlanToggle(e, enable: false));
         Booster = new(GameBoosterHost.CreateEntry(Registry, Journal, Coordinator, Log), Log);
+        GameMode = new(Optimizations.EvaluateAsync, Optimizations, Coordinator, Journal, Power, Booster, Log);
         Shell = new(this);
     }
 
@@ -58,6 +59,7 @@ public sealed class AppServices : IDisposable
     public UpdateService Updates { get; }
     public OneClickService OneClick { get; }
     public GameBoosterHost Booster { get; }
+    public GameModeService GameMode { get; }
     public Shell Shell { get; }
 
     /// <summary>Faux lorsque la fenêtre est réduite : les mesures en direct se mettent alors en pause.</summary>
@@ -242,7 +244,12 @@ public sealed partial class Shell(AppServices app) : ObservableObject
                 : r.Registry.Select(i => new DialogLine($"{r.Title} : {Labels.LowerFirst(i.Label)}", app.Coordinator.DescribeCurrent(i), i.Before?.ToString() ?? "absente", i.Target.Display))).ToList()
         });
         if (!confirmed) return;
-        Notify(await TrackAsync("Restauration des valeurs initiales", () => app.Coordinator.RestoreAsync(records)));
+        Notify(await TrackAsync("Restauration des valeurs initiales", async () =>
+        {
+            // Le Mode Jeu s'arrête d'abord : il remet lui-même ce qu'il a changé pour une partie en cours.
+            if (records.Any(r => r.SourceId == GameBoosterHost.SourceId)) await GameBoosterHost.StopAsync();
+            return await app.Coordinator.RestoreAsync(records);
+        }));
         NotifySystemChanged();
     }
 

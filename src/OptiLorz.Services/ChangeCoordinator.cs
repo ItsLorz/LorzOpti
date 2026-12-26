@@ -13,6 +13,8 @@ public sealed class ChangeCoordinator(IRegistryStore registry, IElevationBroker 
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 
+    public bool HasRecentRestorePoint => settings.HasRecentRestorePoint;
+
     public static bool RequiresRestorePoint(IEnumerable<PlannedChange> plans) => plans.Any(p => p.Risk == RiskLevel.Advanced);
 
     public async Task<OperationResult> ApplyAsync(IReadOnlyList<PlannedChange> plans, bool createRestorePoint)

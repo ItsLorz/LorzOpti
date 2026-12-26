@@ -425,6 +425,175 @@ public sealed class OneClickTests : TempFolderTest
         Assert.Equal(1, result.Applied);
         Assert.Single(result.Failures);
     }
+
+    private static StartupEntry Entry(string name, string command, RegistryRoot root = RegistryRoot.CurrentUser, bool enabled = true) => new()
+    {
+        Name = name, DisplayName = name, Command = command, IsEnabled = enabled, ApprovalTarget = new(root, StartupApproval.Run, name)
+    };
+
+    private async Task<(OneClickService Service, OneClickPlan Plan)> WithStartup(params StartupEntry[] entries)
+    {
+        var journal = new JournalService(Paths, Log);
+        var service = new OneClickService(_ => Task.FromResult(_analysis), new(new DiagnosticsService(Log), _registry, Log), new(_registry, _broker, journal, new(Paths, Log), Log), _power,
+            () => new(CpuFamily.IntelHybrid, true), Log, e => new StartupService(_registry, Log).PlanToggle(e, false));
+        return (service, await service.PrepareAsync(_analysis with { Startup = entries }));
+    }
+
+    [Fact]
+    public async Task Launchers_stop_starting_with_windows_and_the_rest_is_left_alone()
+    {
+        var (service, plan) = await WithStartup(Entry("Steam", @"""C:\Steam\steam.exe"" -silent"), Entry("Discord", @"C:\Discord\Update.exe --processStart Discord.exe"), Entry("Epic", @"C:\Epic\EpicGamesLauncher.exe", enabled: false));
+        Assert.Equal("Steam", Assert.Single(plan.Startup).Name);
+        // Les étapes suivent toujours le même ordre : processeur, démarrage, confidentialité, Windows.
+        Assert.Equal(plan.Items.Select(i => i.Area).Order(), plan.Items.Select(i => i.Area));
+        Assert.True((await service.ApplyAsync(plan, [OneClickService.StartupItem], false, Silent)).Success);
+        var (target, value) = Assert.Single(_registry.Values);
+        Assert.Equal(("Steam", false), (target.Name, StartupApproval.IsEnabled(value)));
+    }
+
+    [Fact]
+    public async Task A_shared_startup_program_and_the_restore_point_use_one_authorization()
+    {
+        var (service, plan) = await WithStartup(Entry("Steam", @"C:\Steam\steam.exe", RegistryRoot.LocalMachine), Entry("Epic", @"C:\Epic\EpicGamesLauncher.exe"));
+        // L'accès au registre de la machine exige une vraie entrée de démarrage : ici elle n'existe pas, donc seule celle-ci est refusée.
+        var result = await service.ApplyAsync(plan, [OneClickService.StartupItem, "game-mode"], true, Silent);
+        Assert.Equal(1, _broker.Requests.Count(r => r.CreateRestorePoint));
+        Assert.True(result.Applied >= 1, result.Message);
+
+        _broker.Accept = false;
+        File.Delete(Paths.SettingsFile);
+        _registry.Values.Clear();
+        (service, plan) = await WithStartup(Entry("Steam", @"C:\Steam\steam.exe", RegistryRoot.LocalMachine));
+        Assert.Equal(0, (await service.ApplyAsync(plan, plan.Items.Select(i => i.Id).ToList(), true, Silent)).Applied);
+        Assert.Empty(_registry.Values);
+    }
+
+    [Fact]
+    public void Protections_are_only_confirmed_when_windows_says_so()
+    {
+        AnalysisResult With(bool? antivirus, bool? firewall) => _analysis with { System = _analysis.System with { Security = [new("antivirus", "", antivirus, ""), new("firewall", "", firewall, "")] } };
+        Assert.True(OneClickService.IsProtected(With(true, true)));
+        Assert.False(OneClickService.IsProtected(With(true, null)));
+        Assert.False(OneClickService.IsProtected(_analysis));
+        Assert.Single(OneClickService.LeftToUser(With(true, false)));
+        Assert.Empty(OneClickService.LeftToUser(With(true, true)));
+    }
+}
+
+public sealed class BackgroundPolicyTests
+{
+    [Theory]
+    [InlineData(@"C:\Apps\Encodeur\encodeur.exe", true)]
+    [InlineData(@"C:\Program Files\Google\Chrome\Application\chrome.exe", true)]
+    [InlineData(@"C:\Windows\System32\svchost.exe", false)]
+    [InlineData(@"C:\Users\a\AppData\Local\Discord\app-1.0.9\Discord.exe", false)]
+    [InlineData(@"C:\Program Files\obs-studio\bin\64bit\obs64.exe", false)]
+    [InlineData(@"C:\Program Files\Riot Vanguard\vgtray.exe", false)]
+    [InlineData(@"C:\Program Files\FACEIT AC\faceitclient.exe", false)]
+    [InlineData(@"C:\Program Files (x86)\Steam\steam.exe", false)]
+    [InlineData(@"C:\Program Files\Malwarebytes\mbam.exe", false)]
+    [InlineData(@"C:\Jeux\CS2\bin\outil.exe", false)]
+    [InlineData("", false)]
+    public void Only_ordinary_programs_are_slowed_down(string path, bool expected) => Assert.Equal(expected, BackgroundPolicy.CanCalm(path, [@"C:\Jeux\CS2\cs2.exe"]));
+
+    [Theory]
+    [InlineData(@"C:\Apps\Spotify\Spotify.exe", true)]
+    [InlineData(@"C:\Users\a\AppData\Local\Discord\app-1.0.9\Discord.exe", true)]
+    [InlineData(@"C:\Windows\explorer.exe", false)]
+    [InlineData(@"C:\Program Files (x86)\Steam\steam.exe", false)]
+    [InlineData(@"C:\Jeux\cs2.exe", false)]
+    [InlineData(@"C:\Program Files\EasyAntiCheat\EasyAntiCheat.exe", false)]
+    [InlineData(@"C:\Outils\OptiLorz.exe", false)]
+    [InlineData(@"C:\Outils\script.bat", false)]
+    public void Essential_programs_cannot_be_closed(string path, bool expected) => Assert.Equal(expected, BackgroundPolicy.RefuseCloseReason(path) is null);
+
+    [Fact]
+    public void An_updated_program_is_still_recognized()
+    {
+        Assert.True(BackgroundPolicy.SameProgram(@"C:\Discord\app-1.0.9035\Discord.exe", @"C:\Discord\app-1.0.9040\Discord.exe"));
+        Assert.False(BackgroundPolicy.SameProgram(@"C:\A\launcher.exe", @"C:\B\launcher.exe"));
+    }
+
+    [Theory]
+    [InlineData("Steam", @"""C:\Program Files (x86)\Steam\steam.exe"" -silent", true)]
+    [InlineData("Lunar Client", @"""C:\Users\a\Lunar Client\Lunar Client.exe"" --hidden", true)]
+    [InlineData("MicrosoftEdgeAutoLaunch_9F", @"""C:\Edge\msedge.exe"" --no-startup-window", true)]
+    [InlineData("Discord", @"C:\Discord\Update.exe --processStart Discord.exe", false)]
+    [InlineData("LGHUB", @"C:\Program Files\LGHUB\system_tray\lghub_system_tray.exe", false)]
+    [InlineData("Medal", @"C:\Medal\Medal.exe", false)]
+    [InlineData("FACEIT", @"C:\FACEIT\FACEIT-launcher.exe", false)]
+    [InlineData("SecurityHealth", @"C:\Windows\System32\SecurityHealthSystray.exe", false)]
+    [InlineData("OneDrive", @"C:\OneDrive\OneDrive.exe /background", false)]
+    [InlineData("OptiLorz Game Booster", @"""C:\OptiLorz.exe"" --game-booster", false)]
+    public void Only_launchers_and_preloaded_apps_leave_the_startup(string name, string command, bool expected) => Assert.Equal(expected, AppPolicy.CanSkipAtStartup(name, command));
+}
+
+public sealed class GameModeTests : TempFolderTest
+{
+    private readonly MemoryRegistry _registry = new();
+    private readonly JournalService _journal;
+    private readonly ChangeCoordinator _coordinator;
+    private readonly OptimizationService _optimizations;
+    private readonly FakePower _power = new();
+    private readonly FakeBooster _booster = new();
+    private readonly GameModeService _mode;
+
+    private sealed class FakePower : IGameModePower
+    {
+        public bool Exists { get; set; }
+        public Task<bool> ExistsAsync() => Task.FromResult(Exists);
+        public Task<OperationResult> CreateAsync(string group) { Exists = true; return Task.FromResult(OperationResult.Ok()); }
+    }
+
+    private sealed class FakeBooster : IGameBooster
+    {
+        public bool Refuse { get; set; }
+        public bool IsEnabled { get; private set; }
+        public Task<OperationResult> EnableAsync(string exe) { IsEnabled = !Refuse; return Task.FromResult(Refuse ? OperationResult.Fail("refusé") : OperationResult.Ok()); }
+        public Task<OperationResult> DisableAsync() { IsEnabled = false; return Task.FromResult(OperationResult.Ok()); }
+    }
+
+    public GameModeTests()
+    {
+        _journal = new(Paths, Log);
+        _coordinator = new(_registry, new FakeBroker(_registry), _journal, new(Paths, Log), Log);
+        _optimizations = new(new DiagnosticsService(Log), _registry, Log);
+        _mode = new(() => Task.FromResult<IReadOnlyList<OptimizationStatus>>(OptimizationCatalog.All.Select(d => new OptimizationStatus(d, OptimizationState.NotApplied, true, "", null)).ToList()),
+            _optimizations, _coordinator, _journal, _power, _booster, Log);
+    }
+
+    [Fact]
+    public async Task Turning_it_on_sets_windows_for_games_and_turning_it_off_puts_everything_back()
+    {
+        var plans = await _mode.PrepareAsync();
+        // Registre vide : le Mode Jeu de Windows et l'enregistrement sont déjà dans le bon état, ils ne sont donc pas réécrits.
+        Assert.Equal(["mouse-precision", "windowed-optimizations"], plans.Select(p => p.SourceId).Order());
+        Assert.False(await _mode.IsCompleteAsync(true));
+        Assert.True((await _mode.EnableAsync(plans, true, "x.exe")).Success);
+        Assert.True(_booster.IsEnabled && _power.Exists && _registry.Values.Count > 0);
+        Assert.True(await _mode.IsCompleteAsync(true));
+
+        Assert.True((await _mode.DisableAsync()).Success);
+        Assert.False(_booster.IsEnabled);
+        Assert.Empty(_registry.Values);
+    }
+
+    [Fact]
+    public async Task Settings_applied_from_another_page_are_kept()
+    {
+        await _coordinator.ApplyAsync([_optimizations.Plan(OptimizationCatalog.Find("windowed-optimizations")!, "Gaming")!], false);
+        await _mode.EnableAsync(await _mode.PrepareAsync(), true, "x.exe");
+        await _mode.DisableAsync();
+        Assert.Equal("DirectXUserGlobalSettings", Assert.Single(_registry.Values).Key.Name);
+    }
+
+    [Fact]
+    public async Task Nothing_stays_changed_if_the_booster_cannot_start()
+    {
+        _booster.Refuse = true;
+        Assert.False((await _mode.EnableAsync(await _mode.PrepareAsync(), true, "x.exe")).Success);
+        Assert.Empty(_registry.Values);
+    }
 }
 
 public sealed class GameBoosterTests : TempFolderTest
@@ -471,6 +640,142 @@ public sealed class GameBoosterTests : TempFolderTest
     }
 
     private GameBoosterService Create() => new(Paths.BoosterStateFile, () => _settings, _processes, _power, Log);
+    private readonly FakeTable _table = new();
+    private readonly FakeWindows _windows = new();
+    private GameBoosterService CreateFull(IProcessControl? control = null) => new(Paths.BoosterStateFile, () => _settings, control ?? _processes, _power, Log, _table, _windows, TimeSpan.FromMilliseconds(20));
+
+    /// <summary>Chaque lecture ajoute la charge demandée : 1 = un cœur occupé en permanence, bien au-delà du seuil.</summary>
+    private sealed class FakeTable : IProcessTable
+    {
+        private readonly Dictionary<int, long> _ticks = [];
+        public Dictionary<int, string> Busy { get; } = [];
+        public List<string> Others { get; } = [];
+        public int Reads { get; private set; }
+        public IReadOnlyList<ProcessRow> Read()
+        {
+            Reads++;
+            lock (Busy)
+            {
+                foreach (var id in Busy.Keys) _ticks[id] = _ticks.GetValueOrDefault(id) + TimeSpan.TicksPerHour;
+                return [new(1, 900, 1, 1001, 0, "cs2.exe"), .. Busy.Select(b => new ProcessRow(b.Key, 900, 1, 1000 + b.Key, _ticks[b.Key], b.Value)), .. Others.Select((o, i) => new ProcessRow(500 + i, 900, 1, 1, 0, o))];
+            }
+        }
+    }
+
+    private sealed class FakeWindows : IAppWindows
+    {
+        public List<string> Open { get; } = [];
+        public List<string> Stubborn { get; } = [];
+        public List<string> Reopened { get; } = [];
+        public IReadOnlyList<string> List() { lock (Open) return [.. Open]; }
+        public void RequestClose(string path) { lock (Open) if (!Stubborn.Contains(path)) Open.Remove(path); }
+        public bool Reopen(string path) { lock (Open) { Open.Add(path); Reopened.Add(path); } return true; }
+    }
+
+    private void AddBusy(int id, string path)
+    {
+        _processes.Add(id, path);
+        lock (_table.Busy) _table.Busy[id] = Path.GetFileName(path);
+    }
+
+    [Fact]
+    public async Task Greedy_programs_are_slowed_during_the_game_then_released()
+    {
+        _processes.Add(1, @"C:\Jeux\cs2.exe");
+        AddBusy(2, @"C:\Apps\encodeur.exe");
+        AddBusy(3, @"C:\Apps\Discord\Discord.exe");
+        await using var booster = CreateFull();
+        await booster.OnForegroundAsync(1);
+        await Until(() => _processes.Running[2].Priority == ProcessPriorityClass.BelowNormal);
+        Assert.Equal((ProcessPriorityClass.High, ProcessPriorityClass.Normal), (_processes.Running[1].Priority, _processes.Running[3].Priority));
+
+        // L'utilisateur revient sur ce programme : il retrouve sa vitesse, et n'est pas freiné tant que le jeu n'est pas devant.
+        await booster.OnForegroundAsync(2);
+        Assert.Equal(ProcessPriorityClass.Normal, _processes.Running[2].Priority);
+        var reads = _table.Reads;
+        await Until(() => _table.Reads > reads + 4);
+        Assert.Equal(ProcessPriorityClass.Normal, _processes.Running[2].Priority);
+
+        await booster.OnForegroundAsync(1);
+        await Until(() => _processes.Running[2].Priority == ProcessPriorityClass.BelowNormal);
+        _processes.Close(1);
+        await Until(() => _processes.Running[2].Priority == ProcessPriorityClass.Normal && booster.Calmed.Count == 0);
+        // Plus de jeu : la mesure régulière s'arrête.
+        await Task.Delay(100);
+        reads = _table.Reads;
+        await Task.Delay(150);
+        Assert.Equal(reads, _table.Reads);
+    }
+
+    [Fact]
+    public async Task Nothing_is_slowed_when_process_lasso_is_open_or_the_option_is_off()
+    {
+        _processes.Add(1, @"C:\Jeux\cs2.exe");
+        AddBusy(2, @"C:\Apps\encodeur.exe");
+        _table.Others.Add("ProcessLasso.exe");
+        await using (var booster = CreateFull())
+        {
+            await booster.OnForegroundAsync(1);
+            await Until(() => _table.Reads > 5);
+            Assert.Equal(ProcessPriorityClass.Normal, _processes.Running[2].Priority);
+        }
+        _table.Others.Clear();
+        _settings.BoosterCalmBackground = false;
+        await using var off = CreateFull();
+        var reads = _table.Reads;
+        await off.OnForegroundAsync(1);
+        await Task.Delay(100);
+        Assert.Equal(reads, _table.Reads);
+    }
+
+    [Fact]
+    public async Task Programs_slowed_before_a_crash_are_released_at_the_next_start()
+    {
+        _processes.Add(1, @"C:\Jeux\cs2.exe");
+        AddBusy(2, @"C:\Apps\encodeur.exe");
+        var crashed = CreateFull(new CrashedProcesses(_processes));
+        await crashed.OnForegroundAsync(1);
+        await Until(() => crashed.Calmed.Count == 1 && _processes.Running[2].Priority == ProcessPriorityClass.BelowNormal);
+        // Immobilise l'instance abandonnée : elle relâche tout, enregistre une dernière fois, puis n'écrit plus rien.
+        lock (_table.Busy) _table.Others.Add("ProcessLasso.exe");
+        await Until(() => crashed.Calmed.Count == 0);
+        var reads = _table.Reads;
+        await Until(() => _table.Reads > reads + 1);
+        _processes.Running[2] = _processes.Running[2] with { Priority = ProcessPriorityClass.BelowNormal };
+        JsonStore.Save(Paths.BoosterStateFile, new BoosterState { Calmed = [new(2, 1002, @"C:\Apps\encodeur.exe")] });
+        await using var next = Create();
+        await next.RecoverAsync();
+        Assert.Equal(ProcessPriorityClass.Normal, _processes.Running[2].Priority);
+    }
+
+    [Fact]
+    public async Task Chosen_apps_close_for_the_game_and_come_back_after()
+    {
+        string music = @"C:\Apps\Musique\musique.exe", editor = @"C:\Apps\Texte\texte.exe", other = @"C:\Apps\Autre\autre.exe";
+        _windows.Open.AddRange([music, editor, other]);
+        _windows.Stubborn.Add(editor); // demande d'enregistrer : reste ouverte
+        _settings.BoosterCloseApps = [music, editor];
+        _processes.Add(1, @"C:\Jeux\cs2.exe");
+        await using var booster = CreateFull();
+        await booster.OnForegroundAsync(1);
+        await Until(() => booster.ClosedApps.Count == 1);
+        Assert.Equal([editor, other], _windows.List());
+        _processes.Close(1);
+        await Until(() => booster.Games.Count == 0 && booster.ClosedApps.Count == 0);
+        Assert.Equal([music], _windows.Reopened);
+    }
+
+    [Fact]
+    public async Task No_app_is_closed_without_a_choice()
+    {
+        _windows.Open.Add(@"C:\Apps\Musique\musique.exe");
+        _processes.Add(1, @"C:\Jeux\cs2.exe");
+        await using var booster = CreateFull();
+        await booster.OnForegroundAsync(1);
+        await Task.Delay(100);
+        Assert.Single(_windows.List());
+    }
+
     private GameBoosterService CreateThenCrash() => new(Paths.BoosterStateFile, () => _settings, new CrashedProcesses(_processes), _power, Log);
 
     private static async Task Until(Func<bool> condition)
@@ -714,6 +1019,83 @@ public sealed class RealEngineTests : TempFolderTest
             await exit.WaitAsync(TimeSpan.FromSeconds(5));
         }
         finally { if (!child.HasExited) child.Kill(); }
+    }
+
+    [Fact]
+    public void Process_table_matches_what_windows_reports()
+    {
+        using var me = System.Diagnostics.Process.GetCurrentProcess();
+        var rows = new ProcessTable().Read();
+        var row = rows.Single(r => r.Id == me.Id);
+        Assert.Equal((new ProcessControl().Describe(me.Id)!.StartTime, me.SessionId), (row.StartTime, row.Session));
+        Assert.InRange(TimeSpan.FromTicks(row.CpuTicks).TotalMilliseconds, 1, me.TotalProcessorTime.TotalMilliseconds + 2000);
+        Assert.True(rows.Count > 20);
+    }
+
+    [Fact]
+    public async Task A_real_window_is_listed_then_closed_politely()
+    {
+        var windows = new AppWindows(new ProcessControl());
+        using var process = System.Diagnostics.Process.Start(Path.Combine(Environment.SystemDirectory, "winver.exe"))!;
+        try
+        {
+            var path = new ProcessControl().Describe(process.Id)!.Path;
+            for (var i = 0; i < 50 && !windows.List().Contains(path, StringComparer.OrdinalIgnoreCase); i++) await Task.Delay(100);
+            Assert.Contains(path, windows.List(), StringComparer.OrdinalIgnoreCase);
+            windows.RequestClose(path);
+            Assert.True(process.WaitForExit(5000));
+        }
+        finally { if (!process.HasExited) process.Kill(); }
+    }
+
+    /// <summary>De vrais processus : l'un joue le rôle du jeu, l'autre occupe un cœur entier.</summary>
+    [Fact]
+    public async Task A_real_greedy_program_is_slowed_then_released()
+    {
+        var shell = Path.Combine(Environment.SystemDirectory, "cmd.exe");
+        string games = Path.Combine(Root, "Jeu"), apps = Path.Combine(Root, "Autre");
+        Directory.CreateDirectory(games);
+        Directory.CreateDirectory(apps);
+        string gameFile = Path.Combine(games, "jeu-essai.exe"), greedyFile = Path.Combine(apps, "gourmand-essai.exe");
+        File.Copy(shell, gameFile);
+        File.Copy(shell, greedyFile);
+        static System.Diagnostics.Process Start(string file, string args) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(file, args) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardInput = true })!;
+        using var game = Start(gameFile, "/k");
+        using var greedy = Start(greedyFile, "/c for /l %i in () do @rem");
+        try
+        {
+            var settings = new AppSettings { BoosterGames = [gameFile], BoosterSwitchPower = false };
+            // Seul le programme d'essai est présenté au service : rien d'autre ne doit être freiné sur ce PC.
+            var table = new OnlyThese(new ProcessTable(), [game.Id, greedy.Id]);
+            await using var booster = new GameBoosterService(Paths.BoosterStateFile, () => settings, new ProcessControl(), new PowerSwitch(), Log, table, null, TimeSpan.FromMilliseconds(400));
+            await booster.OnForegroundAsync(game.Id);
+            var share = 1.0 / Environment.ProcessorCount;
+            // Le programme est noté dans la sauvegarde juste avant d'être freiné : seule sa priorité réelle fait foi.
+            async Task<System.Diagnostics.ProcessPriorityClass> WaitFor(System.Diagnostics.ProcessPriorityClass expected)
+            {
+                for (var i = 0; i < 80; i++)
+                {
+                    greedy.Refresh();
+                    if (greedy.PriorityClass == expected) break;
+                    await Task.Delay(100);
+                }
+                return greedy.PriorityClass;
+            }
+            var slowed = share >= 0.05 ? System.Diagnostics.ProcessPriorityClass.BelowNormal : System.Diagnostics.ProcessPriorityClass.Normal;
+            Assert.Equal(slowed, await WaitFor(slowed));
+            game.Kill();
+            for (var i = 0; i < 40 && booster.Games.Count > 0; i++) await Task.Delay(100);
+            Assert.Equal(System.Diagnostics.ProcessPriorityClass.Normal, await WaitFor(System.Diagnostics.ProcessPriorityClass.Normal));
+        }
+        finally
+        {
+            foreach (var p in new[] { game, greedy }) if (!p.HasExited) { p.Kill(); p.WaitForExit(3000); }
+        }
+    }
+
+    private sealed class OnlyThese(IProcessTable source, int[] ids) : IProcessTable
+    {
+        public IReadOnlyList<ProcessRow> Read() => source.Read().Where(r => ids.Contains(r.Id)).ToList();
     }
 
     [Fact]

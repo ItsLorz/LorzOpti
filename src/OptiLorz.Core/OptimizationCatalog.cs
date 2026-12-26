@@ -24,6 +24,7 @@ public sealed record OptimizationDefinition
     public required string Impact { get; init; }
     public required RiskLevel Risk { get; init; }
     public bool IsGaming { get; init; }
+    public bool IsPrivacy { get; init; }
     public RestartNeed Restart { get; init; }
     public required IReadOnlyList<CatalogWrite> Writes { get; init; }
     /// <summary>Renvoie la raison d'incompatibilité, ou null si l'optimisation est prise en charge.</summary>
@@ -103,7 +104,7 @@ public static class OptimizationCatalog
         },
         new()
         {
-            Id = "suggested-apps", Name = "Bloquer les applications suggérées", Risk = RiskLevel.Safe,
+            Id = "suggested-apps", Name = "Bloquer les applications suggérées", Risk = RiskLevel.Safe, IsPrivacy = true,
             Description = "Empêche Windows d'installer des applications promotionnelles et d'afficher des suggestions dans le menu Démarrer.",
             Benefit = "Moins d'applications ajoutées sans demande, donc moins de mises à jour et de stockage consommés.",
             Impact = "Les suggestions et astuces du menu Démarrer disparaissent.",
@@ -116,7 +117,7 @@ public static class OptimizationCatalog
         },
         new()
         {
-            Id = "personalized-ads", Name = "Limiter les publicités de Windows", Risk = RiskLevel.Safe,
+            Id = "personalized-ads", Name = "Limiter les publicités de Windows", Risk = RiskLevel.Safe, IsPrivacy = true,
             Description = "Coupe l'identifiant publicitaire, les expériences personnalisées, les suggestions des Paramètres et les astuces de l'écran de verrouillage.",
             Benefit = "Moins de contenus promotionnels et moins de données utilisées pour les choisir. Aucun effet sur les FPS.",
             Impact = "Les publicités dans les applications restent présentes, mais ne sont plus personnalisées.",
@@ -127,6 +128,64 @@ public static class OptimizationCatalog
                 DWord(User(ContentDelivery, "SubscribedContent-338393Enabled"), "Suggestions des Paramètres", 0, 1, "Masquées", "Affichées"),
                 DWord(User(ContentDelivery, "SubscribedContent-338387Enabled"), "Astuces de l'écran de verrouillage", 0, 1, "Masquées", "Affichées")
             ]
+        },
+        new()
+        {
+            Id = "windows-tips", Name = "Arrêter les conseils et rappels de Windows", Risk = RiskLevel.Safe, IsPrivacy = true,
+            Description = "Coupe l'écran de bienvenue après les mises à jour, les rappels « Terminer la configuration de votre PC » et les suggestions affichées dans Windows.",
+            Benefit = "Moins d'interruptions et moins de contenus préparés en arrière-plan. Aucun effet sur les FPS.",
+            Impact = "Windows ne présente plus ses nouveautés après une mise à jour.",
+            Writes =
+            [
+                DWord(User(ContentDelivery, "SubscribedContent-310093Enabled"), "Écran de bienvenue", 0, 1, "Masqué", "Affiché"),
+                DWord(User(ContentDelivery, "SubscribedContent-353694Enabled"), "Contenus suggérés", 0, 1, "Masqués", "Affichés"),
+                DWord(User(ContentDelivery, "SubscribedContent-353696Enabled"), "Autres contenus suggérés", 0, 1, "Masqués", "Affichés"),
+                DWord(User(@"Software\Microsoft\Windows\CurrentVersion\UserProfileEngagement", "ScoobeSystemSettingEnabled"), "Rappels de configuration", 0, 1, "Masqués", "Affichés")
+            ]
+        },
+        new()
+        {
+            Id = "app-tracking", Name = "Limiter le suivi de vos habitudes", Risk = RiskLevel.Safe, IsPrivacy = true,
+            Description = "Windows n'enregistre plus les applications que vous lancez, et les sites ne lisent plus votre liste de langues. Ce sont deux options de Paramètres, Confidentialité et sécurité, Général.",
+            Benefit = "Moins de données gardées sur vos habitudes. Aucun effet sur les FPS.",
+            Impact = "Le menu Démarrer n'affiche plus vos applications les plus utilisées, et la fenêtre Exécuter ne garde plus son historique.",
+            Writes =
+            [
+                DWord(User(@"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Start_TrackProgs"), "Suivi des applications lancées", 0, 1, "Désactivé", "Activé"),
+                DWord(User(@"Control Panel\International\User Profile", "HttpAcceptLanguageOptOut"), "Liste de langues", 1, 0, "Masquée aux sites", "Visible par les sites")
+            ]
+        },
+        new()
+        {
+            Id = "typing-data", Name = "Ne plus analyser votre saisie", Risk = RiskLevel.Safe, IsPrivacy = true,
+            Description = "Windows peut apprendre de ce que vous tapez ou écrivez au stylet, et en envoyer des extraits à Microsoft. Cette option coupe les deux.",
+            Benefit = "Votre saisie n'est plus analysée. Aucun effet sur les FPS.",
+            Impact = "Les suggestions du clavier tactile et l'écriture au stylet sont moins personnalisées.",
+            Writes =
+            [
+                DWord(User(@"Software\Microsoft\InputPersonalization", "RestrictImplicitTextCollection"), "Analyse de la frappe", 1, 0, "Désactivée", "Activée"),
+                DWord(User(@"Software\Microsoft\InputPersonalization", "RestrictImplicitInkCollection"), "Analyse de l'écriture", 1, 0, "Désactivée", "Activée"),
+                DWord(User(@"Software\Microsoft\InputPersonalization\TrainedDataStore", "HarvestContacts"), "Lecture des contacts", 0, 1, "Désactivée", "Activée"),
+                DWord(User(@"Software\Microsoft\Personalization\Settings", "AcceptedPrivacyPolicy"), "Dictionnaire personnel", 0, 1, "Désactivé", "Activé"),
+                DWord(User(@"Software\Microsoft\Input\TIPC", "Enabled"), "Envoi d'extraits de saisie", 0, 1, "Désactivé", "Activé")
+            ]
+        },
+        new()
+        {
+            Id = "feedback-requests", Name = "Ne plus recevoir de demandes d'avis", Risk = RiskLevel.Safe, IsPrivacy = true,
+            Description = "Windows demande parfois votre avis pendant que vous utilisez le PC. La fréquence passe à « Jamais ».",
+            Benefit = "Moins d'interruptions. Aucun effet sur les FPS.",
+            Impact = "Vous pouvez toujours donner votre avis depuis le Hub de commentaires.",
+            Writes = [DWord(User(@"Software\Microsoft\Siuf\Rules", "NumberOfSIUFInPeriod"), "Demandes d'avis", 0, 1, "Jamais", "Automatiques")]
+        },
+        new()
+        {
+            Id = "search-highlights", Name = "Alléger la recherche Windows", Risk = RiskLevel.Safe, IsPrivacy = true,
+            Description = "Coupe les « points forts de la recherche » : images et actualités téléchargées dans la zone de recherche.",
+            Benefit = "La recherche s'ouvre sans contenu venu d'Internet. Aucun effet sur les FPS.",
+            Impact = "Les illustrations du jour disparaissent de la recherche. Vos fichiers et applications restent trouvables.",
+            Unsupported = (c, _) => c.IsWindows11 ? null : "Cette option est propre à Windows 11.",
+            Writes = [DWord(User(@"Software\Microsoft\Windows\CurrentVersion\SearchSettings", "IsDynamicSearchBoxEnabled"), "Points forts de la recherche", 0, 1, "Masqués", "Affichés")]
         },
         new()
         {
@@ -156,7 +215,6 @@ public static class OptimizationCatalog
             Description = "Réduit le délai avant l'ouverture des sous-menus classiques, de 400 à 150 millisecondes.",
             Benefit = "Navigation plus vive dans les menus. C'est un confort, pas un gain de puissance.",
             Impact = "Les sous-menus s'ouvrent plus facilement au passage de la souris. Prend effet à la prochaine ouverture de session.",
-            Recommended = _ => false,
             Writes =
             [
                 new(User(@"Control Panel\Desktop", "MenuShowDelay"), "Délai des menus",
@@ -193,7 +251,7 @@ public static class OptimizationCatalog
         },
         new()
         {
-            Id = "diagnostic-data", Name = "Données de diagnostic au minimum officiel", Risk = RiskLevel.Advanced,
+            Id = "diagnostic-data", Name = "Données de diagnostic au minimum officiel", Risk = RiskLevel.Advanced, IsPrivacy = true,
             Description = "Stratégie documentée par Microsoft : Windows n'envoie que les données de diagnostic obligatoires. Aucun service n'est coupé.",
             Benefit = "Moins de données envoyées à Microsoft. Le gain de performances est négligeable.",
             Impact = "Paramètres indiquera que l'option est gérée par une stratégie. Le programme Windows Insider demande les données facultatives : ne l'appliquez pas si vous en faites partie.",

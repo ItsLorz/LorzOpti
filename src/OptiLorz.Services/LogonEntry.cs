@@ -17,6 +17,9 @@ public sealed class LogonEntry(IRegistryStore registry, JournalService journal, 
     /// <summary>Tient compte d'une désactivation faite depuis le Gestionnaire des tâches.</summary>
     public bool IsEnabled => registry.Read(_run) is not null && StartupApproval.IsEnabled(registry.Read(_approval));
 
+    /// <summary>Faux si l'inscription lance un autre exemplaire d'OptiLorz, par exemple une version précédente restée sur le PC.</summary>
+    public bool IsFor(string exe) => registry.Read(_run) == CommandFor(exe);
+
     public Task<OperationResult> EnableAsync(string exe)
     {
         var writes = new List<PlannedRegistryWrite>();

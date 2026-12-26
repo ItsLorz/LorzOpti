@@ -40,7 +40,8 @@
                     </Border>
                     <WrapPanel Margin="0,16,0,0">
                         <CheckBox Content="Priorité Haute pour le jeu" IsChecked="{Binding RaisePriority}" Margin="0,0,30,8" ToolTip="Une seule tentative par jeu : si un anti-triche refuse, OptiLorz n'insiste pas." />
-                        <CheckBox Content="Activer le profil OPTILORZ ULTRA PERFORMANCE" IsChecked="{Binding SwitchPower}" Margin="0,0,0,8" />
+                        <CheckBox Content="Activer le profil OPTILORZ ULTRA PERFORMANCE" IsChecked="{Binding SwitchPower}" Margin="0,0,30,8" />
+                        <CheckBox Content="Freiner les programmes gourmands" IsChecked="{Binding CalmBackground}" Margin="0,0,0,8" ToolTip="Au-delà de 5 % du processeur, un programme passe en priorité inférieure à la normale pendant la partie. Jamais Windows, un anti-triche, une application vocale ou un logiciel d'enregistrement." />
                     </WrapPanel>
                     <TextBlock Style="{StaticResource Small}" Text="{Binding ProfileText}" Visibility="{Binding ProfileText, Converter={StaticResource Present}}" />
                 </StackPanel>

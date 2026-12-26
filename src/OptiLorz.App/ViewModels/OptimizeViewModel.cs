@@ -74,6 +74,8 @@ public sealed partial class OptimizeViewModel : ObservableObject
     [ObservableProperty] public partial string Detail { get; set; } = "";
     [ObservableProperty] public partial IReadOnlyList<string> Improvements { get; set; } = [];
     [ObservableProperty] public partial IReadOnlyList<string> Failures { get; set; } = [];
+    /// <summary>Ce que l'utilisateur peut encore corriger lui-même.</summary>
+    [ObservableProperty] public partial IReadOnlyList<string> Tips { get; set; } = [];
     [ObservableProperty] public partial bool HasImproved { get; set; }
     /// <summary>Le point de restauration Windows a été refusé : rien n'a été modifié, l'utilisateur décide de la suite.</summary>
     [ObservableProperty] public partial bool PointWasRefused { get; set; }
@@ -92,11 +94,18 @@ public sealed partial class OptimizeViewModel : ObservableObject
     {
         var selected = Choices.Where(c => c.IsSelected).Select(c => c.Item).ToList();
         var point = RestorePoint.CreateRestorePoint;
-        var power = selected.FirstOrDefault(i => i.Id == OneClickService.PowerItem);
         var steps = new List<OptimizeStep> { new("Sauvegarde de sécurité") };
-        if (power is not null) steps.Add(new("Réglage du processeur"));
-        var windows = steps.Count;
-        if (selected.Count > (power is null ? 0 : 1)) steps.Add(new("Fluidification de Windows"));
+        // Une étape par domaine réellement concerné, dans l'ordre où le service les applique.
+        var stepOf = new Dictionary<string, int>();
+        foreach (var area in selected.GroupBy(i => i.Area).OrderBy(g => g.Key))
+        {
+            foreach (var item in area) stepOf[item.Title] = steps.Count;
+            steps.Add(new(area.Key switch
+            {
+                OneClickArea.Power => "Réglage du processeur", OneClickArea.Startup => "Allègement du démarrage",
+                OneClickArea.Privacy => "Confidentialité", _ => "Fluidification de Windows"
+            }));
+        }
         steps.Add(new("Vérification du résultat"));
 
         (_reached, _finished, _result, PointWasRefused) = (0, false, null, false);
@@ -104,7 +113,7 @@ public sealed partial class OptimizeViewModel : ObservableObject
         Phase = OptimizePhase.Running;
 
         var progress = new Progress<(double Percent, string Step)>(p =>
-            _reached = Math.Max(_reached, p.Percent <= 5 ? 0 : p.Percent >= 70 ? steps.Count - 1 : p.Step == power?.Title ? 1 : Math.Min(windows, steps.Count - 1)));
+            _reached = Math.Max(_reached, p.Percent <= 5 ? 0 : p.Percent >= 70 ? steps.Count - 1 : stepOf.GetValueOrDefault(p.Step)));
         var display = FollowAsync(steps);
         try { _result = await _app.OneClick.ApplyAsync(_plan, selected.Select(i => i.Id).ToList(), point, progress); }
         catch (Exception e)
@@ -151,7 +160,13 @@ public sealed partial class OptimizeViewModel : ObservableObject
         }
         // Un refus commence toujours par le nom du réglage concerné.
         var applied = selected.Where(i => !r.Failures.Any(f => f.StartsWith(i.Title + " :", StringComparison.Ordinal))).ToList();
-        Improvements = applied.Select(i => Plain.Improvement(i.Id, i.Title)).ToList();
+        var improvements = applied.Select(i => i.Id == OneClickService.StartupItem ? $"Démarrage allégé : {OneClickService.Names(_plan.Startup)}" : Plain.Improvement(i.Id, i.Title)).ToList();
+        if (r.After is { } analysis)
+        {
+            if (OneClickService.IsProtected(analysis)) improvements.Insert(0, "Sécurité vérifiée : antivirus et pare-feu actifs");
+            Tips = OneClickService.LeftToUser(analysis);
+        }
+        Improvements = improvements;
         Headline = r.Success ? "Votre PC est optimisé" : "Optimisation terminée en partie";
         Detail = applied.Select(i => OptimizationCatalog.Find(i.Id)?.Restart ?? RestartNeed.None).DefaultIfEmpty().Max() switch
         {

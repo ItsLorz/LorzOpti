@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
 using OptiLorz.App.Ui;
 using OptiLorz.Core;
+using OptiLorz.Infrastructure;
 using OptiLorz.Models;
 using OptiLorz.Services;
 
@@ -24,6 +25,22 @@ public sealed record AddedGame(string Entry)
     public string Name => Path.GetFileNameWithoutExtension(Entry);
 }
 
+/// <summary>Application ouverte ou déjà choisie, que le Mode Jeu peut fermer pendant une partie.</summary>
+public sealed partial class ClosableApp(string path, bool isOn, Action<ClosableApp> changed) : ObservableObject
+{
+    public string Path { get; } = path;
+    public string Name { get; } = NameOf(path);
+    [ObservableProperty] public partial bool IsOn { get; set; } = isOn;
+    partial void OnIsOnChanged(bool value) => changed(this);
+
+    private static string NameOf(string path)
+    {
+        var file = System.IO.Path.GetFileNameWithoutExtension(path);
+        try { return System.Diagnostics.FileVersionInfo.GetVersionInfo(path).FileDescription?.Trim() is { Length: > 0 and < 32 } name ? name : file; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return file; }
+    }
+}
+
 /// <summary>Game Booster et alimentation NVIDIA par jeu. Une seule instance sert le Mode Jeu et le mode avancé.</summary>
 public sealed partial class BoosterViewModel : ObservableObject
 {
@@ -36,6 +53,7 @@ public sealed partial class BoosterViewModel : ObservableObject
         var s = Settings;
         RaisePriority = s.BoosterRaisePriority;
         SwitchPower = s.BoosterSwitchPower;
+        CalmBackground = s.BoosterCalmBackground;
         // Un jeu peut avoir plusieurs exécutables : une seule étiquette les regroupe.
         Known = GameCatalog.All.GroupBy(g => g.Name).OrderBy(g => g.Key, StringComparer.CurrentCultureIgnoreCase)
             .Select(g => new KnownGameItem(g.Key, g.Select(x => x.Executable).ToList(), !g.All(x => s.BoosterExcluded.Contains(x.Executable, StringComparer.OrdinalIgnoreCase)), OnKnownChanged)).ToList();
@@ -48,6 +66,7 @@ public sealed partial class BoosterViewModel : ObservableObject
 
     public IReadOnlyList<KnownGameItem> Known { get; }
     public ObservableCollection<AddedGame> Added { get; } = [];
+    public ObservableCollection<ClosableApp> Closable { get; } = [];
     public ObservableCollection<ChangeRecord> NvidiaGames { get; } = [];
 
     [ObservableProperty] public partial bool IsOn { get; set; }
@@ -56,6 +75,9 @@ public sealed partial class BoosterViewModel : ObservableObject
     [ObservableProperty] public partial string? ProfileText { get; set; }
     [ObservableProperty] public partial bool RaisePriority { get; set; }
     [ObservableProperty] public partial bool SwitchPower { get; set; }
+    [ObservableProperty] public partial bool CalmBackground { get; set; }
+    /// <summary>Activé par une version précédente : les réglages Windows ou le profil manquent, ou l'ancien programme tourne encore.</summary>
+    [ObservableProperty] public partial bool IsIncomplete { get; set; }
     [ObservableProperty] public partial bool HasNvidia { get; set; }
 
     public async Task RefreshAsync()
@@ -71,7 +93,9 @@ public sealed partial class BoosterViewModel : ObservableObject
         };
         ConflictText = conflicts.Count == 0 ? null
             : $"{string.Join(" et ", conflicts)} {(conflicts.Count > 1 ? "font" : "fait")} déjà ce travail sur ce PC. Gardez un seul outil : ils se gêneraient.";
-        ProfileText = SwitchPower && (await _app.Power.GetStateAsync()).OptiLorz is null ? "Le profil OptiLorz n'existe pas encore : créez-le dans Alimentation pour que le Game Booster puisse l'activer." : null;
+        ProfileText = SwitchPower && (await _app.Power.GetStateAsync()).OptiLorz is null ? "Le profil OptiLorz sera créé à l'activation du Game Booster." : null;
+        IsIncomplete = IsOn && (!_app.Booster.IsFor(Environment.ProcessPath!) || !await _app.GameMode.IsCompleteAsync(SwitchPower));
+        await RefreshClosableAsync();
         HasNvidia = nvidia;
         NvidiaGames.Clear();
         foreach (var r in _app.Journal.Active.Where(r => r.Nvidia is not null)) NvidiaGames.Add(r);
@@ -79,6 +103,41 @@ public sealed partial class BoosterViewModel : ObservableObject
 
     partial void OnRaisePriorityChanged(bool value) => Save(() => Settings.BoosterRaisePriority = value);
     partial void OnSwitchPowerChanged(bool value) => Save(() => Settings.BoosterSwitchPower = value);
+    partial void OnCalmBackgroundChanged(bool value) => Save(() => Settings.BoosterCalmBackground = value);
+
+    // --- Applications à fermer pendant une partie
+
+    private async Task RefreshClosableAsync()
+    {
+        var chosen = Settings.BoosterCloseApps.ToList();
+        var games = Settings.BoosterGames.ToList();
+        var apps = await Task.Run(() =>
+        {
+            var open = new AppWindows(new ProcessControl()).List().Where(p => BackgroundPolicy.RefuseCloseReason(p) is null && !games.Contains(p, StringComparer.OrdinalIgnoreCase));
+            return chosen.Concat(open.Where(p => !chosen.Any(c => BackgroundPolicy.SameProgram(c, p)))).Select(p => new ClosableApp(p, chosen.Contains(p), OnClosableChanged))
+                .OrderByDescending(a => a.IsOn).ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+        });
+        Closable.Clear();
+        foreach (var a in apps) Closable.Add(a);
+    }
+
+    private void OnClosableChanged(ClosableApp app) => Save(() =>
+    {
+        Settings.BoosterCloseApps.RemoveAll(p => BackgroundPolicy.SameProgram(p, app.Path));
+        if (app.IsOn) Settings.BoosterCloseApps.Add(app.Path);
+    });
+
+    [RelayCommand]
+    private void AddClosable()
+    {
+        var dialog = new OpenFileDialog { Title = "Choisir le programme à fermer pendant vos parties", Filter = "Programme (*.exe)|*.exe", CheckFileExists = true };
+        if (dialog.ShowDialog() != true) return;
+        if (BackgroundPolicy.RefuseCloseReason(dialog.FileName) is { } reason) { Shell.Notify(reason, ToastKind.Error); return; }
+        if (Closable.FirstOrDefault(a => BackgroundPolicy.SameProgram(a.Path, dialog.FileName)) is { } known) { known.IsOn = true; return; }
+        var app = new ClosableApp(dialog.FileName, false, OnClosableChanged);
+        Closable.Insert(0, app);
+        app.IsOn = true;
+    }
 
     private void OnKnownChanged(KnownGameItem item) => Save(() =>
     {
@@ -99,27 +158,38 @@ public sealed partial class BoosterViewModel : ObservableObject
     {
         if (_app.Booster.IsEnabled)
         {
-            var stopped = await Shell.TrackAsync("Arrêt en cours", _app.Booster.DisableAsync);
-            Shell.Notify(stopped.Success ? OperationResult.Ok("Vos jeux ne sont plus boostés.") : stopped);
+            Shell.Notify(await Shell.TrackAsync("Arrêt en cours", _app.GameMode.DisableAsync));
             Shell.NotifySystemChanged();
             return;
         }
+        await ActivateAsync();
+    }
+
+    /// <summary>Activation complète. Sert aussi à compléter un Mode Jeu activé par une version précédente.</summary>
+    [RelayCommand]
+    private async Task ActivateAsync()
+    {
+        var settings = await _app.GameMode.PrepareAsync();
+        var signOut = settings.Any(p => OptimizationCatalog.Find(p.SourceId)?.Restart == RestartNeed.SignOut);
+        var during = new[] { RaisePriority ? "priorité Haute" : null, SwitchPower ? "profil OptiLorz" : null, CalmBackground ? "programmes gourmands freinés" : null }.OfType<string>().DefaultIfEmpty("aucune action choisie");
         var (confirmed, point) = await Shell.AskAsync(new()
         {
             Title = "Booster automatiquement vos jeux ?", ConfirmText = "Activer", OfferRestorePoint = true, HideDetails = true,
-            Message = "Un petit programme OptiLorz, sans fenêtre ni droits administrateur, attendra en arrière-plan le lancement de vos jeux. Il lit le nom du programme affiché, jamais son contenu. Gardez OptiLorz.exe sur ce PC."
+            Message = "OptiLorz règle Windows pour le jeu, puis attend vos parties en arrière-plan, sans fenêtre ni droits administrateur. Pendant un jeu, il lui donne la priorité et freine les programmes trop gourmands, jusqu'à ce que vous quittiez. Désactiver l'interrupteur remet vos réglages d'avant. Gardez OptiLorz.exe sur ce PC."
+                + (signOut ? " Le réglage de la souris prend effet à la prochaine ouverture de session." : "")
                 + (ConflictText is { } conflict ? " " + conflict : ""),
             Lines =
             [
+                .. settings.SelectMany(p => p.Writes.Select(w => new DialogLine($"{p.Title} : {Labels.LowerFirst(w.Label)}", w.CurrentText, w.DesiredText, w.Target.Display))),
                 new("Game Booster à l'ouverture de session", "Désactivé", "Activé"),
-                new("Pendant un jeu de la liste", "Réglages habituels", string.Join(" et ", new[] { RaisePriority ? "priorité Haute" : null, SwitchPower ? "profil OptiLorz" : null }.OfType<string>().DefaultIfEmpty("aucune action choisie"))),
+                new("Pendant un jeu de la liste", "Réglages habituels", string.Join(", ", during)),
                 new("À la fermeture du jeu", "–", "Retour à l'état initial")
             ]
         });
         if (!confirmed) return;
         if (point && await Shell.TrackAsync(Shell.CreatingPoint, _app.Coordinator.EnsureRestorePointAsync) is { Success: false } failure) { Shell.Notify(failure); return; }
-        var result = await Shell.TrackAsync("Activation en cours", () => _app.Booster.EnableAsync(Environment.ProcessPath!));
-        Shell.Notify(result.Success ? OperationResult.Ok("Vos jeux seront boostés automatiquement.") : result);
+        var result = await Shell.TrackAsync("Activation en cours", () => _app.GameMode.EnableAsync(settings, SwitchPower, Environment.ProcessPath!));
+        Shell.Notify(result);
         // Le processus met un instant à se déclarer actif.
         for (var i = 0; i < 20 && !GameBoosterHost.IsRunning; i++) await Task.Delay(150);
         Shell.NotifySystemChanged();

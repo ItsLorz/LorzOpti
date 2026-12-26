@@ -2,6 +2,22 @@
 
 Le texte de chaque version est repris dans la Release GitHub.
 
+## [2.2.0] - 2026-12-26
+
+### Mode Jeu plus complet
+- **Un seul interrupteur fait tout** : il règle Windows pour le jeu (Mode Jeu de Windows, arrêt de l'enregistrement permanent, jeux fenêtrés, souris sans accélération sur PC fixe) et crée le profil de performance. Le désactiver remet les réglages qu'il a changés.
+- **Programmes gourmands freinés** : pendant une partie, un programme qui dépasse 5 % du processeur laisse passer le jeu. Jamais Windows, un anti-triche, une application vocale ou un logiciel d'enregistrement. Rien n'est freiné si Process Lasso est ouvert.
+- **Applications à fermer** : choisissez celles qui se ferment au lancement du jeu et se rouvrent après. Aucune par défaut, et jamais de fermeture forcée.
+
+### « Optimiser mon PC » va plus loin
+- **Démarrage allégé** : les lanceurs de jeux, navigateurs préchargés et assistants ne se lancent plus avec Windows. Les messageries, la sécurité, les pilotes et les logiciels de souris ou d'enregistrement ne sont pas concernés.
+- **Confidentialité** : cinq réglages de plus (suivi des habitudes, analyse de la saisie, conseils, demandes d'avis, actualités de la recherche).
+- **Sécurité vérifiée** : le résultat confirme que l'antivirus et le pare-feu sont actifs, sans jamais les modifier, et signale ce qui peut encore ralentir le PC.
+
+### Corrections
+- Le bouton Discord affiche le vrai logo.
+- « Tout remettre comme avant » arrête aussi le Mode Jeu en cours.
+
 ## [2.1.0] - 2026-12-24
 
 ### Nouvelle interface

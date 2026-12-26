@@ -48,6 +48,17 @@ public static partial class AppPolicy
     public static string? GetUselessReason(string name, string? packageName = null) =>
         Match(UselessPatterns, name) ?? (packageName is null ? null : Match(UselessPatterns, packageName));
 
+    /// <summary>
+    /// Lanceurs, navigateurs préchargés et assistants qui fonctionnent aussi bien ouverts à la demande. Tout le reste est laissé au choix de l'utilisateur :
+    /// messageries, enregistrement, souris et clavier, anti-triche, synchronisation de fichiers.
+    /// </summary>
+    public static bool CanSkipAtStartup(string name, string command)
+    {
+        if (GetStartupProtectionReason(name, command) is not null) return false;
+        return Regex.IsMatch(command, @"\\(steam|epicgameslauncher|eadesktop|ealauncher|origin|battle\.net|battle\.net launcher|galaxyclient|riotclientservices|ubisoftconnect|upc|lunar client|overwolf|overwolflauncher|curseforge|playnite\.\w+|spotify|deezer|ituneshelper|utorrent|bittorrent|qbittorrent|ccleaner(64)?|skype|canva|creative cloud|ccxprocess|acrotray)\.exe", Options)
+            || Regex.IsMatch(name, @"^(googlechromeautolaunch|microsoftedgeautolaunch|braveautolaunch|operaautolaunch)|^opera (gx )?(stable|browser assistant)|^spotifyab\.|^microsoft\.skypeapp", Options);
+    }
+
     /// <summary>Entrées de démarrage qu'OptiLorz refuse de désactiver.</summary>
     public static string? GetStartupProtectionReason(string name, string command)
     {

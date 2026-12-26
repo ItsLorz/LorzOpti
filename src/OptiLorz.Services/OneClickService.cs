@@ -4,9 +4,16 @@ using OptiLorz.Models;
 namespace OptiLorz.Services;
 
 /// <summary>Élément proposé par « OPTIMISER MON PC ». Rien n'est appliqué sans figurer dans cette liste.</summary>
-public sealed record OneClickItem(string Id, string Title, string Description, string Impact, bool SelectedByDefault);
+public sealed record OneClickItem(string Id, string Title, string Description, string Impact, bool SelectedByDefault, OneClickArea Area = OneClickArea.Windows);
 
-public sealed record OneClickPlan(CpuProfile Cpu, int? ScoreBefore, IReadOnlyList<OneClickItem> Items, IReadOnlyList<string> AdvancedLeftOut);
+/// <summary>Étapes de l'optimisation, dans l'ordre où elles sont appliquées.</summary>
+public enum OneClickArea { Power, Startup, Privacy, Windows }
+
+public sealed record OneClickPlan(CpuProfile Cpu, int? ScoreBefore, IReadOnlyList<OneClickItem> Items, IReadOnlyList<string> AdvancedLeftOut)
+{
+    /// <summary>Programmes qui ne se lanceraient plus avec Windows.</summary>
+    public IReadOnlyList<StartupEntry> Startup { get; init; } = [];
+}
 
 public sealed record OneClickResult(bool Success, string Message, int Applied, IReadOnlyList<string> Failures, int? ScoreBefore, AnalysisResult? After);
 
@@ -16,26 +23,48 @@ public sealed record OneClickResult(bool Success, string Message, int Applied, I
 /// </summary>
 public sealed class OneClickService(
     Func<IProgress<(double Percent, string Step)>, Task<AnalysisResult>> analyze, OptimizationService optimizations,
-    ChangeCoordinator coordinator, IPowerProfile power, Func<CpuProfile> cpu, IAppLog log)
+    ChangeCoordinator coordinator, IPowerProfile power, Func<CpuProfile> cpu, IAppLog log, Func<StartupEntry, PlannedChange>? disableStartup = null)
 {
-    public const string PowerItem = "power-plan";
+    public const string PowerItem = "power-plan", StartupItem = "startup-apps";
 
     public async Task<OneClickPlan> PrepareAsync(AnalysisResult analysis)
     {
         var items = analysis.Optimizations
             .Where(o => o.State == OptimizationState.NotApplied && o.Definition.Risk == RiskLevel.Safe)
             .OrderByDescending(o => o.IsRecommended)
-            .Select(o => new OneClickItem(o.Definition.Id, o.Definition.Name, o.Definition.Description, o.Definition.Impact, o.IsRecommended)).ToList();
+            .Select(o => new OneClickItem(o.Definition.Id, o.Definition.Name, o.Definition.Description, o.Definition.Impact, o.IsRecommended, o.Definition.IsPrivacy ? OneClickArea.Privacy : OneClickArea.Windows))
+            .OrderBy(i => i.Area).ToList();
+        IReadOnlyList<StartupEntry> startup = disableStartup is null ? []
+            : analysis.Startup.Where(e => e is { IsEnabled: true, IsProtected: false } && AppPolicy.CanSkipAtStartup(e.Name, e.Command)).ToList();
+        if (startup.Count > 0)
+            items.Insert(0, new(StartupItem, "Alléger le démarrage de Windows", $"Ces programmes ne se lancent plus tout seuls : {Names(startup)}. Ils s'ouvrent normalement quand vous en avez besoin.",
+                "Leurs notifications et leurs mises à jour attendent que vous les ouvriez.", true, OneClickArea.Startup));
         var profile = cpu();
         if (!await power.IsActiveAsync())
         {
             // Sur un portable, le choix reste à l'utilisateur : le profil augmente la consommation sur secteur.
             items.Insert(0, new(PowerItem, "Profil " + PowerPlanBlueprint.Name, $"{profile.Label} : {profile.Strategy}",
-                "Consommation et chaleur un peu plus élevées sur secteur. Vos autres profils ne sont pas modifiés.", !analysis.System.HasBattery));
+                "Consommation et chaleur un peu plus élevées sur secteur. Vos autres profils ne sont pas modifiés.", !analysis.System.HasBattery, OneClickArea.Power));
         }
         var advanced = analysis.Optimizations.Where(o => o is { State: OptimizationState.NotApplied, IsRecommended: true } && o.Definition.Risk == RiskLevel.Advanced).Select(o => o.Definition.Name).ToList();
-        return new(profile, analysis.Score.Score, items, advanced);
+        return new(profile, analysis.Score.Score, items, advanced) { Startup = startup };
     }
+
+    public static string Names(IEnumerable<StartupEntry> entries) => string.Join(", ", entries.Select(e => e.DisplayName).Distinct(StringComparer.CurrentCultureIgnoreCase));
+
+    /// <summary>Ce qui peut ralentir ou fragiliser ce PC et qu'OptiLorz ne règle pas à la place de l'utilisateur.</summary>
+    public static IReadOnlyList<string> LeftToUser(AnalysisResult r)
+    {
+        var tips = new List<string>();
+        if (r.System.Security.Any(s => s.Id is "antivirus" or "firewall" && s.Enabled == false)) tips.Add("Une protection de Windows est désactivée : réactivez-la dans Sécurité Windows.");
+        if (r.System.SystemVolume is { FreePercent: < 10 } v) tips.Add($"Il ne reste que {v.FreePercent:0} % d'espace sur le disque de Windows : libérez de la place.");
+        if (r.System.Displays.FirstOrDefault(d => d.IsPrimary) is { } d && d.CurrentHz < d.MaxHz - 1) tips.Add($"Votre écran tourne à {d.CurrentHz} Hz au lieu de {d.MaxHz} Hz : changez-le dans Paramètres, Affichage.");
+        if (r.System.Windows.RebootPending == true) tips.Add("Windows attend un redémarrage pour terminer ses mises à jour.");
+        return tips;
+    }
+
+    /// <summary>Vrai seulement si Windows a confirmé que l'antivirus et le pare-feu sont actifs.</summary>
+    public static bool IsProtected(AnalysisResult r) => new[] { "antivirus", "firewall" }.All(id => r.System.Security.Any(s => s.Id == id && s.Enabled == true));
 
     public async Task<OneClickResult> ApplyAsync(OneClickPlan plan, IReadOnlyCollection<string> selected, bool createRestorePoint, IProgress<(double Percent, string Step)> progress)
     {
@@ -43,7 +72,17 @@ public sealed class OneClickService(
         var chosen = plan.Items.Where(i => selected.Contains(i.Id)).ToList();
         if (chosen.Count == 0) return new(false, "Aucun réglage sélectionné.", 0, [], plan.ScoreBefore, null);
 
-        if (createRestorePoint)
+        // Les programmes installés pour tous les comptes demandent l'accord de Windows : il sert aussi au point de restauration.
+        string? machineError = null;
+        var startup = chosen.Any(i => i.Id == StartupItem) && disableStartup is not null ? plan.Startup : [];
+        if (startup.Any(e => e.RequiresAdmin))
+        {
+            progress.Report((5, "Création du point de restauration"));
+            var machine = await coordinator.ApplyAsync(startup.Where(e => e.RequiresAdmin).Select(disableStartup!).ToList(), createRestorePoint);
+            if (!machine.Success) machineError = machine.Message;
+            if (createRestorePoint && !coordinator.HasRecentRestorePoint) return new(false, machine.Message, 0, [], plan.ScoreBefore, null);
+        }
+        else if (createRestorePoint)
         {
             progress.Report((5, "Création du point de restauration"));
             var point = await coordinator.EnsureRestorePointAsync();
@@ -57,7 +96,7 @@ public sealed class OneClickService(
             var item = chosen[i];
             progress.Report((20 + 50.0 * i / chosen.Count, item.Title));
             // Un échec n'empêche pas les réglages suivants : chacun a sa propre sauvegarde.
-            var result = await ApplyOneAsync(item);
+            var result = item.Id == StartupItem ? await LightenStartupAsync(startup, machineError) : await ApplyOneAsync(item);
             if (result.Success) applied++;
             else failures.Add($"{item.Title} : {result.Message}");
         }
@@ -68,6 +107,13 @@ public sealed class OneClickService(
         log.Info($"Optimisation en un clic : {applied} réglages appliqués, {failures.Count} échecs.");
         var message = failures.Count == 0 ? $"{applied} réglage(s) appliqué(s)." : $"{applied} réglage(s) appliqué(s), {failures.Count} refusé(s).";
         return new(failures.Count == 0, message, applied, failures, plan.ScoreBefore, after);
+    }
+
+    private async Task<OperationResult> LightenStartupAsync(IReadOnlyList<StartupEntry> startup, string? machineError)
+    {
+        var own = startup.Where(e => !e.RequiresAdmin).Select(disableStartup!).ToList();
+        var result = own.Count == 0 ? OperationResult.Ok() : await coordinator.ApplyAsync(own, createRestorePoint: false);
+        return result.Success && machineError is not null ? OperationResult.Fail(machineError) : result;
     }
 
     private async Task<OperationResult> ApplyOneAsync(OneClickItem item)

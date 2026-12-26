@@ -242,6 +242,8 @@
                     <Grid Background="Transparent">
                         <Ellipse x:Name="Disc" Fill="White" Opacity="0" />
                         <TextBlock Text="{TemplateBinding Content}" FontFamily="{TemplateBinding FontFamily}" FontSize="{TemplateBinding FontSize}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        <!-- Logo de marque facultatif : son tracé est dans Tag, sa couleur dans Background -->
+                        <Path Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Fill="{TemplateBinding Background}" Stretch="Uniform" Width="21" Height="17" />
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
@@ -439,6 +441,32 @@
     </Style>
 
     <!-- Étiquette à activer ou non, pour la liste des jeux -->
+    <!-- Étiquette à choisir : cochée et colorée une fois retenue, neutre sinon -->
+    <Style TargetType="CheckBox" x:Key="ChipPick">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Border x:Name="B" CornerRadius="10" Padding="13,8" Margin="0,0,8,8" Background="{StaticResource Field}" BorderThickness="1" BorderBrush="Transparent">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock x:Name="Tick" Text="&#xE73E;" FontFamily="{StaticResource Icons}" FontSize="12" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource Accent}" Visibility="Collapsed" />
+                            <TextBlock x:Name="T" Text="{TemplateBinding Content}" FontSize="13" Foreground="{StaticResource TextDim}" />
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource FieldHover}" /></Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="B" Property="Background" Value="{DynamicResource AccentSoft}" />
+                            <Setter TargetName="T" Property="Foreground" Value="{StaticResource Text}" />
+                            <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <Style TargetType="CheckBox" x:Key="ChipToggle">
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="FocusVisualStyle" Value="{StaticResource Focus}" />

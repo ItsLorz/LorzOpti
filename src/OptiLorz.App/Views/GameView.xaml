@@ -9,7 +9,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center" Margin="0,0,36,0">
                         <TextBlock Style="{StaticResource H1}" FontSize="26" TextWrapping="Wrap" Text="Booster automatiquement mes jeux" />
-                        <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="23" Margin="0,8,0,0" Text="OptiLorz donne automatiquement toute la puissance à votre jeu dès que vous le lancez." />
+                        <TextBlock Style="{StaticResource P}" FontSize="15" LineHeight="23" Margin="0,8,0,0" Text="OptiLorz prépare Windows pour le jeu, puis donne la priorité à vos parties et freine les programmes trop gourmands jusqu'à ce que vous quittiez." />
                         <TextBlock x:Name="State" Style="{StaticResource Small}" Margin="0,12,0,0" Text="{Binding StateText}" AutomationProperties.AutomationId="BoosterState" AutomationProperties.LiveSetting="Polite">
                         </TextBlock>
                     </StackPanel>
@@ -22,10 +22,10 @@
             <Border Background="{StaticResource WarnSoft}" CornerRadius="14" Padding="18,13" Margin="0,12,0,0" Visibility="{Binding Booster.ConflictText, Converter={StaticResource Present}}">
                 <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Warn}" Text="{Binding Booster.ConflictText}" />
             </Border>
-            <Border Background="{DynamicResource AccentSoft}" CornerRadius="14" Padding="18,11" Margin="0,12,0,0" Visibility="{Binding NeedsOptimization, Converter={StaticResource Show}}">
+            <Border Background="{DynamicResource AccentSoft}" CornerRadius="14" Padding="18,11" Margin="0,12,0,0" Visibility="{Binding Booster.IsIncomplete, Converter={StaticResource Show}}">
                 <DockPanel>
-                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Aller à l'accueil" Command="{Binding GoCommand}" CommandParameter="home" Margin="14,0,0,0" />
-                    <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Text="Pour un effet complet, lancez d'abord « Optimiser mon PC »." />
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Compact}" Content="Compléter" Command="{Binding Booster.ActivateCommand}" Margin="14,0,0,0" />
+                    <TextBlock Style="{StaticResource Small}" Foreground="{StaticResource Text}" VerticalAlignment="Center" Text="Un Mode Jeu plus complet est disponible : il règle aussi Windows pour vos parties." />
                 </DockPanel>
             </Border>
 
@@ -69,7 +69,18 @@
                     <ItemsControl.ItemTemplate><DataTemplate><CheckBox Style="{StaticResource ChipToggle}" Content="{Binding Name}" IsChecked="{Binding IsOn}" /></DataTemplate></ItemsControl.ItemTemplate>
                 </ItemsControl>
             </StackPanel>
-            <Button Style="{StaticResource Link}" Content="Voir les détails techniques" Command="{Binding GoCommand}" CommandParameter="gaming" />
+            <DockPanel Margin="6,30,6,14">
+                <Button DockPanel.Dock="Right" Content="+ Ajouter" ToolTip="Choisir un autre programme" Command="{Binding Booster.AddClosableCommand}" />
+                <StackPanel Margin="0,0,20,0">
+                    <TextBlock Style="{StaticResource H2}" FontSize="20" Text="Applications à fermer pendant vos parties" />
+                    <TextBlock Style="{StaticResource Small}" Text="Facultatif. Elles se ferment au lancement du jeu et se rouvrent après. Évitez celles où un travail reste à enregistrer." />
+                </StackPanel>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Booster.Closable}" Margin="6,0,0,0" AutomationProperties.AutomationId="Closable">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><CheckBox Style="{StaticResource ChipPick}" Content="{Binding Name}" ToolTip="{Binding Path}" IsChecked="{Binding IsOn}" /></DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Style="{StaticResource Link}" Margin="0,16,0,0" Content="Voir les détails techniques" Command="{Binding GoCommand}" CommandParameter="gaming" />
         </StackPanel>
     </ScrollViewer>
 </UserControl>

@@ -9,7 +9,7 @@ public sealed record PowerPlanState(
     IReadOnlyList<PowerSchemeInfo> Schemes, IReadOnlyList<PowerSettingDifference> Differences);
 
 /// <summary>Crée, active et supprime le seul profil OptiLorz. Les autres profils ne sont jamais modifiés.</summary>
-public sealed class PowerPlanService(SettingsService settings, JournalService journal, ChangeCoordinator coordinator, IAppLog log) : IPowerProfile
+public sealed class PowerPlanService(SettingsService settings, JournalService journal, ChangeCoordinator coordinator, IAppLog log) : IPowerProfile, IGameModePower
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 
@@ -21,6 +21,8 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         var active = schemes.FirstOrDefault(s => s.IsActive) ?? new(PowerSchemes.GetActive(), PowerSchemes.ReadName(PowerSchemes.GetActive()), true);
         return new PowerPlanState(active, own, baseScheme, schemes, baseScheme is null ? [] : Compare(baseScheme.Id, own?.Id));
     });
+
+    public Task<bool> ExistsAsync() => Task.Run(() => FindOwn(PowerSchemes.List()) is not null);
 
     public Task<bool> IsActiveAsync() => Task.Run(() => FindOwn(PowerSchemes.List()) is { IsActive: true });
 
@@ -56,6 +58,46 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
     private static uint Target(PowerTweak t, uint? wanted, uint current) =>
         wanted is { } w && PowerSchemes.Supports(t.Subgroup, t.Setting, w) ? w : current;
 
+    /// <summary>Crée le profil sans l'activer : le Mode Jeu l'utilisera pendant les parties.</summary>
+    public Task<OperationResult> CreateAsync(string group) => RunAsync(() =>
+    {
+        var schemes = PowerSchemes.List();
+        if (FindOwn(schemes) is not null) return OperationResult.Ok();
+        return Create(schemes, group, out _);
+    });
+
+    private OperationResult Create(IReadOnlyList<PowerSchemeInfo> schemes, string group, out PowerSchemeInfo own)
+    {
+        own = new(Guid.NewGuid(), PowerPlanBlueprint.Name, false);
+        if (schemes.All(s => s.Id != PowerPlanBlueprint.Balanced)) return OperationResult.Fail("Le profil équilibré de Windows est absent : création impossible sur ce PC.");
+        var creation = Record(ChangeKind.PowerSchemeCreation, "Création du profil OPTILORZ ULTRA PERFORMANCE", own, schemes.First(s => s.IsActive), group);
+        settings.Current.OptiLorzSchemeId = own.Id;
+        settings.Save();
+        journal.Add([creation]);
+        try
+        {
+            PowerSchemes.Duplicate(PowerPlanBlueprint.Balanced, own.Id);
+            PowerSchemes.Rename(own.Id, PowerPlanBlueprint.Name, PowerPlanBlueprint.Description);
+            var applied = Configure(own.Id);
+            creation.Status = RecordStatus.Applied;
+            creation.Note = $"{applied} réglages pris en charge par ce PC.";
+            journal.Update();
+            log.Info($"Profil d'alimentation créé : {own.Id}, {applied} réglages.");
+            return OperationResult.Ok();
+        }
+        catch (Exception e)
+        {
+            var id = own.Id;
+            if (PowerSchemes.List().Any(s => s.Id == id)) PowerSchemes.Delete(id);
+            settings.Current.OptiLorzSchemeId = null;
+            settings.Save();
+            creation.Status = RecordStatus.Failed;
+            creation.Note = e.Message;
+            journal.Update();
+            throw;
+        }
+    }
+
     /// <summary>Crée le profil si nécessaire, puis l'active.</summary>
     public Task<OperationResult> ActivateAsync() => RunAsync(() =>
     {
@@ -65,34 +107,7 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         if (own is not null) FollowWindows(own.Id);
         if (own is { IsActive: true }) return OperationResult.Ok("Le profil est déjà actif.");
 
-        if (own is null)
-        {
-            if (schemes.All(s => s.Id != PowerPlanBlueprint.Balanced)) return OperationResult.Fail("Le profil équilibré de Windows est absent : création impossible sur ce PC.");
-            own = new(Guid.NewGuid(), PowerPlanBlueprint.Name, false);
-            var creation = Record(ChangeKind.PowerSchemeCreation, "Création du profil OPTILORZ ULTRA PERFORMANCE", own, previous);
-            settings.Current.OptiLorzSchemeId = own.Id;
-            settings.Save();
-            journal.Add([creation]);
-            try
-            {
-                PowerSchemes.Duplicate(PowerPlanBlueprint.Balanced, own.Id);
-                PowerSchemes.Rename(own.Id, PowerPlanBlueprint.Name, PowerPlanBlueprint.Description);
-                var applied = Configure(own.Id);
-                creation.Status = RecordStatus.Applied;
-                creation.Note = $"{applied} réglages pris en charge par ce PC.";
-                log.Info($"Profil d'alimentation créé : {own.Id}, {applied} réglages.");
-            }
-            catch (Exception e)
-            {
-                if (PowerSchemes.List().Any(s => s.Id == own.Id)) PowerSchemes.Delete(own.Id);
-                settings.Current.OptiLorzSchemeId = null;
-                settings.Save();
-                creation.Status = RecordStatus.Failed;
-                creation.Note = e.Message;
-                journal.Update();
-                throw;
-            }
-        }
+        if (own is null && Create(schemes, "Alimentation", out own) is { Success: false } failure) return failure;
 
         var activation = Record(ChangeKind.PowerActivation, "Activation du profil OPTILORZ ULTRA PERFORMANCE", own, previous);
         journal.Add([activation]);
@@ -160,9 +175,9 @@ public sealed class PowerPlanService(SettingsService settings, JournalService jo
         return count;
     }
 
-    private static ChangeRecord Record(ChangeKind kind, string title, PowerSchemeInfo own, PowerSchemeInfo previous) => new()
+    private static ChangeRecord Record(ChangeKind kind, string title, PowerSchemeInfo own, PowerSchemeInfo previous, string group = "Alimentation") => new()
     {
-        SourceId = "power-plan", Title = title, Group = "Alimentation", Kind = kind,
+        SourceId = "power-plan", Title = title, Group = group, Kind = kind,
         Power = new() { SchemeId = own.Id, SchemeName = own.Name, PreviousSchemeId = previous.Id, PreviousSchemeName = previous.Name }
     };
 

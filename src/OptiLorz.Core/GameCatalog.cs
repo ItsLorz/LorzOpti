@@ -127,6 +127,9 @@ public static class BoosterConflicts
         ["ProcessLasso"] = "Process Lasso", ["ProcessGovernor"] = "Process Lasso", ["ParkControl"] = "ParkControl", ["RazerCortex"] = "Razer Cortex", ["CortexLauncherService"] = "Razer Cortex"
     };
 
+    /// <summary>Vrai si un autre logiciel ouvert règle lui-même les priorités. ParkControl ne gère que l'alimentation.</summary>
+    public static bool ManagesPriorities(IEnumerable<string> runningProcesses) => Find(runningProcesses).Any(t => t != "ParkControl");
+
     public static IReadOnlyList<string> Find(IEnumerable<string> runningProcesses) =>
         runningProcesses.Select(p => Tools.GetValueOrDefault(p)).OfType<string>().Distinct().ToList();
 }

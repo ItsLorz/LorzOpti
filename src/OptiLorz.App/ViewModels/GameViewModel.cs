@@ -30,8 +30,6 @@ public sealed partial class GameViewModel : PageViewModel
     [ObservableProperty] public partial string GamesText { get; set; } = "Recherche de vos jeux";
     [ObservableProperty] public partial string OthersText { get; set; } = "";
     [ObservableProperty] public partial bool ShowOthers { get; set; }
-    /// <summary>Le Mode Jeu active aussi le mode performance, qui doit d'abord exister.</summary>
-    [ObservableProperty] public partial bool NeedsOptimization { get; set; }
     [RelayCommand] private void ToggleOthers() => ShowOthers = !ShowOthers;
 
     public override async Task OnOpenedAsync()
@@ -54,11 +52,7 @@ public sealed partial class GameViewModel : PageViewModel
         _isOpen = false;
     }
 
-    private async Task RefreshAsync()
-    {
-        await Booster.RefreshAsync();
-        NeedsOptimization = Booster.ProfileText is not null;
-    }
+    private Task RefreshAsync() => Booster.RefreshAsync();
 
     private void Fill()
     {

@@ -35,7 +35,7 @@ OptiLorz analyse votre PC, propose des réglages adaptés à votre matériel et 
 | | Onglet | Ce qu'il fait |
 |:---:|---|---|
 | 🏠 | **Accueil** | L'état de votre PC, le bouton **Optimiser mon PC** et le nettoyage des fichiers inutiles |
-| 🎮 | **Mode Jeu** | Un interrupteur pour booster vos jeux dès leur lancement |
+| 🎮 | **Mode Jeu** | Un interrupteur qui règle Windows pour le jeu et s'occupe de chaque partie |
 | 📦 | **Mes Apps** | Recherche, ouverture du dossier et désinstallation, avec les composants Windows protégés |
 | 🛡️ | **Sécurité & Réglages** | **Tout remettre comme avant**, mises à jour, thème, démarrage, animations et sons |
 
@@ -47,7 +47,7 @@ OptiLorz reconnaît les processeurs Intel hybrides (cœurs P et E), Intel classi
 
 ### 🚀 Mode Jeu
 
-Quand un jeu de votre liste démarre, il passe en priorité Haute et le profil de performance s'active. Tout revient à l'état initial à la fermeture. OptiLorz n'injecte rien dans le jeu et ne lit pas sa mémoire. Si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas. Si Process Lasso, ParkControl ou Razer Cortex est ouvert, il vous prévient du conflit.
+À l'activation, OptiLorz règle Windows pour le jeu et crée son profil de performance. Ensuite, quand un jeu de votre liste démarre, il passe en priorité Haute, le profil s'active, les programmes trop gourmands sont freinés et les applications que vous avez choisies se ferment. À la fermeture du jeu, les priorités et l'alimentation reviennent à la normale et vos applications se rouvrent. Désactiver l'interrupteur remet vos réglages d'avant. OptiLorz n'injecte rien dans le jeu et ne lit pas sa mémoire. Si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas. Si Process Lasso, ParkControl ou Razer Cortex est ouvert, il vous prévient du conflit. Tant que Process Lasso ou Razer Cortex tourne, OptiLorz ne freine aucun programme.
 
 ## 📥 Utilisation
 
