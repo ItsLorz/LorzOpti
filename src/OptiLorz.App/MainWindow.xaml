@@ -14,26 +14,15 @@
     </WindowChrome.WindowChrome>
 
     <Grid x:Name="Root">
-        <!-- Fond calme : un dégradé sombre, puis l'image à peine visible -->
-        <Rectangle>
-            <Rectangle.Fill>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0.6,1"><GradientStop Color="#11121C" Offset="0" /><GradientStop Color="#0A0B11" Offset="0.6" /><GradientStop Color="#08090D" Offset="1" /></LinearGradientBrush>
-            </Rectangle.Fill>
-        </Rectangle>
+        <!-- Fond calculé, commun à toutes les pages. Au-dessus, l'image de l'utilisateur s'il en a choisi une -->
+        <ui:PremiumBackground x:Name="Ambience" />
         <Image x:Name="Backdrop" Stretch="UniformToFill" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" />
-        <Rectangle x:Name="Glow" IsHitTestVisible="False" Opacity="0">
-            <Rectangle.Fill>
-                <RadialGradientBrush Center="0.6,0.3" GradientOrigin="0.6,0.3" RadiusX="0.5" RadiusY="0.62" Opacity="0.2">
-                    <GradientStop Color="{DynamicResource AccentColor}" Offset="0" /><GradientStop Color="Transparent" Offset="1" />
-                </RadialGradientBrush>
-            </Rectangle.Fill>
-        </Rectangle>
 
         <Grid x:Name="Main">
             <Grid.ColumnDefinitions><ColumnDefinition Width="228" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
 
             <!-- Barre latérale -->
-            <Border Background="#66090A10" BorderBrush="{StaticResource Hairline}" BorderThickness="0,0,1,0">
+            <Border Background="{DynamicResource SideGlass}" BorderBrush="{DynamicResource SideEdge}" BorderThickness="0,0,1,0">
                 <DockPanel Margin="14,0,14,16">
                     <Grid DockPanel.Dock="Top" Margin="8,20,8,20" Height="78" AutomationProperties.Name="OptiLorz">
                         <TextBlock Text="OPTI" FontFamily="{StaticResource Display}" FontSize="25" FontWeight="Bold" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="2,0,0,12" Foreground="{DynamicResource Accent}" />

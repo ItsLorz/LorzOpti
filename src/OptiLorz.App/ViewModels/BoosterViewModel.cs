@@ -90,7 +90,7 @@ public sealed partial class BoosterViewModel : ObservableObject
         IsOn = _app.Booster.IsEnabled;
         StateText = (IsOn, running) switch
         {
-            (true, true) => L.T("Actif : il attend le lancement d'un jeu. Son icône est près de l'horloge, dans les icônes cachées."),
+            (true, true) => L.T("Actif : il attend le lancement d'un jeu, et se relance tout seul avec Windows, sans fenêtre. Son icône est près de l'horloge, dans les icônes cachées."),
             (true, false) => L.T("En pause jusqu'à la prochaine ouverture de session."),
             (false, true) => L.T("Arrêt en cours."),
             _ => L.T("Désactivé.")
@@ -173,6 +173,7 @@ public sealed partial class BoosterViewModel : ObservableObject
         if (_app.Booster.IsEnabled)
         {
             Shell.Notify(await Shell.TrackAsync(L.T("Arrêt en cours"), _app.GameMode.DisableAsync));
+            _app.KeepBackgroundIcon();
             Shell.NotifySystemChanged();
             return;
         }

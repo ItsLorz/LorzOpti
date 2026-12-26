@@ -38,7 +38,7 @@
                 </StackPanel>
 
                 <!-- Action secondaire -->
-                <Button Margin="0,26,0,0" Width="440" HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" Padding="20,15" Background="{StaticResource Glass}" Command="{Binding CleanCommand}" AutomationProperties.Name="{ui:Tr 'Nettoyer les fichiers inutiles'}">
+                <Button Margin="0,26,0,0" Width="440" HorizontalAlignment="Center" HorizontalContentAlignment="Stretch" Padding="20,15" Background="{DynamicResource Glass}" Command="{Binding CleanCommand}" AutomationProperties.Name="{ui:Tr 'Nettoyer les fichiers inutiles'}">
                     <DockPanel>
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" Foreground="{StaticResource TextDim}" Margin="0,0,14,0" />
                         <TextBlock DockPanel.Dock="Right" Text="{Binding JunkText}" Foreground="{DynamicResource Accent}" AutomationProperties.AutomationId="Junk" AutomationProperties.LiveSetting="Polite" />
@@ -54,7 +54,7 @@
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
                 <DataTemplate>
-                    <Button Margin="5,0" Padding="15,11" Background="{StaticResource Glass}" HorizontalContentAlignment="Stretch" ToolTip="{ui:Tr 'Voir les températures en détail'}" AutomationProperties.Name="{Binding Summary}"
+                    <Button Margin="5,0" Padding="15,11" Background="{DynamicResource Glass}" HorizontalContentAlignment="Stretch" ToolTip="{ui:Tr 'Voir les températures en détail'}" AutomationProperties.Name="{Binding Summary}"
                             Command="{Binding DataContext.Heat.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal">

@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 using OptiLorz.App.Ui;
 using OptiLorz.App.ViewModels;
 
@@ -27,7 +26,11 @@ public partial class MainWindow : Window
         services.BackgroundChanged += ApplyBackdrop;
         services.BackgroundImageChanged += LoadBackdrop;
         Spotlight.Attach(this);
+        Ambience.Atmosphere = Accents.Current.Atmosphere;
         ApplyBackdrop();
+        Accents.Changed += OnThemeChanged;
+        Motion.Changed += UpdateMovement;
+        Closed += (_, _) => { Accents.Changed -= OnThemeChanged; Motion.Changed -= UpdateMovement; };
 
         SourceInitialized += (_, _) => WindowLook.Apply(this);
         StateChanged += (_, _) =>
@@ -35,12 +38,13 @@ public partial class MainWindow : Window
             services.IsWindowVisible = WindowState != WindowState.Minimized;
             // Réduite, la fenêtre rend sa mémoire à Windows. Elle la reprend d'elle-même en revenant.
             if (!services.IsWindowVisible) RestSoon();
+            UpdateMovement();
             // Windows place une fenêtre agrandie légèrement hors de l'écran : la marge compense.
             Root.Margin = WindowState == WindowState.Maximized ? new Thickness(7) : default;
             MaximizeButton.Content = WindowState == WindowState.Maximized ? "\uE923" : "\uE922";
         };
-        Activated += (_, _) => services.IsWindowActive = true;
-        Deactivated += (_, _) => services.IsWindowActive = false;
+        Activated += (_, _) => { services.IsWindowActive = true; UpdateMovement(); };
+        Deactivated += (_, _) => { services.IsWindowActive = false; UpdateMovement(); };
         Motion.Open(Root);
         // Garde la fenêtre entière sur les petits écrans.
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 24);
@@ -52,20 +56,20 @@ public partial class MainWindow : Window
         if (e.PropertyName == nameof(MainViewModel.Current)) ApplyBackdrop();
     }
 
-    /// <summary>Image choisie par l'utilisateur, nette. Sinon celle d'OptiLorz, floutée et presque effacée.</summary>
+    private void OnThemeChanged() => Ambience.Atmosphere = Accents.Current.Atmosphere;
+
+    /// <summary>Le fond ne bouge que sous les yeux de l'utilisateur : jamais pendant un jeu ou derrière une autre fenêtre.</summary>
+    private void UpdateMovement() => Ambience.IsMoving = Motion.IsActive && IsActive && WindowState != WindowState.Minimized;
+
+    /// <summary>Image choisie par l'utilisateur. Sans elle, le fond d'OptiLorz reste seul.</summary>
     private void LoadBackdrop()
     {
         var custom = _services.CustomBackgroundFile is { } file ? BackgroundImage.LoadCustom(file) : null;
         if (custom is null && _services.CustomBackgroundFile is not null) _services.Log.Warn("Fond personnalisé illisible : fond OptiLorz utilisé.");
-        Backdrop.Source = custom ?? BackgroundImage.Load();
-        Backdrop.Effect = custom is null ? new BlurEffect { Radius = 48, RenderingBias = RenderingBias.Performance } : null;
-        // Calculé une seule fois. Une image nette n'est jamais mise en cache à demi-taille.
-        Backdrop.CacheMode = custom is null ? new BitmapCache(0.5) : null;
-        _imageOpacity = custom is null ? 0.13 : 0.7;
+        Backdrop.Source = custom;
+        Backdrop.Visibility = custom is null ? Visibility.Collapsed : Visibility.Visible;
         if (_main is not null) ApplyBackdrop();
     }
-
-    private double _imageOpacity;
 
     private bool _navReady;
 
@@ -91,8 +95,10 @@ public partial class MainWindow : Window
 
     private void ApplyBackdrop()
     {
-        Motion.FadeTo(Backdrop, _imageOpacity * (1 - _services.Settings.Current.BackgroundDim));
-        Motion.FadeTo(Glow, _main?.Current is HomeViewModel ? 1 : 0.4);
+        var dim = _services.Settings.Current.BackgroundDim;
+        Motion.FadeTo(Backdrop, 0.7 * (1 - dim));
+        // Pleine lumière sur l'Accueil, plus calme sur les pages à lire. Le réglage « Assombrir » agit au-delà de sa valeur de départ.
+        Ambience.Intensity = (_main?.Current is HomeViewModel ? 1 : 0.78) * (1 - Math.Max(0, dim - 0.45) * 1.7);
     }
 
     private void OnShellChanged(object? sender, PropertyChangedEventArgs e)

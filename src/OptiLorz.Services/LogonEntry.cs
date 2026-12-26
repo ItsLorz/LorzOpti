@@ -9,13 +9,17 @@ namespace OptiLorz.Services;
 /// </summary>
 public sealed class LogonEntry(IRegistryStore registry, JournalService journal, ChangeCoordinator coordinator, IAppLog log, string entryName, string argument, string sourceId, string title, string group)
 {
-    private readonly RegistryTarget _run = new(RegistryRoot.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", entryName);
-    private readonly RegistryTarget _approval = new(RegistryRoot.CurrentUser, StartupApproval.Run, entryName);
+    private readonly RegistryTarget _run = RunTarget(entryName), _approval = ApprovalTarget(entryName);
+
+    private static RegistryTarget RunTarget(string name) => new(RegistryRoot.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", name);
+    private static RegistryTarget ApprovalTarget(string name) => new(RegistryRoot.CurrentUser, StartupApproval.Run, name);
+
+    internal static bool IsRegistered(IRegistryStore registry, string name) => registry.Read(RunTarget(name)) is not null && StartupApproval.IsEnabled(registry.Read(ApprovalTarget(name)));
 
     private RegistryValue CommandFor(string exe) => RegistryValue.Text($"\"{exe}\" {argument}");
 
     /// <summary>Tient compte d'une désactivation faite depuis le Gestionnaire des tâches.</summary>
-    public bool IsEnabled => registry.Read(_run) is not null && StartupApproval.IsEnabled(registry.Read(_approval));
+    public bool IsEnabled => IsRegistered(registry, entryName);
 
     /// <summary>Faux si l'inscription lance un autre exemplaire d'OptiLorz, par exemple une version précédente restée sur le PC.</summary>
     public bool IsFor(string exe) => registry.Read(_run) == CommandFor(exe);

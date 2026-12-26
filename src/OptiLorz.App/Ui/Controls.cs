@@ -12,7 +12,9 @@ namespace OptiLorz.App.Ui;
 /// <summary>Animations de l'interface. Coupées si l'utilisateur ou Windows le demande.</summary>
 public static class Motion
 {
-    public static bool Enabled { get; set; } = true;
+    public static bool Enabled { get; set { if (field == value) return; field = value; Changed?.Invoke(); } } = true;
+    /// <summary>L'option « Animations » vient de changer.</summary>
+    public static event Action? Changed;
     public static bool IsActive => Enabled && SystemParameters.ClientAreaAnimation;
 
     private static readonly IEasingFunction Ease = Freeze(new CubicEase { EasingMode = EasingMode.EaseOut });

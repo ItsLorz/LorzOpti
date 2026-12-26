@@ -30,6 +30,8 @@ public static class Program
 
         if (args.Length > 0 && args[0] == GameBoosterHost.Argument) return RunBackground((paths, log) => GameBoosterHost.Run(paths, log));
 
+        if (args.Length > 0 && args[0] == BackgroundIcon.Argument) return RunBackground((paths, log) => BackgroundIcon.Run(paths, log, GameBoosterHost.IsRegistered(new RegistryStore())));
+
         if (args.Length > 0 && args[0] == UpdateInstaller.Argument) return RunBackground((paths, log) => UpdateInstaller.RunAsync(args, paths, log).GetAwaiter().GetResult());
 
         return RunWindow();
@@ -141,8 +143,10 @@ public partial class App : Application
         Sounds.Attach();
         Accents.Apply(services.Settings.Current.Accent);
         services.Log.Info($"Démarrage d'OptiLorz {SettingsViewModel.Version.ToString(3)} sur Windows {Environment.OSVersion.Version}.");
+        var quieter = false;
         if (Environment.ProcessPath is { } exe)
         {
+            quieter = services.AutoStart.StopOpeningWindow(exe);
             services.PowerStartup.RepairPath(exe);
             services.Booster.RepairPath(exe);
             services.AutoStart.RepairPath(exe);
@@ -150,7 +154,13 @@ public partial class App : Application
         MainWindow = new MainWindow(services);
         MainWindow.Show();
         // Après l'affichage : le raccourci ne retarde jamais l'ouverture.
-        Dispatcher.BeginInvoke(() => OfferShortcut(services), System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+        Dispatcher.BeginInvoke(() =>
+        {
+            OfferShortcut(services);
+            if (!quieter) return;
+            services.KeepBackgroundIcon();
+            services.Shell.Notify(L.T("OptiLorz se lance maintenant avec Windows sans ouvrir de fenêtre. Son icône est près de l'horloge."), ToastKind.Success);
+        }, System.Windows.Threading.DispatcherPriority.ApplicationIdle);
     }
 
     /// <summary>Une seule fois, à la vue de tous et annulable d'un clic. Un raccourci supprimé n'est jamais recréé.</summary>

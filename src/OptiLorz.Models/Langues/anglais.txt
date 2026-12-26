@@ -400,8 +400,8 @@ Home
 Actif
 On
 
-Actif : il attend le lancement d'un jeu. Son icône est près de l'horloge, dans les icônes cachées.
-Active: waiting for a game to start. Its icon is near the clock, among the hidden icons.
+Actif : il attend le lancement d'un jeu, et se relance tout seul avec Windows, sans fenêtre. Son icône est près de l'horloge, dans les icônes cachées.
+Active: waiting for a game to start. It comes back on its own with Windows, with no window. Its icon is near the clock, among the hidden icons.
 
 Activation du profil
 Activating the plan
@@ -649,8 +649,8 @@ Stop Game Mode until the next startup
 Arrêter les conseils et rappels de Windows
 Stop Windows tips and reminders
 
-Assombrir l'image de fond
-Darken the background image
+Assombrir le fond
+Darken the background
 
 Astuces de l'écran de verrouillage
 Lock screen tips
@@ -837,6 +837,9 @@ This is the app you are using.
 
 C'est le maximum à cette définition.
 This is the maximum at this resolution.
+
+C'est noté. Le Mode Jeu, lui, continue de se lancer avec Windows tant qu'il est activé.
+Done. Game Mode still starts with Windows as long as it is on.
 
 C'est trop long
 This is taking too long
@@ -1536,6 +1539,9 @@ Unexpected location.
 
 Emplacement non autorisé : {0}.
 Location not allowed: {0}.
+
+En arrière-plan, sans ouvrir de fenêtre
+In the background, without opening a window
 
 En attendant, vous pouvez continuer avec la sauvegarde d'OptiLorz.
 In the meantime, you can continue with the OptiLorz backup.
@@ -2626,6 +2632,9 @@ Game Mode is on, but incomplete.
 Mode Jeu de Windows
 Windows Game Mode
 
+Mode Jeu désactivé
+Game Mode is off
+
 Mode performance à l'ouverture de session
 Performance mode at sign-in
 
@@ -2887,6 +2896,9 @@ OptiLorz: {0} is boosted
 OptiLorz : en attente d'un jeu
 OptiLorz: waiting for a game
 
+OptiLorz : Mode Jeu désactivé
+OptiLorz: Game Mode is off
+
 OptiLorz a été lancé en administrateur. Ce n'est pas nécessaire : relancez-le normalement pour réduire ses droits.
 OptiLorz was started as administrator. This is not necessary: restart it normally to reduce its rights.
 
@@ -2941,8 +2953,8 @@ OptiLorz does not read or change any game file. The effect depends on your PC: c
 OptiLorz ne peut pas accéder à son dossier de sauvegarde. Sans sauvegarde, il refuse de démarrer.\n\nRaison
 OptiLorz cannot access its backup folder. Without a backup, it refuses to start.\n\nReason
 
-OptiLorz ne s'ouvrira plus avec Windows.
-OptiLorz will no longer open with Windows.
+OptiLorz ne se lancera plus avec Windows.
+OptiLorz will no longer start with Windows.
 
 OptiLorz prépare Windows pour le jeu, puis donne la priorité à vos parties et freine les programmes trop gourmands jusqu'à ce que vous quittiez.
 OptiLorz gets Windows ready for gaming, then gives priority to your games and slows down heavy programs until you quit.
@@ -2956,11 +2968,14 @@ OptiLorz always reads back what it has just written. Here, the value went back: 
 OptiLorz remet les valeurs enregistrées avant ses modifications. Le reste de Windows n'est pas touché.
 OptiLorz restores the values saved before its changes. The rest of Windows is not touched.
 
-OptiLorz s'ouvrira avec Windows.
-OptiLorz will open with Windows.
+OptiLorz se lance maintenant avec Windows sans ouvrir de fenêtre. Son icône est près de l'horloge.
+OptiLorz now starts with Windows without opening a window. Its icon is near the clock.
 
 OptiLorz se lance une seconde fois, avec votre accord, pour les actions protégées. Cette seconde partie s'est arrêtée ou n'a pas répondu, souvent à cause d'un antivirus.
 OptiLorz starts a second time, with your approval, for protected actions. This second part stopped or did not respond, often because of an antivirus.
+
+OptiLorz se lancera avec Windows, en arrière-plan.
+OptiLorz will start with Windows, in the background.
 
 OptiLorz tourne sans droits administrateur. Windows vous les demandera uniquement pour une opération qui l'exige.
 OptiLorz is running without administrator rights. Windows will only ask for them when an operation needs them.
@@ -3396,6 +3411,9 @@ A few orphaned keys have no measurable effect, while one wrong deletion can brea
 
 Quelques secondes. Rien n'est modifié.
 A few seconds. Nothing is changed.
+
+Quitter jusqu'au prochain démarrage
+Quit until the next startup
 
 Raccourci impossible
 Shortcut not created

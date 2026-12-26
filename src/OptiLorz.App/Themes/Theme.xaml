@@ -5,7 +5,7 @@
     <!-- Palette : fond sombre et calme, accent lumineux réservé à l'action principale et aux mesures -->
     <SolidColorBrush x:Key="Text" Color="#F5F6FA" />
     <SolidColorBrush x:Key="TextDim" Color="#B4B8C8" />
-    <SolidColorBrush x:Key="TextMute" Color="#8B90A4" />
+    <SolidColorBrush x:Key="TextMute" Color="#969BB0" />
     <SolidColorBrush x:Key="Stroke" Color="#1FFFFFFF" />
     <SolidColorBrush x:Key="Hairline" Color="#12FFFFFF" />
     <SolidColorBrush x:Key="Field" Color="#14FFFFFF" />
@@ -28,6 +28,7 @@
         <GradientStop Color="#6366F1" Offset="1" />
     </LinearGradientBrush>
 
+    <!-- Verre des surfaces : teinté par le thème, remplacé à l'exécution par ui:Accents -->
     <LinearGradientBrush x:Key="Glass" StartPoint="0,0" EndPoint="0,1">
         <GradientStop Color="#B8191B28" Offset="0" />
         <GradientStop Color="#A8111219" Offset="1" />
@@ -37,6 +38,10 @@
         <GradientStop Color="#12FFFFFF" Offset="0.35" />
         <GradientStop Color="#0DFFFFFF" Offset="1" />
     </LinearGradientBrush>
+
+    <SolidColorBrush x:Key="SideGlass" Color="#80090A10" />
+    <SolidColorBrush x:Key="SideEdge" Color="#14FFFFFF" />
+    <SolidColorBrush x:Key="PanelGlass" Color="#FA14161F" />
 
     <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="Body">Segoe UI Variable Text, Segoe UI</FontFamily>
@@ -93,8 +98,8 @@
 
     <!-- Surfaces -->
     <Style TargetType="Border" x:Key="Panel">
-        <Setter Property="Background" Value="#FA14161F" />
-        <Setter Property="BorderBrush" Value="{StaticResource GlassEdge}" />
+        <Setter Property="Background" Value="{DynamicResource PanelGlass}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassEdge}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="20" />
         <Setter Property="HorizontalAlignment" Value="Center" />
@@ -108,8 +113,8 @@
         </Setter>
     </Style>
     <Style TargetType="Border" x:Key="Card">
-        <Setter Property="Background" Value="{StaticResource Glass}" />
-        <Setter Property="BorderBrush" Value="{StaticResource GlassEdge}" />
+        <Setter Property="Background" Value="{DynamicResource Glass}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource GlassEdge}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="20" />
         <Setter Property="Padding" Value="24" />

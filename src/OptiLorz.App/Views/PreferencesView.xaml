@@ -17,8 +17,8 @@
                         <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Image de fond'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Votre image est copiée dans le dossier d\'OptiLorz, sans modifier l\'original.'}" /></StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,10">
-                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0" Maximum="85" Value="{Binding BackgroundDim, Delay=80}" AutomationProperties.Name="{ui:Tr 'Assombrir l\'image de fond'}" VerticalAlignment="Center" />
-                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Assombrir l\'image de fond'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Augmentez si le texte vous paraît difficile à lire.'}" /></StackPanel>
+                        <Slider DockPanel.Dock="Right" Width="220" Minimum="0" Maximum="85" Value="{Binding BackgroundDim, Delay=80}" AutomationProperties.Name="{ui:Tr 'Assombrir le fond'}" VerticalAlignment="Center" />
+                        <StackPanel Margin="0,0,20,0"><TextBlock Style="{StaticResource Strong}" Text="{ui:Tr 'Assombrir le fond'}" /><TextBlock Style="{StaticResource Small}" Text="{ui:Tr 'Augmentez si le texte vous paraît difficile à lire.'}" /></StackPanel>
                     </DockPanel>
                     <DockPanel Margin="0,10,0,0">
                         <ListBox DockPanel.Dock="Right" Style="{StaticResource Segments}" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{ui:Tr 'Langue'}" />

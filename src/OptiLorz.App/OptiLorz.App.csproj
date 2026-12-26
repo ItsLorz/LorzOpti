@@ -22,7 +22,6 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="..\..\fond OPTILORZ.png" Link="Assets\fond.png" Condition="Exists('..\..\fond OPTILORZ.png') And '$(SansFond)' != 'true'" />
     <Resource Include="..\..\Assets\lorz-mark.png" Link="Assets\lorz-mark.png" />
     <Resource Include="..\..\Assets\OptiLorz.ico" Link="Assets\OptiLorz.ico" />
   </ItemGroup>

@@ -2,6 +2,21 @@
 
 Le texte de chaque version est repris dans la Release GitHub.
 
+## [2.6.0] - 2026-12-27
+
+### Nouveau fond
+- **Un fond calculé, sans image** : net sur tous les écrans, avec des lumières douces, une trame de points très discrète et un grain fin qui efface les anneaux des dégradés.
+- **Quatre ambiances** : Violet, Bleu électrique, Cyan et Monochrome ont chacun leurs couleurs. Le passage de l'un à l'autre est progressif.
+- **Mouvement très lent**, relié à l'option Animations. Il s'arrête dès qu'OptiLorz n'est plus au premier plan, donc jamais pendant un jeu.
+- **Cartes et barre latérale** teintées par le thème, avec un liseré lumineux en haut. Les petits textes sont plus clairs.
+- Votre image de fond personnelle, si vous en avez choisi une, reste en place.
+
+### Démarrage avec Windows
+- **Plus de fenêtre au démarrage** : « Lancer OptiLorz au démarrage » lance maintenant OptiLorz en arrière-plan, avec son icône près de l'horloge. Si l'option était déjà activée, elle change toute seule à la première ouverture de cette version, et OptiLorz vous le dit.
+- **Le Mode Jeu reste activé après un redémarrage** : c'était déjà le cas, l'application l'indique désormais.
+- Mode Jeu éteint, l'icône sert seulement à ouvrir OptiLorz : aucun jeu n'est boosté.
+- Une option désactivée depuis le Gestionnaire des tâches s'affiche bien comme désactivée.
+
 ## [2.5.0] - 2026-12-26
 
 ### Réglages du pilote graphique

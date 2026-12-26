@@ -79,6 +79,12 @@ public sealed class AppServices : IDisposable
     /// <summary>Seul le nom est enregistré : l'image est toujours cherchée dans le dossier de données d'OptiLorz.</summary>
     public string? CustomBackgroundFile => Settings.Current.CustomBackground is { Length: > 0 } name ? System.IO.Path.Combine(Paths.Root, System.IO.Path.GetFileName(name)) : null;
 
+    /// <summary>Lancement avec Windows choisi, mais Mode Jeu éteint : l'icône près de l'horloge reste disponible.</summary>
+    public void KeepBackgroundIcon()
+    {
+        if (AutoStart.IsEnabled && !Booster.IsEnabled && !GameBoosterHost.IsRunning && !BackgroundIcon.IsRunning) BackgroundIcon.Start(Environment.ProcessPath!, Log);
+    }
+
     public void Dispose() => Diagnostics.Dispose();
 }
 
@@ -343,6 +349,7 @@ public sealed partial class Shell(AppServices app) : ObservableObject
             if (records.Any(r => r.SourceId == GameBoosterHost.SourceId)) await GameBoosterHost.StopAsync();
             return await app.Coordinator.RestoreAsync(records);
         }));
+        app.KeepBackgroundIcon();
         NotifySystemChanged();
     }
 

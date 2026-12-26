@@ -513,8 +513,12 @@ public sealed partial class SettingsViewModel : PageViewModel
         if (!_ready) return;
         try
         {
-            App.AutoStart.Set(value);
-            Shell.Notify(value ? L.T("OptiLorz s'ouvrira avec Windows.") : L.T("OptiLorz ne s'ouvrira plus avec Windows."), ToastKind.Success);
+            App.AutoStart.Set(value, Environment.ProcessPath!);
+            if (value) App.KeepBackgroundIcon();
+            else BackgroundIcon.RequestStop();
+            Shell.Notify(value ? L.T("OptiLorz se lancera avec Windows, en arrière-plan.")
+                : App.Booster.IsEnabled ? L.T("C'est noté. Le Mode Jeu, lui, continue de se lancer avec Windows tant qu'il est activé.")
+                : L.T("OptiLorz ne se lancera plus avec Windows."), ToastKind.Success);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Security.SecurityException) { Shell.Notify(ProblemGuide.Fail(L.T("Windows a refusé ce réglage"), e)); }
     }

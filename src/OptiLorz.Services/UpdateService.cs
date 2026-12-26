@@ -184,10 +184,11 @@ public static class UpdateInstaller
             return 3;
         }
         // Le Game Booster utilise le même fichier : il remet tout en place puis libère l'EXE.
-        var boosterWasRunning = GameBoosterHost.IsRunning;
-        await GameBoosterHost.StopAsync();
+        var (boosterWasRunning, iconWasRunning) = (GameBoosterHost.IsRunning, BackgroundIcon.IsRunning);
+        await Task.WhenAll(GameBoosterHost.StopAsync(), BackgroundIcon.StopAsync());
         var result = await ReplaceAsync(self, target, Path.Combine(paths.Updates, "OptiLorz-precedente.exe"), log);
         if (boosterWasRunning) TryStart(target, GameBoosterHost.Argument, log);
+        else if (iconWasRunning) TryStart(target, BackgroundIcon.Argument, log);
         TryStart(target, null, log);
         return result.Success ? 0 : 1;
     }

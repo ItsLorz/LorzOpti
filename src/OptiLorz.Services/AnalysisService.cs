@@ -53,20 +53,3 @@ public sealed class AnalysisService(DiagnosticsService diagnostics, Optimization
         return new(DateTime.Now, system, score, states, entries, temp);
     }
 }
-
-/// <summary>Lancement d'OptiLorz avec Windows, désactivé par défaut et limité au compte de l'utilisateur.</summary>
-public sealed class AutoStartService(IRegistryStore registry, IAppLog log)
-{
-    private static readonly RegistryTarget Target = new(RegistryRoot.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Run", "OptiLorz");
-
-    public bool IsEnabled => registry.Read(Target) is not null;
-
-    public void RepairPath(string exe) => LogonEntry.Repair(registry, Target, RegistryValue.Text($"\"{exe}\""), log);
-
-    public void Set(bool enabled)
-    {
-        if (enabled) registry.Write(Target, RegistryValue.Text($"\"{Environment.ProcessPath}\""));
-        else registry.Delete(Target);
-        log.Info(enabled ? "Démarrage avec Windows activé." : "Démarrage avec Windows désactivé.");
-    }
-}

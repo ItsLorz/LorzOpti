@@ -51,7 +51,7 @@ OptiLorz reconnaît les processeurs Intel hybrides (cœurs P et E), Intel classi
 
 À l'activation, OptiLorz règle Windows pour le jeu et crée son profil de performance. Ensuite, quand un jeu de votre liste démarre, il passe en priorité Haute, le profil s'active, les programmes trop gourmands sont freinés et les applications que vous avez choisies se ferment. À la fermeture du jeu, les priorités et l'alimentation reviennent à la normale et vos applications se rouvrent. Désactiver l'interrupteur remet vos réglages d'avant. OptiLorz n'injecte rien dans le jeu et ne lit pas sa mémoire. Si un anti-triche refuse le changement de priorité, OptiLorz n'insiste pas. Si Process Lasso, ParkControl ou Razer Cortex est ouvert, il vous prévient du conflit. Tant que Process Lasso ou Razer Cortex tourne, OptiLorz ne freine aucun programme.
 
-En attente, il utilise moins de 30 Mo de mémoire et aucun processeur mesurable. Son icône se trouve près de l'horloge, dans les icônes cachées.
+En attente, il utilise moins de 30 Mo de mémoire et aucun processeur mesurable. Son icône se trouve près de l'horloge, dans les icônes cachées. Tant qu'il est activé, il se relance avec Windows, sans ouvrir de fenêtre.
 
 ### 🎯 Conseils par jeu
 

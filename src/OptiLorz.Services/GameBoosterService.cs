@@ -362,24 +362,19 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
 {
     public const string Argument = "--game-booster";
     public const string SourceId = "game-booster";
-    private const string InstanceName = @"Local\OptiLorz.GameBooster", StopName = @"Local\OptiLorz.GameBooster.Stop";
+    private const string InstanceName = @"Local\OptiLorz.GameBooster", EntryName = "OptiLorz Game Booster";
 
     public static LogonEntry CreateEntry(IRegistryStore registry, JournalService journal, ChangeCoordinator coordinator, IAppLog log) =>
-        new(registry, journal, coordinator, log, "OptiLorz Game Booster", Argument, SourceId, "Game Booster", L.T("Gaming"));
+        new(registry, journal, coordinator, log, EntryName, Argument, SourceId, "Game Booster", L.T("Gaming"));
+
+    /// <summary>Mode Jeu activé sur ce PC, lu sans ouvrir le journal.</summary>
+    public static bool IsRegistered(IRegistryStore registry) => LogonEntry.IsRegistered(registry, EntryName);
 
     public bool IsEnabled => entry.IsEnabled;
     public bool IsFor(string exe) => entry.IsFor(exe);
     public void RepairPath(string exe) => entry.RepairPath(exe);
 
-    public static bool IsRunning
-    {
-        get
-        {
-            if (!Mutex.TryOpenExisting(InstanceName, out var open)) return false;
-            open.Dispose();
-            return true;
-        }
-    }
+    public static bool IsRunning => QuietProcess.IsRunning(InstanceName);
 
     /// <summary>Autres gestionnaires de priorité en cours d'exécution, à signaler avant l'activation.</summary>
     public static IReadOnlyList<string> Conflicts()
@@ -421,20 +416,16 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
     }
 
     /// <returns>Vrai si le Game Booster est bien arrêté, après avoir tout remis.</returns>
-    public static async Task<bool> StopAsync()
-    {
-        if (EventWaitHandle.TryOpenExisting(StopName, out var stop))
-            using (stop) stop.Set();
-        for (var i = 0; i < 50 && IsRunning; i++) await Task.Delay(100);
-        return !IsRunning;
-    }
+    public static Task<bool> StopAsync() => QuietProcess.StopAsync(InstanceName);
 
     /// <summary>Boucle du processus discret. Se termine sur demande de l'application.</summary>
     public static int Run(AppPaths paths, IAppLog log)
     {
         using var instance = new Mutex(true, InstanceName, out var isFirst);
         if (!isFirst) return 0;
-        using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, StopName);
+        using var stop = new EventWaitHandle(false, EventResetMode.ManualReset, QuietProcess.StopName(InstanceName));
+        // Une seule icône près de l'horloge : celle du Mode Jeu prend la place de l'icône simple.
+        BackgroundIcon.RequestStop();
         BackgroundMode.Enter();
         // Les réglages sont relus à chaque détection : un jeu ajouté dans l'application est pris en compte aussitôt.
         AppSettings Settings()
@@ -457,7 +448,7 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
             heat: new(paths.LastGameFile, () => (HeatSensors.SharedCpu()?.Celsius, GpuSensors.Read(null)?.Temperature), log), changed: Changed);
         try
         {
-            using var icon = tray = new TrayIcon(() => TrayText.Tip(booster.CurrentGame), () => TrayText.Menu(booster.CurrentGame, () => OpenWindow(log), () => stop.Set()), () => OpenWindow(log));
+            using var icon = tray = new TrayIcon(() => TrayText.Tip(booster.CurrentGame), () => TrayText.Menu(booster.CurrentGame, () => QuietProcess.OpenWindow(log), () => stop.Set()), () => QuietProcess.OpenWindow(log));
             // Hors de ce fil : lui seul répond à l'icône.
             Task.Run(booster.RecoverAsync).GetAwaiter().GetResult();
             using var watcher = new ForegroundWatcher(id => _ = Task.Run(async () =>
@@ -477,13 +468,6 @@ public sealed class GameBoosterHost(LogonEntry entry, IAppLog log) : IGameBooste
         }
         return 0;
     }
-
-    /// <summary>Ouvre la fenêtre d'OptiLorz, ou ramène celle qui est déjà ouverte.</summary>
-    private static void OpenWindow(IAppLog log)
-    {
-        try { Process.Start(new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false })?.Dispose(); }
-        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException) { log.Error("Ouverture d'OptiLorz depuis son icône impossible", e); }
-    }
 }
 
 /// <summary>Textes de l'icône près de l'horloge.</summary>
@@ -497,5 +481,14 @@ public static class TrayText
         new(""),
         new(L.T("Ouvrir OptiLorz"), open, IsDefault: true),
         new(L.T("Arrêter le Mode Jeu jusqu'au prochain démarrage"), quit)
+    ];
+
+    /// <summary>OptiLorz tourne en arrière-plan sans le Mode Jeu.</summary>
+    public static IReadOnlyList<TrayItem> IdleMenu(Action open, Action quit) =>
+    [
+        new(L.T("Mode Jeu désactivé")),
+        new(""),
+        new(L.T("Ouvrir OptiLorz"), open, IsDefault: true),
+        new(L.T("Quitter jusqu'au prochain démarrage"), quit)
     ];
 }
